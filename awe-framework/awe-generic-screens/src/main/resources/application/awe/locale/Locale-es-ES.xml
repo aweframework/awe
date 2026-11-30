@@ -22,6 +22,7 @@
   <locale name="BUTTON_BACK" value="Volver"/>
   <locale name="BUTTON_CANCEL" value="Cancelar"/>
   <locale name="BUTTON_CAPTURE" value="Hacer foto"/>
+  <locale name="BUTTON_CHANGE_PASSWORD" value="Cambiar contraseña"/>
   <locale name="BUTTON_CHOOSE" value="Seleccionar"/>
   <locale name="BUTTON_CLEAR" value="Borrar"/>
   <locale name="BUTTON_CLOSE" value="Cerrar"/>
@@ -668,7 +669,7 @@
   <locale name="ERROR_MESSAGE_SSO_USER_DISABLED" value="Tu usuario está desactivado en la aplicación. Contacta con el administrador del sistema."/>
   <locale name="ERROR_MESSAGE_SSO_USER_LOCKED" value="Tu usuario está bloqueado en la aplicación. Contacta con el administrador del sistema."/>
   <locale name="ERROR_MESSAGE_SSO_NO_ROLE" value="Tu cuenta del proveedor de identidad no tiene ningún rol permitido en la aplicación. Contacta con el administrador del sistema."/>
-   <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_COUNT" value="La operación SUBSTRING requiere 2 o 3 operandos (fuente, beginIndex) o (fuente, beginIndex, endIndex), pero se recibieron {0}"/>
+  <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_COUNT" value="La operación SUBSTRING requiere 2 o 3 operandos (fuente, beginIndex) o (fuente, beginIndex, endIndex), pero se recibieron {0}"/>
   <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_TYPE" value="El operando {0} de SUBSTRING debe ser una constante o variable compatible con entero, pero se obtuvo: {1}"/>
   <locale name="ERROR_MESSAGE_UNSUPPORTED_CAST" value="El cast {2} del campo {1} de la query {0} no está soportado"/>
   <locale name="ERROR_MESSAGE_UNSUPPORTED_FUNCTION" value="La función {2} del campo {1} de la query {0} no está soportada"/>
@@ -961,6 +962,7 @@
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_EMPTY_TITLE" value="Ningún evento con estos criterios"/>
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_EMPTY_TEXT" value="El rango de fechas, la búsqueda y los filtros de columna se aplican a la vez. Prueba a quitar alguno."/>
   <locale name="BUTTON_CLEAR_FILTERS" value="Limpiar filtros"/>
+  <locale name="BUTTON_SAVE_PHOTO" value="Guardar foto"/>
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_REQUEST" value="Petición"/>
   <locale name="SCREEN_TEXT_SITE_FILTERS" value="Estado del site"/>
   <locale name="SCREEN_TEXT_SITE_FILTER_ACTIVE" value="Activos"/>
@@ -1973,7 +1975,7 @@ Abra su aplicación de autenticación de dos factores y escanee el siguiente có
   <locale name="SCREEN_TEXT_STEP" value="Paso"/>
   <locale name="SCREEN_TEXT_TOTP_CODE" value="Insertar código aquí"/>
   <locale name="SCREEN_TEXT_USER" value="Usuario"/>
-  <locale name="SCREEN_TEXT_USER_DATA" value="Datos del usuario"/>
+  <locale name="SCREEN_TEXT_USER_DATA" value="Datos personales"/>
   <locale name="SCREEN_TEXT_USER_IDENTITY" value="Identidad"/>
   <locale name="SCREEN_TEXT_USER_LOCKED_NOTICE" value="Cuenta bloqueada. El usuario no puede iniciar sesión hasta que se desbloquee."/>
   <locale name="SCREEN_TEXT_USER_SIGN_IN_SECURITY" value="Seguridad de acceso"/>
@@ -2107,6 +2109,10 @@ Abra su aplicación de autenticación de dos factores y escanee el siguiente có
   <locale name="DATE_RANGE_PRESET_12M" value="12 meses"/>
   <locale name="DATE_RANGE_PRESET_3Y" value="3 años"/>
   <locale name="DATE_RANGE_PRESET_ALL" value="Todo"/>
+  <locale name="HELP_ENABLE_2FA" value="Al desactivarla se elimina el secreto. La desactiva el administrador cuando el servidor no admite autenticación en dos pasos."/>
+  <locale name="HELP_NEW_PASSWD" value="Cumple la política de contraseñas de la aplicación"/>
+  <locale name="HELP_OLD_PASSWD" value="Tu contraseña actual"/>
+  <locale name="HELP_RETYPE_PASSWD" value="Debe coincidir con la contraseña nueva"/>
   <locale name="VALIDATOR_MESSAGE_GREATER_THAN" value="Por favor, escriba un valor mayor que {value2}"/>
   <locale name="VALIDATOR_MESSAGE_INTEGER" value="Por favor, introduzca un número entero válido"/>
   <locale name="VALIDATOR_MESSAGE_LESS_OR_EQUAL" value="Por favor, escriba un valor inferior o igual a {value2}"/>
@@ -2147,7 +2153,15 @@ Abra su aplicación de autenticación de dos factores y escanee el siguiente có
   <locale name="YEAR" value="{0} año"/>
   <locale name="YEARS" value="{0} años"/>
   <locale name="HELP_SCREEN_TITLE_SCR_PER" value="Personaliza una pantalla de forma visual: pulsa un elemento de la pantalla y cambia sus atributos para todos, un perfil o un usuario"/>
+  <locale name="HELP_USER_AVATAR" value="Elige una imagen y guarda la foto"/>
+  <locale name="HELP_USER_EMAIL" value="Aquí llegan las notificaciones por correo"/>
+  <locale name="HELP_USER_NAME" value="Cómo te saluda la aplicación"/>
   <locale name="MENU_TOOLS_SCR_PER" value="Personalizar pantalla"/>
+  <locale name="SCREEN_TEXT_2FA_TEXT" value="Pide un código de tu aplicación de autenticación al iniciar sesión"/>
+  <locale name="SCREEN_TEXT_CHANGE_PWD_TEXT" value="Elige una contraseña nueva que cumpla la política de contraseñas y sea distinta de la actual"/>
+  <locale name="SCREEN_TEXT_PROFILE_PHOTO" value="Foto"/>
+  <locale name="SCREEN_TEXT_PROFILE_PHOTO_TEXT" value="Se muestra en la barra superior y junto a tus acciones. PNG o JPG."/>
+  <locale name="SCREEN_TEXT_USER_DATA_TEXT" value="Se usan en los correos y las notificaciones"/>
   <locale name="SCREEN_TITLE_SCR_PER" value="Personalizar pantalla"/>
   <locale name="SCR_PER_ADVANCED" value="Avanzado"/>
   <locale name="SCR_PER_APPLIES_TO" value="Se aplica a"/>

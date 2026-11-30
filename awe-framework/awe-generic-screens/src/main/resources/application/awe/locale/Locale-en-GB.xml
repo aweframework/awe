@@ -22,6 +22,7 @@
   <locale name="BUTTON_BACK" value="Back"/>
   <locale name="BUTTON_CANCEL" value="Cancel"/>
   <locale name="BUTTON_CAPTURE" value="Take photo"/>
+  <locale name="BUTTON_CHANGE_PASSWORD" value="Change password"/>
   <locale name="BUTTON_CHOOSE" value="Choose"/>
   <locale name="BUTTON_CLEAR" value="Clear"/>
   <locale name="BUTTON_CLOSE" value="Close"/>
@@ -665,7 +666,7 @@
   <locale name="ERROR_MESSAGE_SSO_USER_DISABLED" value="Your user is disabled in the application. Contact your system administrator."/>
   <locale name="ERROR_MESSAGE_SSO_USER_LOCKED" value="Your user is locked in the application. Contact your system administrator."/>
   <locale name="ERROR_MESSAGE_SSO_NO_ROLE" value="Your identity provider account has no role allowed in this application. Contact your system administrator."/>
-   <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_COUNT" value="SUBSTRING operation requires 2 or 3 operands (source, beginIndex) or (source, beginIndex, endIndex), but got {0}"/>
+  <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_COUNT" value="SUBSTRING operation requires 2 or 3 operands (source, beginIndex) or (source, beginIndex, endIndex), but got {0}"/>
   <locale name="ERROR_MESSAGE_SUBSTRING_OPERAND_TYPE" value="SUBSTRING operand {0} must be an integer-compatible constant or variable, but got: {1}"/>
   <locale name="ERROR_MESSAGE_UNSUPPORTED_CAST" value="Cast {2} of field {1} in query {0} is not supported"/>
   <locale name="ERROR_MESSAGE_UNSUPPORTED_FUNCTION" value="Function {2} of field {1} in query {0} is not supported"/>
@@ -958,6 +959,7 @@
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_EMPTY_TITLE" value="No events with these filters"/>
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_EMPTY_TEXT" value="The date range, the search and the column filters apply at the same time. Try removing one of them."/>
   <locale name="BUTTON_CLEAR_FILTERS" value="Clear filters"/>
+  <locale name="BUTTON_SAVE_PHOTO" value="Save photo"/>
   <locale name="SCREEN_TEXT_SECURITY_AUDIT_REQUEST" value="Request"/>
   <locale name="SCREEN_TEXT_SITE_FILTERS" value="Site state"/>
   <locale name="SCREEN_TEXT_SITE_FILTER_ACTIVE" value="Active"/>
@@ -1970,7 +1972,7 @@ Open your two-factor authentication app and scan the following QR code to enter 
   <locale name="SCREEN_TEXT_STEP" value="Step"/>
   <locale name="SCREEN_TEXT_TOTP_CODE" value="Insert code here"/>
   <locale name="SCREEN_TEXT_USER" value="Username"/>
-  <locale name="SCREEN_TEXT_USER_DATA" value="User data"/>
+  <locale name="SCREEN_TEXT_USER_DATA" value="Personal data"/>
   <locale name="SCREEN_TEXT_USER_IDENTITY" value="Identity"/>
   <locale name="SCREEN_TEXT_USER_LOCKED_NOTICE" value="Account locked. The user cannot sign in until it is unlocked."/>
   <locale name="SCREEN_TEXT_USER_SIGN_IN_SECURITY" value="Sign-in security"/>
@@ -2104,6 +2106,10 @@ Open your two-factor authentication app and scan the following QR code to enter 
   <locale name="DATE_RANGE_PRESET_12M" value="12 months"/>
   <locale name="DATE_RANGE_PRESET_3Y" value="3 years"/>
   <locale name="DATE_RANGE_PRESET_ALL" value="All"/>
+  <locale name="HELP_ENABLE_2FA" value="Turning it off removes the secret. Disabled by the administrator when the server has no two-factor support."/>
+  <locale name="HELP_NEW_PASSWD" value="Follows the password policy of the application"/>
+  <locale name="HELP_OLD_PASSWD" value="Your current password"/>
+  <locale name="HELP_RETYPE_PASSWD" value="Must match the new password"/>
   <locale name="VALIDATOR_MESSAGE_GREATER_THAN" value="Please enter a value higher than {value2}"/>
   <locale name="VALIDATOR_MESSAGE_INTEGER" value="Please enter a valid integer number"/>
   <locale name="VALIDATOR_MESSAGE_LESS_OR_EQUAL" value="Please enter a value lower or equal to {value2}"/>
@@ -2144,7 +2150,15 @@ Open your two-factor authentication app and scan the following QR code to enter 
   <locale name="YEAR" value="{0} year"/>
   <locale name="YEARS" value="{0} years"/>
   <locale name="HELP_SCREEN_TITLE_SCR_PER" value="Personalize a screen visually: click an element of the screen and change its attributes for everyone, a profile or a user"/>
+  <locale name="HELP_USER_AVATAR" value="Choose an image, then save the photo"/>
+  <locale name="HELP_USER_EMAIL" value="Email notifications go here"/>
+  <locale name="HELP_USER_NAME" value="How the application greets you"/>
   <locale name="MENU_TOOLS_SCR_PER" value="Personalize screen"/>
+  <locale name="SCREEN_TEXT_2FA_TEXT" value="Ask for a code from your authenticator app when you sign in"/>
+  <locale name="SCREEN_TEXT_CHANGE_PWD_TEXT" value="Choose a new password that follows the password policy and differs from the current one"/>
+  <locale name="SCREEN_TEXT_PROFILE_PHOTO" value="Photo"/>
+  <locale name="SCREEN_TEXT_PROFILE_PHOTO_TEXT" value="Shown in the top bar and next to your actions. PNG or JPG."/>
+  <locale name="SCREEN_TEXT_USER_DATA_TEXT" value="Used in emails and notifications"/>
   <locale name="SCREEN_TITLE_SCR_PER" value="Personalize screen"/>
   <locale name="SCR_PER_ADVANCED" value="Advanced"/>
   <locale name="SCR_PER_APPLIES_TO" value="Applies to"/>

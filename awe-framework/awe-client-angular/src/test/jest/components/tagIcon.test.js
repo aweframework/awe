@@ -40,6 +40,14 @@ describe("tag icon", () => {
     expect(tag).toMatch(/\$if\(e\.label\)\$\$if\(e\.icon\)\$/);
   });
 
+  it("is written alone for a tag with an icon and no label (#1013, type icon of the notification bell)", () => {
+    const tag = fs.readFileSync(STG, "utf8").split("\n").find(line => line.startsWith("tag("));
+    const iconOnly = tag.match(/\$elseif\(e\.icon\)\$(.*?)\$else\$/);
+    expect(iconOnly).not.toBeNull();
+    expect(iconOnly[1]).toContain("class=\\\"tag-icon\\\"");
+    expect(iconOnly[1]).toContain("aria-hidden=\\\"true\\\"");
+  });
+
   it("draws a Lucide icon of the sprite, hidden from assistive technologies, before the label", () => {
     const element = compile("user");
 

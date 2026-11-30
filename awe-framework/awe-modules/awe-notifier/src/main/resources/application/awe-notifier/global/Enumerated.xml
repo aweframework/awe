@@ -11,6 +11,16 @@
     <option label="ENUM_NOTIFICATION_ERROR" value="ERROR"/>
   </group>
 
+  <!-- Options of the type quick filter of the notifications grid: every type (empty value) or one of notification-label -->
+  <group id="notification-type-filter">
+    <option label="SCREEN_TEXT_NOTIFICATION_FILTER_ALL" value=""/>
+    <option label="ENUM_NOTIFICATION_NORMAL" value="NORMAL"/>
+    <option label="ENUM_NOTIFICATION_OK" value="OK"/>
+    <option label="ENUM_NOTIFICATION_INFO" value="INFO"/>
+    <option label="ENUM_NOTIFICATION_WARNING" value="WARNING"/>
+    <option label="ENUM_NOTIFICATION_ERROR" value="ERROR"/>
+  </group>
+
   <group id="notification-type">
     <option label="default" value="NORMAL"/>
     <option label="success" value="OK"/>
@@ -19,27 +29,32 @@
     <option label="danger" value="ERROR"/>
   </group>
 
-  <group id="notification-style">
-    <option label="bg-default" value="NORMAL"/>
-    <option label="bg-success" value="OK"/>
-    <option label="bg-info" value="INFO"/>
-    <option label="bg-warning" value="WARNING"/>
-    <option label="bg-danger" value="ERROR"/>
+  <!-- Type pill of the notification list: tone and Lucide icon of each type -->
+  <group id="notification-tone">
+    <option label="neutral" value="NORMAL"/>
+    <option label="success" value="OK"/>
+    <option label="info" value="INFO"/>
+    <option label="warning" value="WARNING"/>
+    <option label="danger" value="ERROR"/>
   </group>
 
+  <group id="notification-type-icon">
+    <option label="lucide:bell" value="NORMAL"/>
+    <option label="lucide:circle-check" value="OK"/>
+    <option label="lucide:info" value="INFO"/>
+    <option label="lucide:triangle-alert" value="WARNING"/>
+    <option label="lucide:circle-x" value="ERROR"/>
+  </group>
+
+  <!-- Read state pill of the notification list (0 read, 1 unread) -->
   <group id="notification-read-icon">
-    <option label="fa-eye" value="0"/>
-    <option label="fa-eye-slash" value="1"/>
+    <option label="lucide:mail-open" value="0"/>
+    <option label="lucide:mail" value="1"/>
   </group>
 
-  <group id="active-icon-button">
-    <option label="times" value="0"/>
-    <option label="check" value="1"/>
-  </group>
-
-  <group id="notification-read-style">
-    <option label="text-success" value="0"/>
-    <option label="text-danger" value="1"/>
+  <group id="notification-read-tone">
+    <option label="neutral" value="0"/>
+    <option label="info" value="1"/>
   </group>
 
   <group id="notification-read-label">
@@ -50,6 +65,33 @@
   <group id="unread-style">
     <option label="faded" value="0"/>
     <option label="" value="1"/>
+  </group>
+
+  <!-- Subscription status pill of the subscription list (0 inactive, 1 active) -->
+  <group id="subscription-status-label">
+    <option label="ENUM_SUBSCRIPTION_INACTIVE" value="0"/>
+    <option label="ENUM_SUBSCRIPTION_ACTIVE" value="1"/>
+  </group>
+
+  <group id="subscription-status-tone">
+    <option label="neutral" value="0"/>
+    <option label="success" value="1"/>
+  </group>
+
+  <!-- Web and email toggle buttons of the user settings (0 off, 1 on) -->
+  <group id="toggle-icon">
+    <option label="lucide:x" value="0"/>
+    <option label="lucide:check" value="1"/>
+  </group>
+
+  <group id="toggle-style">
+    <option label="" value="0"/>
+    <option label="btn-primary" value="1"/>
+  </group>
+
+  <group id="toggle-help">
+    <option label="ENUM_TOGGLE_OFF" value="0"/>
+    <option label="ENUM_TOGGLE_ON" value="1"/>
   </group>
 
   <group id="user-settings">

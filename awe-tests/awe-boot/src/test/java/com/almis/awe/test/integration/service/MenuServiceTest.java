@@ -82,7 +82,7 @@ class MenuServiceTest extends AbstractSpringAppIntegrationTest {
   @Test
   @WithMockUser(username = "test", password = "test")
   void getAvailablePrivateScreenList() throws Exception {
-    assertEquals(28, menuService.getAvailableScreenList("").getDataList().getRecords());
+    assertEquals(26, menuService.getAvailableScreenList("").getDataList().getRecords());
   }
 
   /**

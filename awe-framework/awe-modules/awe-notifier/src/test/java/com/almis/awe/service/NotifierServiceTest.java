@@ -11,6 +11,7 @@ import com.almis.awe.notifier.service.NotifierService;
 import com.almis.awe.notifier.type.NotificationType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -113,6 +114,50 @@ class NotifierServiceTest {
     // Assert
     verify(queryService, times(1)).launchPrivateQuery(anyString());
     verify(maintainService, times(1)).launchPrivateMaintain(eq("update-user-subscription"), any(ObjectNode.class));
+  }
+
+  @Test
+  void markAllNotificationsReadMarksTheUnreadOnesOfTheUser() throws Exception {
+    DataList unread = new DataList();
+    unread.addRow(new HashMap<>(Map.of("value", new CellData("4"))));
+    unread.addRow(new HashMap<>(Map.of("value", new CellData("7"))));
+    when(queryService.launchPrivateQuery("user-unread-notification-ids")).thenReturn(new ServiceData().setDataList(unread));
+
+    // Run
+    notifierService.markAllNotificationsRead();
+
+    // Assert: one maintain with every unread id, to mark as read (0)
+    ArgumentCaptor<ObjectNode> parameters = ArgumentCaptor.forClass(ObjectNode.class);
+    verify(maintainService, times(1)).launchPrivateMaintain(eq("toggle-notifications"), parameters.capture());
+    assertEquals("[4,7]", parameters.getValue().get("id").toString().replace("\"", ""));
+    assertEquals(0, parameters.getValue().get("buttonValue").asInt());
+  }
+
+  @Test
+  void markAllNotificationsReadMarksInChunksSoAnInListStaysShort() throws Exception {
+    DataList unread = new DataList();
+    for (int i = 1; i <= 1200; i++) {
+      unread.addRow(new HashMap<>(Map.of("value", new CellData(String.valueOf(i)))));
+    }
+    when(queryService.launchPrivateQuery("user-unread-notification-ids")).thenReturn(new ServiceData().setDataList(unread));
+
+    notifierService.markAllNotificationsRead();
+
+    // 500 + 500 + 200: Oracle rejects an IN list above 1000 elements
+    ArgumentCaptor<ObjectNode> parameters = ArgumentCaptor.forClass(ObjectNode.class);
+    verify(maintainService, times(3)).launchPrivateMaintain(eq("toggle-notifications"), parameters.capture());
+    assertEquals(List.of(500, 500, 200), parameters.getAllValues().stream().map(node -> node.get("id").size()).toList());
+  }
+
+  @Test
+  void markAllNotificationsReadDoesNothingWithoutUnreadNotifications() throws Exception {
+    when(queryService.launchPrivateQuery("user-unread-notification-ids")).thenReturn(new ServiceData().setDataList(new DataList()));
+
+    // Run
+    notifierService.markAllNotificationsRead();
+
+    // Assert
+    verify(maintainService, never()).launchPrivateMaintain(anyString(), any(ObjectNode.class));
   }
 
   @Test

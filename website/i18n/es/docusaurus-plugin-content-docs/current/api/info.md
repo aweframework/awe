@@ -65,6 +65,8 @@ La estructura XML del componente de barra de navegación es la siguiente:
 | `dropdown-style` | Opcional     | String | Clases CSS de la caja desplegable de info                          |                                                                            | 
 | `icon`           | Opcional     | String | Identificador del icono                                            | **Nota:** Puedes consultar todos los conjuntos de iconos en la pantalla de [iconos](icons.md) | 
 | `unit`           | Opcional     | String | Unidad de info. Úsala con el icono de info para mostrar un número en estilo apilado |                                                           | 
+| `unit-display`   | Opcional     | String | Cómo se muestra la unidad sobre el icono: `count` (por defecto, el número, `99+` por encima de 99) o `dot` (un punto pequeño mientras la unidad sea mayor que 0) | Solo cliente React: el cliente AngularJS lo ignora |
+| `unit-label`     | Opcional     | String | Qué cuenta la unidad, dicho por los lectores de pantalla tras la unidad (el nombre accesible es el `title`, la unidad y este texto) | **Nota:** Puedes usar ficheros de [i18n](i18n-internationalization.md) (locales) |
 | `session`        | Opcional     | String | Variable de sesión desde la que cargar el criterio                 | Identificador de la variable de sesión                                     | 
 | `value`          | Opcional     | String | Valor por defecto de info                                          |                                                                            | 
 | `property`       | Opcional     | String | Variable de propiedad desde la que cargar el criterio              | Identificador de la variable de propiedad                                  |  
