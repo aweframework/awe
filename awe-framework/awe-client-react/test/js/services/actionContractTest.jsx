@@ -23,9 +23,7 @@ const NOT_REGISTERED = {
   react: {
     "copy-criterion-value-clipboard": NOT_IN_REACT,
     "redirect-screen": NOT_IN_REACT,
-    "update-theme": NOT_IN_REACT,
-    "disable-dependencies": NOT_IN_REACT,
-    "enable-dependencies": NOT_IN_REACT
+    "update-theme": NOT_IN_REACT
   }
 };
 
