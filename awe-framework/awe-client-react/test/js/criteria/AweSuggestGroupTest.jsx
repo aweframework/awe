@@ -24,7 +24,7 @@ describe("awe-react-client/test/js/criteria/AweSuggestGroupTest.jsx", () => {
   let fetchRows = [];
 
   beforeAll(() => {
-    i18n.addResources("en-GB", "translation", {PARAMETER_PROFILE: "Profile", PARAMETER_USER: "User"});
+    i18n.addResources("en-GB", "translation", {PARAMETER_PROFILE: "Profile", PARAMETER_USER: "User", ENUM_CASH: "Cash"});
     originalFetch = window.fetch;
     window.fetch = () => Promise.resolve({
       ok: true,
@@ -69,6 +69,16 @@ describe("awe-react-client/test/js/criteria/AweSuggestGroupTest.jsx", () => {
     .map(row => `${row.dataset.pcSection === "itemgroup" ? "#" : ""}${row.textContent}`);
   const highlighted = () => document.querySelector('[data-pc-section="item"][data-p-highlight="true"]')?.textContent;
   const selected = store => store.getState().components.suggest.model.values.filter(item => item.selected);
+
+  it("translates the labels of its options and of the chosen one, as the select does (#1007)", async () => {
+    const {input} = await search([{value: "CSH", label: "ENUM_CASH"}]);
+
+    expect(list()).toEqual(["Cash"]);
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-pc-section="item"]'));
+    });
+    expect(input.value).toBe("Cash");
+  });
 
   it("shows one translated header per group, in the order of first appearance", async () => {
     await search(GROUPED);

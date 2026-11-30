@@ -18,6 +18,10 @@ function launchTest(state, validation, values, expected) {
   let result = validateComponent(components, components.component, state.settings);
   //console.info("Result: \n" + JSON.stringify(result, undefined, 2));
 
+  // A null expectation is a rule that passes: the component has no error
+  if (expected === null) {
+    expect(result.component.attributes.error || null).toBeNull();
+  }
   Object.entries(expected || {}).forEach(([key, value]) => {
     expect((result.component.attributes.error || {})[key]).toEqual(value);
   });
@@ -387,7 +391,7 @@ describe('awe-react-client/test/js/redux/reducers/validationTest.jsx', function(
 
   // Equal validation
   it('should launch an equal validation OK', function() {
-    testValidation("{eq: {criterion: \"tutu\"}}", "asda", null);
+    testValidation("{eq: {criterion: \"tutu\"}}", "lalala", null);
   });
 
   // Equal validation
@@ -423,6 +427,16 @@ describe('awe-react-client/test/js/redux/reducers/validationTest.jsx', function(
   // LE validation
   it('should launch a le validation OK', function() {
     testValidation("{le: {value: \"12/10/2009\", type: \"date\"}}", "11/10/2009", null);
+  });
+
+  // Relational rules against an empty criterion are skipped, as AngularJS does (#1006)
+  it.each(["lt", "le", "gt", "ge"])('should skip a %s validation when the compared criterion is empty', function(rule) {
+    launchTest({...state, components: {...state.components, tutu: {...state.components.tutu, model: {values: []}}}},
+      `{${rule}: {criterion: "tutu", type: "date"}}`, {component: "11/10/2009"}, null);
+  });
+
+  it('should skip a range validation when one of its limits is empty', function() {
+    testValidation("{range: {from: {value: \"10/10/2009\"}, to: {value: \"\"}, type: \"date\"}}", "11/10/2009", null);
   });
 
   // LE validation

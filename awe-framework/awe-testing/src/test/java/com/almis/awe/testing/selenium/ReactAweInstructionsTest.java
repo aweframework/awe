@@ -222,6 +222,15 @@ class ReactAweInstructionsTest {
   }
 
   @Test
+  void shouldLocateATabByItsValueWhateverTheLanguage() {
+    assertThat(instructions.getTabByValue("Tab", "VAL")).hasToString("By.xpath: "
+      + "//*[@criterion-id='Tab']//*[@data-testid='tab' and @option-id='VAL']//*[@data-testid='tab-label']");
+    assertThat(instructions.getTabActiveByValue("Tab", "VAL")).hasToString("By.xpath: "
+      + "//*[@criterion-id='Tab']//*[@data-testid='tab' and @data-active='true' and @option-id='VAL']"
+      + "//*[@data-testid='tab-label']");
+  }
+
+  @Test
   void shouldLocateATabByTheStartOfItsLabel() {
     // A label that carries a count or a state («Servers 3», «Engine · Running») is found by its start
     assertThat(instructions.getTabStartingWith("Tab", "Lbl")).hasToString("By.xpath: "
@@ -333,7 +342,8 @@ class ReactAweInstructionsTest {
     assertThat(instructions.getUserMenuButtonId()).isEqualTo("ButUsrAct");
     assertThat(instructions.logoutNeedsConfirmation()).isTrue();
     assertThat(instructions.getLoginScreenMarker()).hasToString("By.cssSelector: #ButLogIn");
-    assertThat(instructions.getLoginScreenText()).isEqualTo("Login");
+    // The login button is checked by its hook only: its text depends on the language and the application
+    assertThat(instructions.getLoginScreenText()).isNull();
   }
 
   @Test

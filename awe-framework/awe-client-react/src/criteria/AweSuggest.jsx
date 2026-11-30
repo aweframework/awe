@@ -25,8 +25,10 @@ function AweSuggest(props) {
   const autocompleteRef = useRef(null);
   const tooltipRef = useRef(null);
   const [suggestions, setSuggestions] = useState([...model?.values || []]);
-  // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column
-  const textSuggestions = useMemo(() => withTextLabels(suggestions), [suggestions]);
+  // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
+  // may be locale keys, translated as the select does
+  const translate = useMemo(() => label => translateLabel(label, t), [t]);
+  const textSuggestions = useMemo(() => withTextLabels(suggestions, translate), [suggestions, translate]);
   // Rows with a group (a locale key) are shown under the header of their group
   const groupedSuggestions = useMemo(() => groupSuggestions(textSuggestions, key => translateLabel(key, t)),
     [textSuggestions, t]);
@@ -36,10 +38,10 @@ function AweSuggest(props) {
   // Change model values if updated
   useEffect(() => {
     const fixedValues = (model?.values || [])
-      .map(item => ({ ...item, label: getSuggestionLabel(item), needsInit: !item?.label && item?.label !== 0 }))
+      .map(item => ({ ...item, label: getSuggestionLabel(item, translate), needsInit: !item?.label && item?.label !== 0 }))
       .find(item => item.selected) || {};
     setValue(fixedValues);
-  }, [model?.values]);
+  }, [model?.values, translate]);
 
   // Initial suggest
   useEffect(() => {

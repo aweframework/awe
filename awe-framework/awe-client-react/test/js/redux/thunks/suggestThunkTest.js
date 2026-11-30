@@ -60,6 +60,18 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       expect(labels).toContain('Madrid');
     });
 
+    it('shows the error of the search without cancelling the actions of the screen (#1011)', async () => {
+      jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([{ type: 'message', parameters: { type: 'error' } }, { type: 'cancel' }])
+      }));
+
+      await suggestThunks.suggestAction('input', 'AB', { serverAction: 'data', targetAction: 'sug', strict: true })(dispatch, getState);
+
+      const addTop = dispatch.mock.calls.map(a => a[0]).find(a => a && a.type === ADD_ACTIONS_TOP);
+      expect(addTop.payload.map(action => action.type)).toEqual(['message']);
+    });
+
     it('does not add default option when strict=true', async () => {
       const response = [
         { type: 'fill', parameters: { datalist: { rows: [{ value: 2, label: 'two' }] } } }
@@ -120,7 +132,7 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       expect(url).toContain('/action/');
       expect(url).toContain('checkA');
       const sentBody = JSON.parse(options.body);
-      expect(sentBody).toEqual({ suggest: 'ABC', max: 0 });
+      expect(sentBody).toMatchObject({ suggest: 'ABC', max: 0 });
       expect(options.headers.Authorization).toBe('TOKEN');
 
       // First dispatch should be a thunk (updateModelWithDependencies), second a KEEP_MODEL action
@@ -133,6 +145,46 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
 
       // Returned rows equal rows from datalist
       expect(returnedRows).toEqual(rows);
+    });
+
+    it('sends the values of the form with the suggest, as the suggest search does (#1008)', async () => {
+      state.components = {
+        product: {
+          address: { view: 'v', component: 'product' },
+          attributes: { id: 'product', component: 'text' },
+          model: { values: [{ value: 'BOND', selected: true }] }
+        }
+      };
+      const fetchSpy = jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([{ type: 'fill', parameters: { datalist: { rows: [] } } }])
+      }));
+
+      await suggestThunks.initialSuggestAction('ABC', {
+        address: { view: 'v', component: 'comp1' }, serverAction: 'data', targetAction: 'targetA'
+      })(dispatch, getState);
+
+      const sentBody = JSON.parse(fetchSpy.mock.calls.at(-1)[1].body);
+      expect(sentBody).toMatchObject({ product: 'BOND', suggest: 'ABC', max: 0 });
+    });
+
+    it('shows the error of the initial load without cancelling the actions of the screen (#1011)', async () => {
+      jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([
+          { type: 'end-load' },
+          { type: 'message', parameters: { type: 'error', title: 'T', message: 'M' } },
+          { type: 'cancel' }
+        ])
+      }));
+
+      const rows = await suggestThunks.initialSuggestAction('ABC', {
+        address: { view: 'v', component: 'comp1' }, serverAction: 'data', targetAction: 'targetA'
+      })(dispatch, getState);
+
+      const addTop = dispatch.mock.calls.map(a => a[0]).find(a => a && a.type === ADD_ACTIONS_TOP);
+      expect(addTop.payload.map(action => action.type)).toEqual(['end-load', 'message']);
+      expect(rows).toEqual([]);
     });
 
     it('selects only items matching suggest value', async () => {

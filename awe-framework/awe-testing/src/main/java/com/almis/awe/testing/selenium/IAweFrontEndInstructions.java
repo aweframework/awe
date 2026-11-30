@@ -218,6 +218,42 @@ public interface IAweFrontEndInstructions extends IAweInstructions {
   By getTabActive(String tabId, String tabLabel);
 
   /**
+   * Get the label of the tab of a tab criterion with a value (the value of its option), which does not depend on the
+   * language of the application
+   *
+   * @param tabId Tab identifier
+   * @param value Value of the tab
+   * @return Tab label selector
+   */
+  default By getTabByValue(String tabId, String value) {
+    return By.xpath("//*[@criterion-id=" + XpathLiterals.of(tabId) + "]//*[" + TestIds.xpath(TestIds.TAB) + " and "
+      + getTabValueXpath(value) + "]//*[" + TestIds.xpath(TestIds.TAB_LABEL) + "]");
+  }
+
+  /**
+   * Get the label of the tab of a tab criterion with a value when it is the active one
+   *
+   * @param tabId Tab identifier
+   * @param value Value of the tab
+   * @return Active tab label selector
+   */
+  default By getTabActiveByValue(String tabId, String value) {
+    return By.xpath("//*[@criterion-id=" + XpathLiterals.of(tabId) + "]//*[" + TestIds.xpath(TestIds.TAB) + " and "
+      + TestAttributes.xpath(TestAttributes.ACTIVE, true) + " and " + getTabValueXpath(value) + "]//*["
+      + TestIds.xpath(TestIds.TAB_LABEL) + "]");
+  }
+
+  /**
+   * Get the condition of the tab element that has a value: the React tab carries it as its option id
+   *
+   * @param value Value of the tab
+   * @return Xpath condition
+   */
+  default String getTabValueXpath(String value) {
+    return "@option-id=" + XpathLiterals.of(value);
+  }
+
+  /**
    * Get the tab of a tab criterion whose label starts with a text, for a label that carries a count or a state
    * («Servers 3», «Engine · Running»)
    *
@@ -824,7 +860,7 @@ public interface IAweFrontEndInstructions extends IAweInstructions {
   /**
    * Get the text that {@link #getLoginScreenMarker()} shows
    *
-   * @return Text of the login screen marker
+   * @return Text of the login screen marker, or null to check only that the marker is shown
    */
   default String getLoginScreenText() {
     return "Almis Web Engine";

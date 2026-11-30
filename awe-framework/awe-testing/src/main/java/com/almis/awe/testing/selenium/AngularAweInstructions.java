@@ -312,6 +312,12 @@ public class AngularAweInstructions implements IAweFrontEndInstructions {
     return By.cssSelector(String.format("%s %s", getCriterionCss(tabId), getTabLabelCss(tabLabel)));
   }
 
+  @Override
+  public String getTabValueXpath(String value) {
+    // The AngularJS tab carries its value in its id
+    return "@id=" + XpathLiterals.of("tab-" + value);
+  }
+
   public By getTabMenu(String tabId) {
     return By.cssSelector(String.format("%s %s", getTabListCss(tabId), css(TestIds.TABDROP_TOGGLE)));
   }
