@@ -48,7 +48,8 @@ import {
   mergeStateComponent,
   NO_ACTION,
   resolveComponentId,
-  updateComponentInState
+  updateComponentInState,
+  withRequiredSelection
 } from './stateHelpers';
 import type {ActionHandlers, ReducerSettings, StateComponent, StateModel, StateRow} from './stateHelpers';
 
@@ -86,11 +87,12 @@ export function updateComponentData(state: ComponentsState, componentId: string 
         }
       });
     }
-    ComponentRegistry.register(componentId, data);
+    const component = {...data, model: withRequiredSelection(data.attributes, data.model)};
+    ComponentRegistry.register(componentId, component);
 
     // Calcular deltas
     const base = ComponentRegistry.get(componentId);
-    const deltas = calculateDeltas(base, data);
+    const deltas = calculateDeltas(base, component);
 
     return {
       ...state,

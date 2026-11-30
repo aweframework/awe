@@ -392,4 +392,50 @@ describe('awe-react-client/test/js/redux/reducers/components/modelTest.js', () =
       expect(get('totals', state).model.footer).toEqual({amount: {label: '5', value: 5}});
     });
   });
+
+  // As the AngularJS client does, even when the select is in a tab that is not shown (#1024)
+  describe('a non-optional select selects its first option when it has no value', () => {
+    const reqAddress = {view: 'base', component: 'req'};
+    const unselected = () => options.map(option => ({...option}));
+    const register = (attributes, values = unselected()) =>
+      updateComponentData({}, 'req', {address: reqAddress, attributes: {component: 'select', ...attributes}, model: {values}});
+
+    it('selects the first option when the component is registered', () => {
+      const state = register({optional: false});
+
+      expect(selectedValues('req', state)).toEqual(['a']);
+    });
+
+    it('selects the first option when its options are loaded', () => {
+      const registered = register({optional: false}, []);
+
+      const state = updateModel(registered, reqAddress, {values: unselected()});
+
+      expect(selectedValues('req', state)).toEqual(['a']);
+    });
+
+    it.each([null, 'x'])('selects the first option when the value set is %s', selected => {
+      const registered = register({optional: false}, options.map(option => ({...option, selected: option.value === 'b'})));
+
+      const state = updateModelAction(registered, {address: reqAddress, data: {selected}}, {});
+
+      expect(selectedValues('req', state)).toEqual(['a']);
+    });
+
+    it('keeps the selected option', () => {
+      const state = register({optional: false}, options.map(option => ({...option, selected: option.value === 'c'})));
+
+      expect(selectedValues('req', state)).toEqual(['c']);
+    });
+
+    it.each([
+      ['an optional select', {optional: true}],
+      ['a select without the optional attribute', {}],
+      ['a non-optional multiple select', {optional: false, component: 'select-multiple'}]
+    ])('leaves %s without value', (name, attributes) => {
+      const state = register(attributes);
+
+      expect(selectedValues('req', state)).toEqual([]);
+    });
+  });
 });

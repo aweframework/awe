@@ -6,7 +6,7 @@ import type {ComponentState} from '../../../utilities/mergeUtils';
 import {ComponentAddressType, getAddressType, getComponentId} from "../../../utilities/components";
 import {getGridIdentifier} from "../../../utilities/grid";
 import type {CellOption, GridRow} from "../../../utilities/grid";
-import {isEmpty} from "../../../utilities/general";
+import {ComponentType, isEmpty} from "../../../utilities/general";
 import type {NumberFormat} from "../../../utilities/numbers";
 import type {Settings} from '../../actions/settings';
 import type {ComponentsState} from '../../types';
@@ -445,6 +445,22 @@ export function updateGridRowValues(state: ComponentsState, context: GridRowCont
 }
 
 /**
+ * Select the first option of a select that is not optional and has no option selected, as the AngularJS client does.
+ * The reducer does it, not the component, so a select in a tab that is not shown gets its value too (#1024).
+ * @param {Object} attributes Component attributes
+ * @param {Object} model Component model
+ * @returns {Object} The model, with its first option selected when it applies
+ */
+export function withRequiredSelection(attributes: StateAttributes | undefined, model: StateModel | undefined): StateModel | undefined {
+  const values = model?.values;
+  if (attributes?.component !== ComponentType.COMPONENT_SELECT || attributes?.optional !== false
+    || !values?.length || values.some(value => value.selected)) {
+    return model;
+  }
+  return {...model, values: values.map((value, index) => ({...value, selected: index === 0}))};
+}
+
+/**
  * Build a component model update at component scope.
  * @param {Object} state Current state
  * @param {Object} address Component address
@@ -459,11 +475,11 @@ export function getModelUpdate(state: ComponentsState, address: ComponentAddress
     // Get current merged state
     const currentFull = mergeStateComponent(base, state[componentId]);
     // Apply model update
-    currentFull.model = {
+    currentFull.model = withRequiredSelection(currentFull.attributes, {
       ...currentFull?.model,
       ...model,
       changed: true
-    };
+    });
     // Reset error on update
     currentFull.attributes = {
       ...currentFull?.attributes,
@@ -481,11 +497,11 @@ export function getModelUpdate(state: ComponentsState, address: ComponentAddress
   return {
     [componentId]: {
       ...state[componentId],
-      model: {
+      model: withRequiredSelection(state[componentId]?.attributes as StateAttributes | undefined, {
         ...state[componentId]?.model,
         ...model,
         changed: true
-      },
+      }),
       attributes: {
         ...state[componentId]?.attributes,
         error: null
