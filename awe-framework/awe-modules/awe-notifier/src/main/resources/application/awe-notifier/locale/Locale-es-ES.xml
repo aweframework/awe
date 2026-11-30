@@ -7,41 +7,67 @@
 <!--$Id$-->
 
 <locales xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/locale.xsd">
-  <locale name="BUTTON_SET_READ" value="Marcar como leído"/>
-  <locale name="BUTTON_SET_UNREAD" value="Marcar como no leído"/>
+  <locale name="BUTTON_MARK_ALL_READ" value="Marcar todas como leídas"/>
+  <locale name="BUTTON_NEW_SUBSCRIPTION" value="Nueva suscripción"/>
   <locale name="BUTTON_SETTINGS" value="Configuración"/>
-  <locale name="BUTTON_SHOW_NOTIFICATIONS" value="Mostrar notificaciones"/>
+  <locale name="BUTTON_SET_READ" value="Marcar como leída"/>
+  <locale name="BUTTON_SET_UNREAD" value="Marcar como no leída"/>
+  <locale name="BUTTON_SHOW_NOTIFICATIONS" value="Mostrar todas las notificaciones"/>
   <locale name="EMAIL_MESSAGE_HTML_NOTIFY" value="&lt;strong&gt;Tema:&lt;/strong&gt; [#subscription#]&lt;br/&gt;&lt;br/&gt;&#xa;[#description#]&lt;br/&gt;"/>
   <locale name="EMAIL_MESSAGE_TEXT_NOTIFY" value="Tema: [#subscription#]&#xa;&#xa;[#description#]"/>
   <locale name="EMAIL_SUBJECT_NOTIFY" value="[NOTIFICACIÓN] [#title#]"/>
   <locale name="ENUM_NOTIFICATION_ERROR" value="Error"/>
-  <locale name="ENUM_NOTIFICATION_INFO" value="Informativa"/>
+  <locale name="ENUM_NOTIFICATION_INFO" value="Información"/>
   <locale name="ENUM_NOTIFICATION_NORMAL" value="Normal"/>
   <locale name="ENUM_NOTIFICATION_OK" value="Éxito"/>
+  <locale name="ENUM_NOTIFICATION_READ" value="Leída"/>
+  <locale name="ENUM_NOTIFICATION_UNREAD" value="No leída"/>
   <locale name="ENUM_NOTIFICATION_WARNING" value="Advertencia"/>
+  <locale name="ENUM_SUBSCRIPTION_ACTIVE" value="Activa"/>
+  <locale name="ENUM_SUBSCRIPTION_INACTIVE" value="Inactiva"/>
+  <locale name="ENUM_TOGGLE_OFF" value="Desactivado"/>
+  <locale name="ENUM_TOGGLE_ON" value="Activado"/>
+  <locale name="HELP_MARK_ALL_READ" value="Marca todas tus notificaciones no leídas como leídas"/>
   <locale name="HELP_SET_READ" value="Marca todas las notificaciones seleccionadas como leídas"/>
   <locale name="HELP_SET_UNREAD" value="Marca todas las notificaciones seleccionadas como no leídas"/>
+  <locale name="HELP_SUBSCRIPTION_ACRONYM" value="Hasta 10 caracteres, único"/>
+  <locale name="HELP_SUBSCRIPTION_ACTIVE" value="Los temas inactivos no envían notificaciones"/>
+  <locale name="HELP_SUBSCRIPTION_DESCRIPTION" value="Hasta 250 caracteres"/>
+  <locale name="HELP_SUBSCRIPTION_NAME" value="Se muestra a los usuarios"/>
+  <locale name="LABEL_NOTIFICATIONS_BELL" value="Notificaciones"/>
+  <locale name="LABEL_NOTIFICATIONS_UNREAD" value="sin leer"/>
   <locale name="MENU_NOTIFIER" value="Notificador"/>
   <locale name="MENU_NOTIFIER_NOTIFICATIONS" value="Notificaciones"/>
   <locale name="MENU_NOTIFIER_SUBSCRIPTIONS" value="Suscripciones"/>
   <locale name="NO_NOTIFICATIONS" value="No hay notificaciones"/>
-  <locale name="PARAMETER_SUBSCRIPTION" value="Suscripción"/>
+  <locale name="PARAMETER_NOTIFICATION" value="Notificación"/>
+  <locale name="PARAMETER_SEARCH" value="Buscar"/>
+  <locale name="PARAMETER_TOPIC" value="Tema"/>
   <locale name="PARAMETER_UNREAD" value="No leídas"/>
   <locale name="PERMISSION_RESOURCE_SUBSCRIPTIONS" value="Suscripciones de notificaciones"/>
-  <locale name="SCREEN_HELP_NEW_SUBSCRIPTION" value="Aquí se puede agregar una nuevo tema de suscripción"/>
-  <locale name="SCREEN_HELP_NOTIFICATIONS" value="Pantalla de lista de notificaciones. Permite ver todas las notificaciones y marcarlas como leídas/no leídas."/>
-  <locale name="SCREEN_HELP_SUBSCRIPTIONS" value="Esta ventana administra la definición de suscripciones para las notificaciones"/>
+  <locale name="SCREEN_HELP_NOTIFICATIONS" value="Tus notificaciones. Búscalas, fíltralas por estado, tipo o tema, y márcalas como leídas o no leídas."/>
+  <locale name="SCREEN_HELP_SUBSCRIPTIONS" value="Gestiona los temas a los que se envían las notificaciones. Los usuarios eligen en su configuración cómo recibir cada tema activo."/>
   <locale name="SCREEN_TEXT_EMAIL" value="E-mail"/>
   <locale name="SCREEN_TEXT_NOTIFICATIONS" value="Notificaciones"/>
-  <locale name="SCREEN_TEXT_SUBSCRIPTION_DATA" value="Datos de suscripción"/>
+  <locale name="SCREEN_TEXT_NOTIFICATIONS_EMPTY" value="No hay notificaciones"/>
+  <locale name="SCREEN_TEXT_NOTIFICATIONS_EMPTY_TEXT" value="No hay notificaciones que coincidan con la búsqueda y los filtros."/>
+  <locale name="SCREEN_TEXT_NOTIFICATION_FILTER_ALL" value="Todas"/>
+  <locale name="SCREEN_TEXT_NOTIFICATION_FILTER_UNREAD" value="No leídas"/>
+  <locale name="SCREEN_TEXT_NOTIFICATION_SEARCH" value="Buscar notificaciones"/>
+  <locale name="SCREEN_TEXT_NOTIFICATION_TOPICS" value="Temas"/>
+  <locale name="SCREEN_TEXT_NOTIFICATION_TOPICS_TEXT" value="Elige cómo recibir cada tema. Los cambios se guardan al momento."/>
   <locale name="SCREEN_TEXT_SUBSCRIPTIONS" value="Suscripciones"/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTIONS_EMPTY" value="No hay suscripciones"/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTIONS_EMPTY_TEXT" value="No hay suscripciones que coincidan con la búsqueda y el filtro."/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTION_FILTER_ACTIVE" value="Activas"/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTION_FILTER_ALL" value="Todas"/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTION_FILTER_INACTIVE" value="Inactivas"/>
+  <locale name="SCREEN_TEXT_SUBSCRIPTION_SEARCH" value="Buscar por acrónimo, nombre o descripción"/>
   <locale name="SCREEN_TEXT_WEB" value="Web"/>
-  <locale name="SCREEN_TITLE_NEW_SUBSCRIPTION" value="Nueva suscripción"/>
   <locale name="SCREEN_TITLE_NOTIFICATIONS" value="Notificaciones"/>
   <locale name="SCREEN_TITLE_SETTINGS" value="Configuración de usuario"/>
   <locale name="SCREEN_TITLE_SUBSCRIPTIONS" value="Suscripciones"/>
-  <locale name="SCREEN_TITLE_UPDATE_SUBSCRIPTIONS" value="Actualización de la suscripción"/>
+  <locale name="SCREEN_TITLE_SUBSCRIPTION_PANEL" value="Suscripción"/>
   <locale name="WARNING_MESSAGE_DUPLICATED_ACRONYM" value="El acrónimo seleccionado ya está definido. Por favor, cámbielo por otro."/>
   <locale name="WARNING_TITLE_DUPLICATED_ACRONYM" value="Acrónimo duplicado"/>
-  <locale name="PARAMETER_SEARCH" value="Buscar"/>
 </locales>

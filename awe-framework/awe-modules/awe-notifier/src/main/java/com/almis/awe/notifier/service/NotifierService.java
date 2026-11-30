@@ -14,6 +14,7 @@ import com.almis.awe.service.BroadcastService;
 import com.almis.awe.service.MaintainService;
 import com.almis.awe.service.QueryService;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -30,6 +31,9 @@ public class NotifierService {
   private static final String INSERT_NOTIFICATION = "new-notification";
   private static final String INTERESTED_USERS = "get-interested-users";
   private static final String NOTIFY_EMAIL_USERS = "notify-email-users";
+  private static final String TOGGLE_NOTIFICATIONS = "toggle-notifications";
+  private static final String UNREAD_NOTIFICATION_IDS = "user-unread-notification-ids";
+  private static final int MARK_CHUNK_SIZE = 500;
 
   // Constants
   private static final String SUBSCRIPTION = "subscription";
@@ -68,6 +72,27 @@ public class NotifierService {
 
     // Add client action to update bell controller
     return serviceData.addClientAction(new UpdateControllerActionBuilder("notification-bell", "unit", serviceData.getDataList().getRecords()).build());
+  }
+
+  /**
+   * Mark as read every unread notification of the current user (the ones of the notification list, whatever the channel of their topic)
+   *
+   * @return Service data
+   * @throws AWException Error marking the notifications
+   */
+  public ServiceData markAllNotificationsRead() throws AWException {
+    DataList unread = queryService.launchPrivateQuery(UNREAD_NOTIFICATION_IDS).getDataList();
+    ServiceData result = new ServiceData();
+    // In chunks: the maintain filters with an IN list, and Oracle rejects more than 1000 elements
+    for (int from = 0; from < unread.getRows().size(); from += MARK_CHUNK_SIZE) {
+      ObjectNode parameters = JsonNodeFactory.instance.objectNode();
+      ArrayNode ids = parameters.putArray("id");
+      unread.getRows().subList(from, Math.min(from + MARK_CHUNK_SIZE, unread.getRows().size()))
+        .forEach(row -> ids.add(Integer.parseInt(row.get("value").getStringValue())));
+      parameters.put("buttonValue", 0);
+      result = maintainService.launchPrivateMaintain(TOGGLE_NOTIFICATIONS, parameters);
+    }
+    return result;
   }
 
   /**

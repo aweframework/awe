@@ -1,79 +1,96 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!--
+    Document   : settings.xml
+    Description: Profile and Security tabs of the user settings in the React client (#1013), as cards: each one has a title, a
+                 description, its fields with a help, and one save button. The AngularJS copy is awe/screen/users/settings.xml.
+-->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/screen.xsd" template="window">
     <tag source="profile-panel">
-        <tag type="div" style="panel-padding">
-            <tag type="h3" label="SCREEN_TEXT_USER_DATA"/>
-            <tag type="div" style="p-divider p-divider-horizontal p-divider-solid p-divider-left">
-                <tag type="div" style="p-divider-content"/>
+        <!-- Photo: shown in the top bar and next to the actions of the user. It is saved with its own button -->
+        <window id="profile-photo-card" label="SCREEN_TEXT_PROFILE_PHOTO" icon="lucide:image">
+            <tag type="div" style="panel-body">
+                <tag type="div" style="col-xs-12 text-muted" label="SCREEN_TEXT_PROFILE_PHOTO_TEXT"/>
+                <criteria label="PARAMETER_AVATAR" component="uploader" id="CrtAvatar" destination="avatar" icon="lucide:image" help="HELP_USER_AVATAR"/>
             </tag>
-            <tag id="update-user-data" type="div">
-                <criteria label="PARAMETER_NAME" component="text" id="name" icon="file-text-o"/>
-                <criteria label="PARAMETER_EMAIL" component="text" id="email" icon="envelope-o" validation="email"/>
+            <tag type="div" style="panel-footer">
+                <tag type="div" style="pull-right">
+                    <button id="updateAvatar" label="BUTTON_SAVE_PHOTO" icon="lucide:save" type="button" style="btn-primary">
+                        <button-action type="server" server-action="maintain-silent" target-action="saveUserAvatar"/>
+                    </button>
+                </tag>
             </tag>
-            <tag type="div" style="text-right">
-                <button id="updateUserData" label="BUTTON_CONFIRM" type="button" style="btn-primary">
-                    <button-action type="validate" target="update-user-data"/>
-                    <button-action type="server" server-action="maintain" target-action="updateUserData"/>
-                </button>
+        </window>
+        <!-- Personal data -->
+        <window id="profile-data-card" label="SCREEN_TEXT_USER_DATA" icon="lucide:user">
+            <tag id="update-user-data" type="div" style="panel-body">
+                <tag type="div" style="col-xs-12 text-muted" label="SCREEN_TEXT_USER_DATA_TEXT"/>
+                <criteria label="PARAMETER_NAME" component="text" id="name" icon="lucide:user" help="HELP_USER_NAME"/>
+                <criteria label="PARAMETER_EMAIL" component="text" id="email" icon="lucide:mail" validation="email" help="HELP_USER_EMAIL"/>
             </tag>
-        </tag>
+            <tag type="div" style="panel-footer">
+                <tag type="div" style="pull-right">
+                    <button id="updateUserData" label="BUTTON_SAVE_CHANGES" icon="lucide:save" type="button" style="btn-primary">
+                        <button-action type="validate" target="update-user-data"/>
+                        <button-action type="server" server-action="maintain" target-action="updateUserData"/>
+                    </button>
+                </tag>
+            </tag>
+        </window>
     </tag>
     <tag source="security-panel">
-        <tag type="div" style="panel-padding">
-            <tag type="h3" label="SCREEN_TEXT_CHANGE_PWD"/>
-            <tag type="div" style="p-divider p-divider-horizontal p-divider-solid p-divider-left">
-                <tag type="div" style="p-divider-content"/>
-            </tag>
-            <tag id="update-password" type="div">
-                <criteria label="PARAMETER_OLD_PASSWD" component="password" id="OldPas" icon="key" />
+        <!-- Password -->
+        <window id="security-password-card" label="SCREEN_TEXT_CHANGE_PWD" icon="lucide:key-round">
+            <tag id="update-password" type="div" style="panel-body">
+                <tag type="div" style="col-xs-12 text-muted" label="SCREEN_TEXT_CHANGE_PWD_TEXT"/>
+                <criteria label="PARAMETER_OLD_PASSWD" component="password" id="OldPas" icon="lucide:key-round" help="HELP_OLD_PASSWD"/>
                 <criteria label="PARAMETER_NEW_PASSWD" component="password" id="Pas" validation="{pattern:{setting:'passwordPattern'}, ne:{criterion:'OldPas', message:'VALIDATOR_MESSAGE_REPEAT_OLD_PASSWORD'}, minlength:{setting:'minlengthPassword'}}"
-                          icon="key" />
-                <criteria label="PARAMETER_RETYPE_PASSWD" component="password" id="RetPas" validation="{eq:{criterion:'Pas', message:'VALIDATOR_MESSAGE_REPEAT_PASSWORD'}}" icon="key"/>
+                          icon="lucide:key-round" help="HELP_NEW_PASSWD"/>
+                <criteria label="PARAMETER_RETYPE_PASSWD" component="password" id="RetPas" validation="{eq:{criterion:'Pas', message:'VALIDATOR_MESSAGE_REPEAT_PASSWORD'}}" icon="lucide:key-round" help="HELP_RETYPE_PASSWD"/>
             </tag>
-            <tag type="div" style="text-right">
-                <button id="updatePassword" label="BUTTON_CONFIRM" type="button" style="btn-primary">
-                    <button-action type="validate" target="update-password"/>
-                    <button-action type="server" server-action="maintain" target-action="UsrUpdPwd"/>
-                </button>
-            </tag>
-            <tag type="h3" label="SCREEN_TEXT_2FA_SETTINGS"/>
-            <tag type="div" style="p-divider p-divider-horizontal p-divider-solid p-divider-left">
-                <tag type="div" style="p-divider-content"/>
-            </tag>
-            <criteria label="ENABLE_2FA" component="checkbox" id="enable2fa" style="col-sm-12">
-                <dependency target-type="set-readonly" initial="true" type="or">
-                    <dependency-element id="totp-enabled" condition="eq" value="disabled"/>
-                    <dependency-element id="totp-enabled" condition="eq" value="DISABLED"/>
-                    <dependency-element id="totp-enabled" condition="is empty"/>
-                </dependency>
-                <dependency>
-                    <dependency-element id="enable2fa" condition="ne" value="1"/>
-                    <dependency-action type="server" server-action="maintain-silent" target-action="update2faStatus"/>
-                    <dependency-action type="filter" target="2fa-code-list"/>
-                </dependency>
-                <dependency>
-                    <dependency-element id="enable2fa" condition="eq" value="1"/>
-                    <dependency-action type="server" server-action="maintain-silent" target-action="generate2faSecret"/>
-                    <dependency-action type="filter" target="2fa-code-list"/>
-                </dependency>
-            </criteria>
-            <tag-list type="div" id="2fa-code-list" target-action="qr-code" autoload="true">
-                <tag type="div">
-                    <tag type="div" label="SCAN_QR_CODE" style="panel-padding"/>
-                    <tag type="div" style="qr-code-container text-center">
-                        <image id="qr-code" url="/access/qr-code?a=[random]" alternate-url="/images/logo/logo-awe-nuevo.svg" style="qr-code"/>
-                    </tag>
-                    <tag type="div" label="SECRET_CODE" style="panel-padding"/>
-                    <tag type="div" style="panel panel-info panel-body-colorful">
-                        <tag type="div" style="panel-body text-center text-bold">
-                            <tag type="div" label="[secretCode]"/>
-                        </tag>
-                    </tag>
+            <tag type="div" style="panel-footer">
+                <tag type="div" style="pull-right">
+                    <button id="updatePassword" label="BUTTON_CHANGE_PASSWORD" icon="lucide:save" type="button" style="btn-primary">
+                        <button-action type="validate" target="update-password"/>
+                        <button-action type="server" server-action="maintain" target-action="UsrUpdPwd"/>
+                    </button>
                 </tag>
-            </tag-list>
-        </tag>
+            </tag>
+        </window>
+        <!-- Two-factor authentication: the switch turns it on or off at once, and the QR code and the secret show while it is on -->
+        <window id="security-2fa-card" label="SCREEN_TEXT_2FA_SETTINGS" icon="lucide:shield-check">
+            <tag type="div" style="panel-body">
+                <tag type="div" style="col-xs-12 text-muted" label="SCREEN_TEXT_2FA_TEXT"/>
+                <criteria label="ENABLE_2FA" component="checkbox" id="enable2fa" help="HELP_ENABLE_2FA" style="col-xs-12 switch">
+                    <dependency target-type="set-readonly" initial="true" type="or">
+                        <dependency-element id="totp-enabled" condition="eq" value="disabled"/>
+                        <dependency-element id="totp-enabled" condition="eq" value="DISABLED"/>
+                        <dependency-element id="totp-enabled" condition="is empty"/>
+                    </dependency>
+                    <dependency>
+                        <dependency-element id="enable2fa" condition="ne" value="1"/>
+                        <dependency-action type="server" server-action="maintain-silent" target-action="update2faStatus"/>
+                        <dependency-action type="filter" target="2fa-code-list"/>
+                    </dependency>
+                    <dependency>
+                        <dependency-element id="enable2fa" condition="eq" value="1"/>
+                        <dependency-action type="server" server-action="maintain-silent" target-action="generate2faSecret"/>
+                        <dependency-action type="filter" target="2fa-code-list"/>
+                    </dependency>
+                </criteria>
+                <tag-list type="div" id="2fa-code-list" target-action="qr-code" autoload="true" style="col-xs-12">
+                    <tag type="div">
+                        <tag type="div" label="SCAN_QR_CODE"/>
+                        <tag type="div" style="qr-code-container text-center">
+                            <image id="qr-code" url="/access/qr-code?a=[random]" alternate-url="/images/logo/logo-awe-nuevo.svg" style="qr-code"/>
+                        </tag>
+                        <tag type="div" label="SECRET_CODE"/>
+                        <tag type="div" style="text-center text-bold" label="[secretCode]"/>
+                    </tag>
+                </tag-list>
+            </tag>
+        </window>
     </tag>
     <tag source="hidden">
         <criteria id="totp-enabled" component="text" property="awe.security.totp.enabled"/>

@@ -16,9 +16,9 @@ const DROPPED = {
   carousel: ["carousel", "carousel-inner", "carousel-control", "carousel-indicators", "carousel-caption", "icon-prev", "icon-next"],
   "code helpers": ["pre-scrollable"]
 };
-// Families that something in the tree still writes: they are served by the compat layer (list-group.css, thumbnails.css, responsive-embed.css) instead of being dropped
+// Families that something in the tree still writes: they are served by the compat layer (thumbnails.css, responsive-embed.css) instead of being dropped.
+// list-group is not here since #1013: the notification settings (its last writer) are now toggle buttons, so list-group.css can go in its own slice
 const SERVED = {
-  "list-group": {classes: ["list-group", "list-group-item"], file: "list-group.css", writtenIn: "awe-modules/awe-notifier/src/main/resources/application/awe-notifier/screen/notification-settings.xml"},
   "responsive-embed": {classes: ["embed-responsive"], file: "responsive-embed.css", writtenIn: "awe-modules/awe-tools/src/main/resources/templates/angular/fileManager.html"},
   thumbnails: {classes: ["thumbnail"], file: "thumbnails.css", writtenIn: "awe-modules/awe-tools/src/main/resources/less/filemanager/angular-filemanager.less"}
 };

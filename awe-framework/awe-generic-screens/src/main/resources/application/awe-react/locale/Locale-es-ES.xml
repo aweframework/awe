@@ -7,15 +7,19 @@
 <!--$Id$-->
 
 <locales xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/locale.xsd">
+  <locale name="BUTTON_MARK_ALL_READ" value="Marcar todas como leídas"/>
   <locale name="SCREEN_TEXT_INSERT_USER" value="Introduce tu usuario"/>
   <locale name="SCREEN_TEXT_INSERT_PASS" value="Introduce tu contraseña"/>
   <locale name="PARAMETER_SELECT_LANGUAGE" value="Seleccione un idioma"/>
   <locale name="BUTTON_SETTINGS" value="Configuración"/>
-  <locale name="BUTTON_SHOW_NOTIFICATIONS" value="Mostrar notificaciones"/>
+  <locale name="BUTTON_SHOW_NOTIFICATIONS" value="Mostrar todas las notificaciones"/>
   <locale name="NO_NOTIFICATIONS" value="No hay notificaciones"/>
   <locale name="SCREEN_TEXT_REFRESH_SETTINGS" value="Configuración del refresco"/>
   <locale name="SCREEN_TEXT_REFRESH_TIME" value="Tiempo de refresco"/>
   <locale name="SCREEN_TEXT_TIME_SECONDS" value="Tiempo en segundos"/>
   <locale name="BUTTON_PAUSE" value="Pausar"/>
   <locale name="BUTTON_PLAY" value="Reanudar"/>
+  <locale name="LABEL_NOTIFICATIONS_BELL" value="Notificaciones"/>
+  <locale name="LABEL_NOTIFICATIONS_UNREAD" value="sin leer"/>
+  <locale name="SCREEN_TEXT_NOTIFICATIONS" value="Notificaciones"/>
 </locales>

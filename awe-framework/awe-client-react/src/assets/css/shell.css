@@ -812,3 +812,29 @@
   line-height: 1;
   border-radius: var(--awe-radius-full);
 }
+
+/* The unit as a dot (unit-display="dot", the unread notifications of the bell): a small danger dot on the corner of the icon,
+   with a ring of the surface colour so it stands out from it */
+.p-overlay-badge > .p-badge.p-badge-dot {
+  min-width: var(--awe-space-2);
+  width: var(--awe-space-2);
+  height: var(--awe-space-2);
+  padding: 0;
+  background: var(--awe-color-danger);
+  box-shadow: 0 0 0 var(--awe-space-0-5) var(--awe-color-surface);
+}
+
+/* Header of the notification bell (#1013): its title, Mark all as read and the settings of the notifications */
+.info-dropdown .notifications-header {
+  display: flex;
+  align-items: center;
+  gap: var(--awe-space-2);
+  padding: var(--awe-space-2) var(--awe-space-4);
+  border-bottom: var(--awe-border-width) solid var(--awe-color-border-subtle);
+}
+
+.info-dropdown .notifications-header .notifications-title {
+  flex: 1;
+  font-weight: var(--awe-font-weight-semibold);
+  color: var(--awe-color-text-emphasis);
+}

@@ -22,6 +22,8 @@ public class InfoBuilder extends AbstractComponentBuilder<InfoBuilder, Info> {
   private String session;
   private String title;
   private String unit;
+  private String unitDisplay;
+  private String unitLabel;
   private String value;
 
   @Override
@@ -34,6 +36,8 @@ public class InfoBuilder extends AbstractComponentBuilder<InfoBuilder, Info> {
     super.build(info)
       .setDropdownStyle(getDropdownStyle())
       .setUnit(getUnit())
+      .setUnitDisplay(getUnitDisplay())
+      .setUnitLabel(getUnitLabel())
       .setValue(getValue());
 
     return info;

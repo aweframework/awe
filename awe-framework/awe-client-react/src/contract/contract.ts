@@ -499,6 +499,8 @@ export interface Info extends AbstractButton {
     children?: number;
     dropdownStyle?: string;
     text?: string;
+    unitDisplay?: string;
+    unitLabel?: string;
 }
 
 export interface InfoButton extends AbstractButton {

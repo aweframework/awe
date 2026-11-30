@@ -65,6 +65,8 @@ The xml structure of navigation bar component is the following:
 | `dropdown-style` | Optional     | String | Info dropdown box CSS classes                                      |                                                                            | 
 | `icon`           | Optional     | String | Icon identifier                                                    | **Note:** You can check all iconsets at [icons](icons.md) screen           | 
 | `unit`           | Optional     | String | Info unit. Use it with info icon to show a number as stacked style |                                                                            | 
+| `unit-display`   | Optional     | String | How the unit is shown over the icon: `count` (default, the number, `99+` above 99) or `dot` (a small dot while the unit is above 0) | React client only: the AngularJS client ignores it |
+| `unit-label`     | Optional     | String | What the unit counts, said by screen readers after the unit (the accessible name is the `title`, the unit and this text) | **Note:** You can use [i18n](i18n-internationalization.md) files (locales) |
 | `session`        | Optional     | String | Session variable to load the criterion                             | Session variable identifier                                                | 
 | `value`          | Optional     | String | Info default value                                                 |                                                                            | 
 | `property`       | Optional     | String | Property variable to load the criterion                            | Property variable identifier                                               |  

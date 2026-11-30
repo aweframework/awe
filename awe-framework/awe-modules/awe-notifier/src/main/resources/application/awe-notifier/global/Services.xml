@@ -7,6 +7,10 @@
     <java classname="com.almis.awe.notifier.service.NotifierService" method="getNotifications"/>
   </service>
 
+  <service id="mark-all-notifications-read">
+    <java classname="com.almis.awe.notifier.service.NotifierService" method="markAllNotificationsRead"/>
+  </service>
+
   <service id="toggle-web-subscription">
     <java classname="com.almis.awe.notifier.service.NotifierService" method="toggleWebSubscription">
       <service-parameter type="STRING" name="user"/>

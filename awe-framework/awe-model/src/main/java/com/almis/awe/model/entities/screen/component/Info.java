@@ -46,6 +46,16 @@ public class Info extends AbstractButton {
   @XStreamAsAttribute
   private String unit;
 
+  // How the unit is shown: count (default) or dot
+  @XStreamAlias("unit-display")
+  @XStreamAsAttribute
+  private String unitDisplay;
+
+  // What the unit counts, said by screen readers after the unit
+  @XStreamAlias("unit-label")
+  @XStreamAsAttribute
+  private String unitLabel;
+
   // Info dropdown style
   @XStreamAlias("dropdown-style")
   @XStreamAsAttribute
