@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Document   : Locale-ES
-  Description: Application Locales
+  Document   : Locale-es-ES
+  Description: Locales of the developer module
 -->
 
-<!--$Id$-->
-
 <locales xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/locale.xsd">
+  <locale name="BUTTON_DEVELOPER_CHANGE" value="Cambiar"/>
+  <locale name="BUTTON_DEVELOPER_NEW_LITERAL" value="Nuevo literal"/>
+  <locale name="BUTTON_DEVELOPER_SAVE" value="Guardar"/>
+  <locale name="BUTTON_DEVELOPER_SWITCH_LANGUAGES" value="Intercambiar idiomas"/>
   <locale name="BUTTON_TRANSLATE" value="Traducir"/>
   <locale name="COLUMN_CODE" value="Código"/>
   <locale name="COLUMN_LANGUAGE" value="Idioma"/>
   <locale name="COLUMN_LOCAL" value="Literal"/>
-  <locale name="CONFIRM_MESSAGE_UPDATE_WRK_DIR" value="La ruta se ha almacenado correctamente"/>
+  <locale name="CONFIRM_MESSAGE_DELETE_LITERAL" value="El literal se elimina de todos los idiomas y se actualizan los ficheros de locale. No se puede deshacer."/>
+  <locale name="CONFIRM_MESSAGE_UPDATE_WRK_DIR" value="La ruta de trabajo se ha almacenado correctamente"/>
+  <locale name="CONFIRM_TITLE_DELETE_LITERAL" value="Eliminar literal"/>
   <locale name="CONFIRM_TITLE_UPDATE_WRK_DIR" value="Ruta actualizada correctamente"/>
   <locale name="ENUM_FORMAT_MARKDOWN" value="Markdown"/>
   <locale name="ENUM_FORMAT_TEXT" value="Texto"/>
@@ -21,29 +25,32 @@
   <locale name="ERROR_TITLE_STORE_FILE" value="Error almacenando el archivo"/>
   <locale name="ERROR_TITLE_STORING_TRANSLATION" value="Error de almacenamiento de traducción"/>
   <locale name="ERROR_TITLE_UPDATE_WRK_DIR" value="Error al actualizar la ruta"/>
-  <locale name="HELP_CLOSE_DIALOG_BUTTON" value="Cerrar el diálogo actual sin hacer nada"/>
-  <locale name="HELP_SCREEN_MNG_PTH"><![CDATA[Esta pantalla permite al desarrollador para establecer la ruta de acceso de los ficheros XML de su proyecto, para trabajar con las herramientas de desarrollo.]]></locale>
-  <locale name="HELP_SCREEN_TITLE_MNG_LIT"><![CDATA[En esta pantalla puede crear, eliminar o actualizar los textos de los idiomas de la aplicación]]></locale>
+  <locale name="HELP_LITERAL_CODE" value="Identificador del literal: la clave que tiene en los ficheros de locale"/>
+  <locale name="HELP_LITERAL_TEXT" value="Texto en el idioma de la búsqueda; se traduce a los demás idiomas"/>
+  <locale name="HELP_NEW_LITERAL_BUTTON" value="Añadir un literal a todos los idiomas"/>
+  <locale name="HELP_PATH_NEW" value="Ruta absoluta de la carpeta del proyecto donde se escriben los ficheros de locale"/>
+  <locale name="HELP_PATH_SAVE_BUTTON" value="Guardar la nueva carpeta del proyecto"/>
+  <locale name="HELP_SAVE_TRANSLATION_BUTTON" value="Guardar la traducción del literal seleccionado"/>
+  <locale name="HELP_SCREEN_TITLE_MNG_LIT"><![CDATA[En esta pantalla puede crear, eliminar o actualizar los textos de los idiomas de la aplicación, y cambiar la carpeta del proyecto donde se escriben los ficheros de locale]]></locale>
   <locale name="HELP_SWITCH_LANGUAGES_BUTTON"><![CDATA[Intercambia los valores de los selectores de idioma]]></locale>
   <locale name="HELP_TRANSLATE_BUTTON"><![CDATA[Traducir el valor del idioma de origen seleccionado al idioma de destino]]></locale>
   <locale name="OK_TITLE_LOCAL_UPDATED" value="Literal actualizado correctamente"/>
   <locale name="OK_TITLE_NEW_LOCAL" value="Nuevo literal generado"/>
   <locale name="OK_TITLE_REMOVED_LOCAL" value="Literal eliminado con éxito"/>
-  <locale name="PARAMETER_IDENTIFIER" value="Identificador"/>
-  <locale name="PARAMETER_LOCAL_VALUE" value="Valor"/>
-  <locale name="PARAMETER_NEW_PATH" value="Nueva ruta de acceso"/>
-  <locale name="PARAMETER_PATH" value="Ruta de acceso actual"/>
-  <locale name="PARAMETER_SEARCH" value="Buscar"/>
-  <locale name="PARAMETER_SELECT_LANGUAGE" value="Seleccione un idioma"/>
+  <locale name="PARAMETER_NEW_PATH" value="Nueva carpeta"/>
+  <locale name="PARAMETER_PATH" value="Carpeta actual"/>
   <locale name="PERMISSION_RESOURCE_DEVELOPER" value="Herramientas de desarrollo"/>
+  <locale name="SCREEN_TEXT_LITERALS_EMPTY" value="No hay literales"/>
+  <locale name="SCREEN_TEXT_LITERALS_EMPTY_TEXT" value="Cambie la búsqueda o el idioma, o añada un literal."/>
+  <locale name="SCREEN_TEXT_LOCALE_PATH" value="Los ficheros de locale se escriben en"/>
+  <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY" value="Ningún literal seleccionado"/>
+  <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" value="Seleccione un literal para ver y editar sus traducciones."/>
   <locale name="SCREEN_TITLE_MNG_LIT" value="Gestor de literales"/>
-  <locale name="SCREEN_TITLE_MNG_PTH" value="Gestor de ruta de desarrollo"/>
   <locale name="SCREEN_TITLE_NEW_LOCAL" value="Nuevo literal"/>
   <locale name="TITLE_LOCALS" value="Literales"/>
-  <locale name="TITLE_PATH" value="Camino"/>
-  <locale name="TITLE_SEARCH" value="Búsqueda"/>
+  <locale name="TITLE_PATH" value="Carpeta del proyecto"/>
   <locale name="TITLE_TRANSLATION" value="Traducción"/>
   <locale name="TITLE_TRANSLATIONS" value="Traducciones"/>
-  <locale name="WARNING_MESSAGE_TRANSLATION_FAILED" value="No se pude conectar con la API de traducción"/>
+  <locale name="WARNING_MESSAGE_TRANSLATION_FAILED" value="No se pudo conectar con la API de traducción"/>
   <locale name="WARNING_TITLE_NEW_LOCAL" value="Literal ya existente"/>
 </locales>

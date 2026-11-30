@@ -178,7 +178,6 @@
   </option>
   <option name="development-section" label="MENU_SECTION_DEVELOPMENT" separator="true"/>
   <option name="developer" label="MENU_DEVELOPER" icon="paint-brush">
-    <option name="path-manager" label="MENU_PATH" screen="path-manager" icon="terminal"/>
     <option name="local-manager" label="MENU_LANGUAGES" screen="local-manager" icon="language"/>
   </option>
   <option name="help-separator" separator="true"/>

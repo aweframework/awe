@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Document   : Locale-EN
-  Description: Application Locales
+  Document   : Locale-en-GB
+  Description: Locales of the developer module
 -->
 
-<!--$Id$-->
-
 <locales xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/locale.xsd">
+  <locale name="BUTTON_DEVELOPER_CHANGE" value="Change"/>
+  <locale name="BUTTON_DEVELOPER_NEW_LITERAL" value="New literal"/>
+  <locale name="BUTTON_DEVELOPER_SAVE" value="Save"/>
+  <locale name="BUTTON_DEVELOPER_SWITCH_LANGUAGES" value="Swap languages"/>
   <locale name="BUTTON_TRANSLATE" value="Translate"/>
   <locale name="COLUMN_CODE" value="Code"/>
   <locale name="COLUMN_LANGUAGE" value="Language"/>
   <locale name="COLUMN_LOCAL" value="Literal"/>
-  <locale name="CONFIRM_MESSAGE_UPDATE_WRK_DIR" value="The working path has been stored sucessfully"/>
-  <locale name="CONFIRM_TITLE_UPDATE_WRK_DIR" value="Path updated sucessfully"/>
+  <locale name="CONFIRM_MESSAGE_DELETE_LITERAL" value="The literal is removed from every language and the locale files are updated. This cannot be undone."/>
+  <locale name="CONFIRM_MESSAGE_UPDATE_WRK_DIR" value="The working path has been stored successfully"/>
+  <locale name="CONFIRM_TITLE_DELETE_LITERAL" value="Delete literal"/>
+  <locale name="CONFIRM_TITLE_UPDATE_WRK_DIR" value="Path updated successfully"/>
   <locale name="ENUM_FORMAT_MARKDOWN" value="Markdown"/>
   <locale name="ENUM_FORMAT_TEXT" value="Text"/>
   <locale name="ERROR_MESSAGE_UPDATE_WRK_DIR" value="The path doesn&apos;t exist"/>
@@ -21,29 +25,32 @@
   <locale name="ERROR_TITLE_STORE_FILE" value="Error storing the file"/>
   <locale name="ERROR_TITLE_STORING_TRANSLATION" value="Error storing translation"/>
   <locale name="ERROR_TITLE_UPDATE_WRK_DIR" value="Error updating path"/>
-  <locale name="HELP_CLOSE_DIALOG_BUTTON" value="Close the current dialog without doing anything else"/>
-  <locale name="HELP_SCREEN_MNG_PTH"><![CDATA[This screen allows the developer to set the path where the project XML files are, to work with the development tools.]]></locale>
-  <locale name="HELP_SCREEN_TITLE_MNG_LIT"><![CDATA[In this screen you can add, delete or update the screen texts for each language]]></locale>
+  <locale name="HELP_LITERAL_CODE" value="Identifier of the literal: the key it has in the locale files"/>
+  <locale name="HELP_LITERAL_TEXT" value="Text in the language of the search; it is translated to the other languages"/>
+  <locale name="HELP_NEW_LITERAL_BUTTON" value="Add a literal to every language"/>
+  <locale name="HELP_PATH_NEW" value="Absolute path of the project folder where the locale files are written"/>
+  <locale name="HELP_PATH_SAVE_BUTTON" value="Store the new project folder"/>
+  <locale name="HELP_SAVE_TRANSLATION_BUTTON" value="Save the translation of the selected literal"/>
+  <locale name="HELP_SCREEN_TITLE_MNG_LIT"><![CDATA[In this screen you can add, delete or update the texts of the application for each language, and change the project folder where the locale files are written]]></locale>
   <locale name="HELP_SWITCH_LANGUAGES_BUTTON"><![CDATA[Switch the value of the language selectors]]></locale>
   <locale name="HELP_TRANSLATE_BUTTON"><![CDATA[Translate the value from the selected source language to the selected target language]]></locale>
-  <locale name="OK_TITLE_LOCAL_UPDATED" value="Locale updated sucessfully"/>
+  <locale name="OK_TITLE_LOCAL_UPDATED" value="Locale updated successfully"/>
   <locale name="OK_TITLE_NEW_LOCAL" value="New locale generated"/>
-  <locale name="OK_TITLE_REMOVED_LOCAL" value="Locale deleted sucessfully"/>
-  <locale name="PARAMETER_IDENTIFIER" value="Identifier"/>
-  <locale name="PARAMETER_LOCAL_VALUE" value="Value"/>
-  <locale name="PARAMETER_NEW_PATH" value="New path"/>
-  <locale name="PARAMETER_PATH" value="Current path"/>
-  <locale name="PARAMETER_SEARCH" value="Search"/>
+  <locale name="OK_TITLE_REMOVED_LOCAL" value="Locale deleted successfully"/>
+  <locale name="PARAMETER_NEW_PATH" value="New folder"/>
+  <locale name="PARAMETER_PATH" value="Current folder"/>
   <locale name="PERMISSION_RESOURCE_DEVELOPER" value="Developer tools"/>
+  <locale name="SCREEN_TEXT_LITERALS_EMPTY" value="No literals"/>
+  <locale name="SCREEN_TEXT_LITERALS_EMPTY_TEXT" value="Change the search or the language, or add a literal."/>
+  <locale name="SCREEN_TEXT_LOCALE_PATH" value="Locale files are written to"/>
+  <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY" value="No literal selected"/>
+  <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" value="Select a literal to see and edit its translations."/>
   <locale name="SCREEN_TITLE_MNG_LIT" value="Locale manager"/>
-  <locale name="SCREEN_TITLE_MNG_PTH" value="Development path manager"/>
-  <locale name="SCREEN_TITLE_NEW_LOCAL" value="New locale"/>
-  <locale name="TITLE_LOCALS" value="Locals"/>
-  <locale name="TITLE_PATH" value="Path"/>
-  <locale name="TITLE_SEARCH" value="Search"/>
-  <locale name="PARAMETER_SELECT_LANGUAGE" value="Select language"/>
+  <locale name="SCREEN_TITLE_NEW_LOCAL" value="New literal"/>
+  <locale name="TITLE_LOCALS" value="Literals"/>
+  <locale name="TITLE_PATH" value="Project folder"/>
   <locale name="TITLE_TRANSLATION" value="Translation"/>
   <locale name="TITLE_TRANSLATIONS" value="Translations"/>
   <locale name="WARNING_MESSAGE_TRANSLATION_FAILED" value="Couldn&apos;t connect with translation API"/>
-  <locale name="WARNING_TITLE_NEW_LOCAL" value="Locale already existant"/>
+  <locale name="WARNING_TITLE_NEW_LOCAL" value="Locale already exists"/>
 </locales>
