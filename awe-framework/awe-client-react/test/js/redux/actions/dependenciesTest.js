@@ -278,4 +278,29 @@ describe('awe-react-client/test/js/redux/actions/dependenciesTest.js (#993 formu
     expect(typeof selected('ping')).toBe('number');
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('[Dependency]'));
   });
+
+  // #1026: AngularJS gives an unchecked checkbox the value 0 (services/checkboxRadio.js), and so does the data sent
+  // to the server (getCheckboxData). The model keeps no selected option (#923)
+  it.each([
+    ['checkbox', false, 'eq', '0', true],
+    ['checkbox', false, 'ne', '0', false],
+    ['checkbox', true, 'eq', '1', true],
+    ['checkbox', true, 'eq', '0', false],
+    ['button-checkbox', false, 'eq', '0', true],
+    ['text', false, 'is empty', undefined, true]
+  ])('reads a %s with its option selected=%s as "%s %s": %s', (type, checked, condition, value, expected) => {
+    load({
+      ShowAll: {
+        ...criterion('ShowAll', [], {component: type}),
+        model: {values: type === 'text' ? [] : [{value: 1, label: 'Show all', selected: checked}]}
+      },
+      reader: criterion('reader', [{
+        type: 'and', target: 'show', initial: true,
+        elements: [{id: 'ShowAll', condition, value}], actions: []
+      }], {visible: !expected})
+    });
+
+    expect(component('reader').attributes.visible).toBe(expected);
+    expect(component('ShowAll').model.values.filter((row) => row.selected)).toHaveLength(checked ? 1 : 0);
+  });
 });

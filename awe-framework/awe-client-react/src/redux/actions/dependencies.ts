@@ -33,7 +33,7 @@ import {
   getSelectedRowIndex,
   OperationType
 } from "../../utilities/grid";
-import { compareEqualValues, getFirstDefinedAndNotNullValue, isEmpty, isEmptyCell } from "../../utilities/general";
+import { compareEqualValues, getFirstDefinedAndNotNullValue, isCheckbox, isEmpty, isEmptyCell } from "../../utilities/general";
 
 /** Value a dependency reads from a component or a trigger: anything the model or the attributes hold */
 type Value = unknown;
@@ -258,7 +258,9 @@ function getTextAttribute(component: DependencyComponent, trigger: Trigger) {
     return rows.length;
   } else {
     // Criterion attribute. The text of a value without label (a text input) is the value itself, as in AngularJS
-    return componentValue(rows.map(item => item[modelAttribute] ?? item.value));
+    // An unchecked checkbox reads as 0, as in AngularJS and in the data sent to the server. The model gets no option
+    const unchecked = rows.length === 0 && isCheckbox(component.attributes?.component);
+    return unchecked ? 0 : componentValue(rows.map(item => item[modelAttribute] ?? item.value));
   }
 }
 

@@ -168,6 +168,7 @@ const {
   COMPONENT_GRID,
   COMPONENT_TAB,
   COMPONENT_CHECKBOX,
+  COMPONENT_BUTTON_CHECKBOX,
   COMPONENT_DATE_RANGE,
   COMPONENT_NUMERIC,
   COMPONENT_TIME,
@@ -646,6 +647,7 @@ export function getComponentData(
     case COMPONENT_TAB:
       return getTabData(component, component[model], props, forPrinting);
     case COMPONENT_CHECKBOX:
+    case COMPONENT_BUTTON_CHECKBOX:
       return getCheckboxData(component, component[model], props, forPrinting);
     case COMPONENT_OTHER:
       return {};

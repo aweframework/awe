@@ -100,10 +100,10 @@ describe('awe-react-client/test/js/redux/reducers/components/modelTest.js', () =
 
     // The value of a checkbox (a switch) set from outside, as a launcher filling it from a grid row (#793 S19): its only
     // value is the checked one, so 1 checks it and 0 leaves it unchecked, keeping the checked value
-    it('updateSelectedComponent checks a checkbox for its value and unchecks it for any other', () => {
+    it.each(['checkbox', 'button-checkbox'])('updateSelectedComponent checks a %s for its value and unchecks it for any other', (type) => {
       ComponentRegistry.register('chk', {
         address: {view: 'base', component: 'chk'},
-        attributes: {component: 'checkbox', style: 'switch'},
+        attributes: {component: type, style: 'switch'},
         model: {values: [{value: '1', label: '1', selected: true}]}
       });
 
