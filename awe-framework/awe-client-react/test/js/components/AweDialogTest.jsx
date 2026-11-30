@@ -126,6 +126,12 @@ describe("awe-react-client/test/js/components/AweDialogTest.jsx", () => {
       expect(dialog.style.minWidth).toBe("40vw");
       expect(dialog.style.maxWidth).toBe("90vw");
     });
+
+    it("keeps the application classes but not the expandible layout on the dialog root, as AngularJS does", () => {
+      const dialog = renderWithStyle("modal-xlg expandible-horizontal");
+      expect(dialog).toHaveClass("modal-xlg");
+      expect(dialog).not.toHaveClass("expandible-horizontal");
+    });
   });
 
   describe('deferred loading (#824)', () => {

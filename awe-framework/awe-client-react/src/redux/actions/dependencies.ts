@@ -628,6 +628,25 @@ function evaluateTrigger(trigger: TriggerElement, component: DependencyComponent
 }
 
 /**
+ * Check whether the component of a dependency element is defined on the screen
+ * @param trigger Dependency element
+ * @param component Component that owns the dependency
+ * @param state State
+ * @returns {boolean} The component (or group) exists; an element without id (a required attribute) is not defined
+ */
+function isTriggerDefined(trigger: TriggerElement, component: DependencyComponent, state: RootState): boolean {
+  const componentId = trigger.id;
+  const allComponents = getComponents(state);
+  if (componentId && (componentId in allComponents || isGroup(componentId, allComponents))) {
+    return true;
+  }
+  const problem = componentId ? componentId + " is not defined!" : "A dependency element of " +
+    component.address?.component + " has no id (a required attribute), so it is left out of the dependency";
+  console.warn("[Dependency] WARNING! " + problem);
+  return false;
+}
+
+/**
  * Check full dependency
  * @param dependency Dependency
  * @param component Component
@@ -635,17 +654,20 @@ function evaluateTrigger(trigger: TriggerElement, component: DependencyComponent
  * @returns {{launch: boolean, values: {}, string: Array}}
  */
 function evaluateDependency(dependency: PlacedDependency, component: DependencyComponent, state: RootState): DependencyResult {
-  // Initialization
+  // An element whose component is not defined is warned about and left out, as AngularJS does
+  const elements = (dependency.elements || []).filter((trigger) => isTriggerDefined(trigger, component, state));
+
+  // Initialization: a dependency without elements left to check is launched, as AngularJS does
   const check = dependency.type === "and" ? (prev: boolean, current: boolean) => prev && current : (prev: boolean, current: boolean) => prev || current;
   const result: DependencyResult = {
-    launch: dependency.type === "and",
+    launch: dependency.type === "and" || elements.length === 0,
     values: {},
     string: []
   };
 
   // All the elements are evaluated, their values are needed by the dependency source
   let cancelled = false;
-  (dependency.elements || []).forEach((trigger) => {
+  elements.forEach((trigger) => {
     const triggerResult = evaluateTrigger({ ...trigger, row: dependency.address?.row }, component, state);
     result.launch = check(result.launch, triggerResult.test);
     result.values[getTriggerId(trigger, dependency)] = triggerResult.value;

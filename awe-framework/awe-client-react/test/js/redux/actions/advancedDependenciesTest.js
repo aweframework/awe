@@ -1425,6 +1425,55 @@ describe('awe-react-client/test/js/redux/actions/advancedDependenciesTest.js', (
 
       expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('nonexistent is not defined'));
     });
+
+    it('leaves an element on an undefined component out of the evaluation, as AngularJS does', () => {
+      mockComponent.dependencies = [{
+        type: 'and',
+        elements: [
+          { id: 'comp2', attribute1: 'value', value: 'test', condition: 'eq', checkChanges: true },
+          { id: 'nonexistent', attribute1: 'value', value: 'n', condition: 'eq', checkChanges: true }
+        ],
+        target: 'input',
+        initial: true
+      }];
+      mockState.components.comp2.model.values = [{ value: 'test', selected: true }];
+
+      dependencies.initializeDependencies('testView', freshState(), dispatch);
+
+      expect(dispatch).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('nonexistent is not defined'));
+    });
+
+    it('leaves an element without id out of the evaluation, as its id is required', () => {
+      mockComponent.dependencies = [{
+        type: 'and',
+        elements: [
+          { id: 'comp2', attribute1: 'value', value: 'test', condition: 'eq', checkChanges: true },
+          { attribute1: 'value', value: 'n', condition: 'eq', checkChanges: true }
+        ],
+        target: 'input',
+        initial: true
+      }];
+      mockState.components.comp2.model.values = [{ value: 'test', selected: true }];
+
+      dependencies.initializeDependencies('testView', freshState(), dispatch);
+
+      expect(dispatch).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('A dependency element of comp1 has no id'));
+    });
+
+    it('launches an or-dependency whose elements are all on undefined components, as AngularJS does', () => {
+      mockComponent.dependencies = [{
+        type: 'or',
+        elements: [{ id: 'nonexistent', attribute1: 'value', condition: 'is empty', checkChanges: true }],
+        target: 'input',
+        initial: true
+      }];
+
+      dependencies.initializeDependencies('testView', freshState(), dispatch);
+
+      expect(dispatch).toHaveBeenCalled();
+    });
   });
 
   describe('Dependencias con checkChanges false', () => {

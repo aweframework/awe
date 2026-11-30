@@ -27,6 +27,18 @@ const getDialogSize = (style) => {
   return sizeClass ? { width: SIZE_CLASSES[sizeClass], maxWidth: MAX_WIDTH } : DEFAULT_SIZE;
 };
 
+/**
+ * Get the classes of the dialog root without the expandible layout. The root of a PrimeReact dialog holds the header
+ * and the content, so an expandible-horizontal flex row would place the header beside the content and size the dialog
+ * to its content. AngularJS put the style on .modal-dialog, whose single child is .modal-content, so the expandible
+ * classes did not change the layout of the dialog there either.
+ * @param {string} style Dialog style classes
+ * @returns {string} Dialog root classes
+ */
+const getDialogClasses = (style) => String(style ?? "").split(/\s+/)
+  .filter((name) => name && !name.startsWith("expandible-"))
+  .join(" ") || undefined;
+
 function AweDialog(props) {
   const { id, elementList = [] } = props;
   const { address, attributes } = useComponentState(id);
@@ -53,7 +65,7 @@ function AweDialog(props) {
   return (
     <Dialog
       id={id}
-      className={style}
+      className={getDialogClasses(style)}
       style={getDialogSize(style)}
       header={translateLabel(label, t)}
       visible={attributes?.isShowing}
