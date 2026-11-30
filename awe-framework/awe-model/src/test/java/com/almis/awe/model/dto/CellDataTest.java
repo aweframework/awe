@@ -11,6 +11,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
 import java.sql.Clob;
+import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -382,5 +383,32 @@ class CellDataTest {
 
     assertEquals(CellDataType.STRING, cell.getType());
     assertEquals("a long text", cell.getValue());
+  }
+
+  @Test
+  void aJsonCellLargerThan64KbSurvivesSerialization() {
+    // writeUTF stops at 65,535 bytes: a session holding a larger JSON could not be saved (#1016)
+    ObjectNode largeJson = JsonNodeFactory.instance.objectNode().put("rows", "x".repeat(70_000));
+    CellData largeData = new CellData(largeJson);
+
+    CellData restored = (CellData) SerializationUtils.deserialize(SerializationUtils.serialize(largeData));
+
+    assertEquals(CellDataType.JSON, restored.getType());
+    assertEquals(largeJson, restored.getObjectValue());
+  }
+
+  @Test
+  void aJsonCellSerializedBeforeTheLargeJsonFixIsStillRead() {
+    // A JSON cell {"criterion":"legacy"} as stored in a session before #1016 (written with writeUTF)
+    String legacySession = "rO0ABXNyACBjb20uYWxtaXMuYXdlLm1vZGVsLmR0by5DZWxsRGF0YT5aS4ExteZzAwAFWgAJcHJpbnRhYmxlWgAPc2VuZFN0"
+      + "cmluZ1ZhbHVlTAALb2JqZWN0VmFsdWV0ABJMamF2YS9sYW5nL09iamVjdDtMAAtzdHJpbmdWYWx1ZXQAEkxqYXZhL2xhbmcvU3RyaW5nO0wABHR5"
+      + "cGV0ACdMY29tL2FsbWlzL2F3ZS9tb2RlbC90eXBlL0NlbGxEYXRhVHlwZTt4cHcCAQB0ABZ7ImNyaXRlcmlvbiI6ImxlZ2FjeSJ9fnIAJWNvbS5h"
+      + "bG1pcy5hd2UubW9kZWwudHlwZS5DZWxsRGF0YVR5cGUAAAAAAAAAABIAAHhyAA5qYXZhLmxhbmcuRW51bQAAAAAAAAAAEgAAeHB0AARKU09Odxg"
+      + "AFnsiY3JpdGVyaW9uIjoibGVnYWN5In14";
+
+    CellData restored = (CellData) SerializationUtils.deserialize(Base64.getDecoder().decode(legacySession));
+
+    assertEquals(CellDataType.JSON, restored.getType());
+    assertEquals(JsonNodeFactory.instance.objectNode().put("criterion", "legacy"), restored.getObjectValue());
   }
 }
