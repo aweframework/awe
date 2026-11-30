@@ -18,6 +18,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.OptionalDataException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -453,7 +454,8 @@ public class CellData implements Comparable<CellData>, Copyable {
         stream.writeInt(bigDecimal.scale());
         break;
       case JSON:
-        stream.writeUTF(DataListUtil.getMapper().writeValueAsString(objectValue));
+        // Written as an object: writeUTF stops at 65,535 bytes (#1016)
+        stream.writeObject(DataListUtil.getMapper().writeValueAsString(objectValue));
         break;
       case STRING:
       default:
@@ -489,11 +491,28 @@ public class CellData implements Comparable<CellData>, Copyable {
         this.objectValue = new BigDecimal(value, stream.readInt());
         break;
       case JSON:
-        this.objectValue = DataListUtil.getMapper().readTree(stream.readUTF());
+        this.objectValue = DataListUtil.getMapper().readTree(readJsonText(stream));
         break;
       case STRING:
       default:
         this.objectValue = stream.readObject();
+    }
+  }
+
+  /**
+   * Read the text of a JSON value, also from sessions stored before #1016, which wrote it with writeUTF
+   *
+   * @param stream Object input stream
+   * @return JSON text
+   * @throws IOException            Error reading the stream
+   * @throws ClassNotFoundException Class not found
+   */
+  private static String readJsonText(ObjectInputStream stream) throws IOException, ClassNotFoundException {
+    try {
+      return (String) stream.readObject();
+    } catch (OptionalDataException legacyFormat) {
+      // The next element is primitive data, not an object: the previous format
+      return stream.readUTF();
     }
   }
 }
