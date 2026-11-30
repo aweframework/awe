@@ -215,6 +215,9 @@ public abstract class AbstractFrontEndSelectorGuardTest {
     catalog.put("getTabActive", () -> i.getTabActive("Tab", LABEL));
     catalog.put("getTabStartingWith", () -> i.getTabStartingWith("Tab", LABEL));
     catalog.put("getTabActiveStartingWith", () -> i.getTabActiveStartingWith("Tab", LABEL));
+    catalog.put("getTabByValue", () -> i.getTabByValue("Tab", LABEL));
+    catalog.put("getTabActiveByValue", () -> i.getTabActiveByValue("Tab", LABEL));
+    catalog.put("getTabValueXpath", () -> i.getTabValueXpath(LABEL));
     catalog.put("getTabMenu", () -> i.getTabMenu("Tab"));
     catalog.put("getTabMenuDropdown", () -> i.getTabMenuDropdown("Tab"));
     catalog.put("getTabMenuDropdownOption", () -> i.getTabMenuDropdownOption("Tab", LABEL));

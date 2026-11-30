@@ -262,7 +262,7 @@ export function getCellAttribute(model: unknown, attribute: string): unknown {
  * @memberOf Utilities
  */
 export function getCell(values: readonly GridRow[], rowIndex: number, columnId: string): unknown {
-  return rowIndex >= 0 && rowIndex < values.length ? values[rowIndex][columnId] || null : null;
+  return rowIndex >= 0 && rowIndex < values.length ? values[rowIndex][columnId] ?? null : null;
 }
 
 /**
@@ -840,6 +840,8 @@ export function getGridData(
       }), {}),
     ...forPrinting ? getGridPrintData(grid, model, props) : {},
     [id]: sendable.map(value => value.id),
+    // The key of AngularJS, which the services written for it read
+    [`${id}-id`]: sendable.map(value => value.id),
     ...(selected.length > 0 ? {[`${id}.selected`]: getDataDependingOnList(selected.map(value => value.id))} : {}),
     ...(selected.length > 0 ? {[`${id}.selectedRowAddress`]: getDataDependingOnList(selected.map(value => value.id).map(value => ({...address, row: value})))} : {}),
     ...(editable || multioperation ? {[`${id}.editing`]: getDataDependingOnList(editing.map(value => value.id))} : {}),

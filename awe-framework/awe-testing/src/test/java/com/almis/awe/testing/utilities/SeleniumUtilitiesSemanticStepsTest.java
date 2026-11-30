@@ -723,9 +723,10 @@ class SeleniumUtilitiesSemanticStepsTest {
   }
 
   @Test
-  void shouldLogOutAndCheckTheLoginButtonOfReact() {
+  void shouldLogOutAndCheckTheLoginButtonOfReactWhateverItsText() {
     use(new ReactAweInstructions());
-    show(instructions.getLoginScreenMarker(), "Login");
+    // The text of the button depends on the language and the application («Acceder» in es-ES)
+    show(instructions.getLoginScreenMarker(), "Acceder");
 
     utilities.checkLogout();
 
@@ -745,7 +746,7 @@ class SeleniumUtilitiesSemanticStepsTest {
   @Test
   void shouldFailWhenTheLoginScreenIsNotShownAfterConfirmingTheLogout() {
     use(new ReactAweInstructions());
-    show(instructions.getLoginScreenMarker(), "Other");
+    // The login button is never shown
 
     assertThrows(AssertionFailedError.class, () -> utilities.checkLogoutWithConfirmation());
   }
@@ -1478,6 +1479,23 @@ class SeleniumUtilitiesSemanticStepsTest {
 
     assertThatCode(() -> utilities.checkTabActive("Tabs", "First")).doesNotThrowAnyException();
     assertThrows(AssertionFailedError.class, () -> utilities.checkTabActive("Tabs", "Second"));
+  }
+
+  @Test
+  void shouldClickATabByItsValueAndWaitUntilItIsTheActiveOne() {
+    show(instructions.getTab("Tabs"), "");
+    show(instructions.getTabByValue("Tabs", "STR"), "Obj. estratégico y límites");
+
+    // The tab does not become the active one
+    assertThrows(AssertionFailedError.class, () -> utilities.clickTabByValue("Tabs", "STR"));
+    assertThrows(AssertionFailedError.class, () -> utilities.checkTabActiveByValue("Tabs", "STR"));
+
+    show(instructions.getTabActiveByValue("Tabs", "STR"), "Obj. estratégico y límites");
+
+    assertThatCode(() -> {
+      utilities.clickTabByValue("Tabs", "STR");
+      utilities.checkTabActiveByValue("Tabs", "STR");
+    }).doesNotThrowAnyException();
   }
 
   @Test

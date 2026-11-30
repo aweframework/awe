@@ -221,6 +221,19 @@ function getQuickFilterReload(
   });
 }
 
+/** Criteria that keep their value in their model values, with no list of options a fill could replace */
+const VALUE_CRITERIA = new Set(["text", "textarea", "numeric", "date", "time", "password", "hidden", "color",
+  "markdown-editor", "text-view"]);
+
+/**
+ * Whether a fill with no rows keeps the value of a component: a criterion without options keeps what the user typed,
+ * as AngularJS kept its selected value (#1010)
+ * @param component Component
+ * @param rows Rows of the fill
+ */
+const keepsValueOnEmptyFill = (component: unknown, rows: unknown[]): boolean =>
+  rows.length === 0 && VALUE_CRITERIA.has(String((component as ComponentState)?.attributes?.component || ""));
+
 export function fillAction(action: ClientAction): AppThunk {
   return (dispatch, getState) => {
     // Retrieve parameters
@@ -238,7 +251,8 @@ export function fillAction(action: ClientAction): AppThunk {
         .filter((value) => value !== null && value !== undefined)
         .map((value) => String(value))
     );
-    const values = (datalist?.rows || []).map((row) => {
+    const rows = datalist?.rows || [];
+    const values = keepsValueOnEmptyFill(component, rows) ? getModelValues(component).filter(item => item?.selected) : rows.map((row) => {
       if (!previousSelected.size) {
         return row;
       }

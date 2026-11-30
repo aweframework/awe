@@ -1948,6 +1948,23 @@ public class SeleniumUtilities implements IAweInstructions {
   }
 
   /**
+   * Click on the tab of a tab criterion with a value (the value of its option, which does not depend on the language of
+   * the application) and wait until it is the active one. The tab must be in sight (it does not open the AngularJS
+   * "more" menu)
+   *
+   * @param tabName Tab name
+   * @param value   Value of the tab
+   */
+  protected void clickTabByValue(String tabName, String value) {
+    // Wait for tab not disabled
+    waitForTab(tabName);
+
+    // Click on the tab and wait for it to be the active one
+    clickSelector(frontEndInstructions.getTabByValue(tabName, value));
+    waitUntil(toBeVisible(frontEndInstructions.getTabActiveByValue(tabName, value)));
+  }
+
+  /**
    * Click on the tab of a tab criterion whose label starts with a text, for a label that carries a count or a state
    * («Servers 3», «Engine · Running»), and wait until it is the active one
    *
@@ -3930,7 +3947,10 @@ public class SeleniumUtilities implements IAweInstructions {
 
     // Wait for the login screen
     waitForSelector(marker);
-    checkText(marker, frontEndInstructions.getLoginScreenText());
+    String loginScreenText = frontEndInstructions.getLoginScreenText();
+    if (loginScreenText != null) {
+      checkText(marker, loginScreenText);
+    }
   }
 
   /**
@@ -7459,6 +7479,16 @@ public class SeleniumUtilities implements IAweInstructions {
    */
   protected void checkTabActive(String tabId, String tabLabel) {
     waitUntil(toBeVisible(frontEndInstructions.getTabActive(tabId, tabLabel)));
+  }
+
+  /**
+   * Check that a tab criterion shows the tab with a value as the active one, whatever the language of the application
+   *
+   * @param tabId Tab criterion identifier
+   * @param value Value of the tab
+   */
+  protected void checkTabActiveByValue(String tabId, String value) {
+    waitUntil(toBeVisible(frontEndInstructions.getTabActiveByValue(tabId, value)));
   }
 
   /**

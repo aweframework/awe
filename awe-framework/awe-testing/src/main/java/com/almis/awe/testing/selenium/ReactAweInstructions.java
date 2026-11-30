@@ -531,7 +531,8 @@ public class ReactAweInstructions implements IAweFrontEndInstructions {
   }
 
   public String getLoginScreenText() {
-    return "Login";
+    // The text of the login button depends on the language and the application: the button is checked by its hook
+    return null;
   }
 
   @Override

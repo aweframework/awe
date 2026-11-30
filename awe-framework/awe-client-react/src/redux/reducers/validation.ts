@@ -56,6 +56,9 @@ type Components = Record<string, StateComponent>;
 /** The relational rules compare whatever the values are, as JavaScript does: they are read as numbers to say so */
 const asComparable = (value: unknown) => value as number;
 
+/** A comparison is skipped when any of its values is empty, the value or the one it is compared with (as AngularJS) */
+const skipsComparison = (...values: unknown[]) => values.some(value => isEmpty(value));
+
 /** Text of a value as the length rules measure it: scalars as written, arrays joined by commas, anything else empty */
 const asText = (value: unknown): string => {
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -69,7 +72,7 @@ const textLength = (value: unknown): number => asText(value).length;
 
 const patterns = {
   TEXT: /^[A-Za-z]+$/,
-  TEXT_WHITESPACES: /^\w+\s+\w+$/,
+  TEXT_WHITESPACES: /^\w+(\s+\w+)+$/,
   NUMBER: /^-?(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d+)?$/,
   INTEGER: /^-?\d+$/,
   DIGITS: /^\d+$/,
@@ -381,33 +384,33 @@ const ValidationRules = {
   lt: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_LESS_THAN" };
     const passed = asComparable(parameters.values.value1) < asComparable(parameters.values.value2);
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.value2) || passed ? null : error;
   },
   le: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_LESS_OR_EQUAL" };
     const passed = asComparable(parameters.values.value1) <= asComparable(parameters.values.value2);
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.value2) || passed ? null : error;
   },
   gt: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_GREATER_THAN" };
     const passed = asComparable(parameters.values.value1) > asComparable(parameters.values.value2);
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.value2) || passed ? null : error;
   },
   ge: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_GREATER_OR_EQUAL" };
     const passed = asComparable(parameters.values.value1) >= asComparable(parameters.values.value2);
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.value2) || passed ? null : error;
   },
   mod: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_DIVISIBLE_BY" };
     const passed = asComparable(parameters.values.value1) % asComparable(parameters.values.value2) === 0;
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.value2) || passed ? null : error;
   },
   range: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_RANGE" };
     const passed = asComparable(parameters.values.value1) >= asComparable(parameters.values.from) &&
       asComparable(parameters.values.value1) <= asComparable(parameters.values.to);
-    return isEmpty(parameters.values.value1) || passed ? null : error;
+    return skipsComparison(parameters.values.value1, parameters.values.from, parameters.values.to) || passed ? null : error;
   },
   equallength: function (parameters: ValidationParameters) {
     const error = { values: parameters.values, message: parameters.message || "VALIDATOR_MESSAGE_EQUAL_LENGTH" };

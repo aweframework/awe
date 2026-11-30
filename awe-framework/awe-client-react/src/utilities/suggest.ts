@@ -22,20 +22,24 @@ export type WithTextLabel<T extends Suggestion> = T extends {label: unknown} ? T
  * The server answers the labels of a suggest over a numeric column (an identifier, a counter...) as numbers, and
  * PrimeReact AutoComplete requires the field it shows to be a string (it lowercases it on blur)
  * @param {object} item Suggestion ({value, label})
+ * @param {function} translate Translates the label (a locale key answered by the server), optional
  * @returns {string} Label as text (the value if the suggestion has no label)
  */
-export const getSuggestionLabel = (item?: Suggestion | null): string => {
+export const getSuggestionLabel = (item?: Suggestion | null, translate?: (label: string) => string): string => {
   const label = item?.label ?? item?.value;
-  return label === undefined || label === null ? "" : String(label);
+  const text = label === undefined || label === null ? "" : String(label);
+  return translate && text ? translate(text) : text;
 };
 
 /**
  * Convert the labels of the suggestions to text. The values are kept untouched
  * @param {object[]} items Suggestions
+ * @param {function} translate Translates the labels, optional
  * @returns {object[]} Suggestions with a text label
  */
-export const withTextLabels = <T extends Suggestion>(items?: T[] | null): TextSuggestion<T>[] =>
-  (items || []).map(item => ({...item, label: getSuggestionLabel(item)}));
+export const withTextLabels = <T extends Suggestion>(items?: T[] | null,
+  translate?: (label: string) => string): TextSuggestion<T>[] =>
+  (items || []).map(item => ({...item, label: getSuggestionLabel(item, translate)}));
 
 /**
  * Convert the label of the value of an autocomplete (a suggestion, a list of suggestions or the typed text) to text
