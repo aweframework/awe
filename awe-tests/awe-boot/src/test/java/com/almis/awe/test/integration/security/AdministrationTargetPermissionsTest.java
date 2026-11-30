@@ -46,7 +46,7 @@ class AdministrationTargetPermissionsTest extends AbstractSpringAppIntegrationTe
     area("scheduler", "scheduler-activity", "scheduler-flow-run", "scheduler-task-catalog", "scheduler-task",
       "scheduler-task-editor", "scheduler-configuration");
     area("subscriptions", "subscriptions", "new-subscription", "update-subscription");
-    area("developer", "path-manager", "local-manager");
+    area("developer", "local-manager");
     area("sql-extractor", "sqlExtractor");
     area("self", "user-settings", "notifications");
   }

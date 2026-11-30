@@ -139,6 +139,7 @@ Cada fila indica qué notará, qué debe hacer y dónde leer más. «MR» es una
 | Shell de AWE 5 (ambos clientes) | Las pantallas home verticales muestran un pie bajo el menú lateral ("Powered by AWE 5" y un botón que pliega el menú) y el botón de menú de la cabecera tiene el icono `panel-left`. El menú plegado oculta la búsqueda de opciones y abre las opciones de una opción de primer nivel como un flyout al pasar el puntero. En React, una opción separadora sin etiqueta se dibuja como una línea en el menú vertical (antes se ocultaba), el menú de usuario muestra el `name` del valor de `connectedUser` en lugar de su etiqueta ("Manager" en lugar de "Manager (test)") con el perfil debajo, los botones outlined son neutros (usaban el color primario) y los criterios de selección tienen la misma altura que los de texto. La consulta `connectedUser` devuelve un campo nuevo `description` con el nombre del perfil. | Nada en los descriptores. Los tests de navegador de aplicaciones React que comprueban el usuario conectado con `checkLogin`/`ensureLoggedIn` deben esperar el nombre sin el código de usuario. Las aplicaciones con su propia copia de `home-sidebar.xml` o `home_vertical.xml` pueden añadir el pie como describe la guía de layout. | [Menú lateral](../design-system/layout-and-shell.md#side-menu), [Avatar](../api/info.md#avatar-attributes) (issue #900) |
 | Compresión HTTP | El starter de AWE aporta ahora los valores por defecto de la compresión: `server.compression.enabled=true`, `min-response-size=256`, una lista `mime-types` con `text/javascript` e `image/svg+xml`, y `spring.web.resources.chain.enabled`/`compressed=true`. Los builds de producción del cliente AngularJS y del arquetipo React escriben copias `.br` y `.gz` de los scripts, estilos y ficheros SVG, y el servidor las envía a los navegadores que las aceptan. Con la lista de los arquetipos de AWE 4 los bundles JavaScript se enviaban sin comprimir (Spring Boot sirve los `.js` como `text/javascript`): en la aplicación React de pruebas la primera carga baja de 4,3 MB de scripts a 0,89 MB. | Quite `server.compression.*` y `spring.web.resources.chain.compressed` de su `application.properties` para usar los valores por defecto, o añada `text/javascript` e `image/svg+xml` a su propia lista. Para servir ficheros precomprimidos en una aplicación React, añada `compression-webpack-plugin` y las dos entradas `CompressionPlugin` del `webpack.prod.js` del arquetipo. Ponga `server.compression.enabled=false` si un proxy comprime las respuestas. | Issue #965 |
 | Pantallas del planificador (#993, ambos clientes) | Las pantallas antiguas del planificador ya no existen: una opción de menú, un perfil, una restricción, una acción o una prueba de navegador que nombra `scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars` o sus pantallas `new-`/`update-` apunta a una pantalla que ya no existe. El menú del planificador ofrece **Actividad**, **Tareas** y **Configuración**. También se eliminan las consultas, los mantenimientos, los servicios y los grupos de enumerados que solo usaban las pantallas antiguas. | Sustituya las opciones antiguas de sus menús por las nuevas y actualice los perfiles y restricciones que las nombran. Cambie sus acciones propias a los targets nuevos (la API REST del planificador no cambia). Las tareas semanales se lanzan ahora el día configurado. | [Rediseño del planificador](#scheduler-redesign), [Módulo Scheduler](../scheduler-module.md) |
+| Pantallas del módulo developer (#1014, ambos clientes) | Las pantallas `path-manager` y `new-local` ya no existen: la carpeta del proyecto se cambia desde la cabecera de `local-manager` y un literal nuevo se crea en un panel lateral. Una opción de menú, un perfil, una restricción o una acción que nombra `path-manager` o `new-local` apunta a una pantalla que ya no existe. | Quite la opción `path-manager` de sus menús y las restricciones de perfil que la nombran. | [Rediseño del módulo developer](#developer-redesign), [Módulo Developer](../developer-module.md) |
 
 ### jsoup en el sanitizador de parámetros de entrada {#jsoup-in-the-input-parameter-sanitizer}
 
@@ -746,7 +747,7 @@ Estos targets de administración dejan de ser `public`, así que una petición s
 
 | Módulo | Consultas | Targets de maintain |
 | --- | --- | --- |
-| `awe-developer` | `LitTra`, `LitLst`, `GetTraSer`, `GetSelectedLocale`, `SwitchLanguagesTxt`, `SwitchLanguagesMrk`, `checkPath` | `LitTra`, `LitSav`, `LitNew`, `LitDel`, `SetPath` |
+| `awe-developer` | `LitTra`, `LitLst`, `GetTraSer`, `GetSelectedLocale`, `SwitchLanguages`, `checkPath` | `LitTra`, `LitSav`, `LitNew`, `LitDel`, `SetPath` |
 | `awe-scheduler` | `taskDependencies`, `taskParameters`, `taskVariableParameters`, `taskHasVariableParameters`, `SchCal`, `SchCalDatLst` | `ActSchTsk`, `DeaSchTsk` |
 | `awe-tools` | | `selectExtract`, `SaveSelectFile`, `DelSqlCol` |
 
@@ -1420,6 +1421,17 @@ planificador a través de su API no se ve afectado.
 Las tareas semanales se lanzan ahora el día configurado (se lanzaban un día antes); consulte las
 [Notas de actualización](../scheduler-module.md#upgrade-notes) del módulo planificador.
 
+### Rediseño del módulo developer (#1014) {#developer-redesign}
+
+El módulo developer tiene una sola pantalla, `local-manager`, y **se han eliminado las pantallas `path-manager` y `new-local`**. La carpeta del proyecto donde se escriben los ficheros de locale se muestra en la cabecera de `local-manager`, y su botón **Cambiar** abre un panel lateral para fijar una nueva. **Nuevo literal** también abre un panel lateral. Los permisos (`developer.read`, `developer.update`) y los targets de maintain y de consulta no cambian, salvo `SwitchLanguagesTxt` y `SwitchLanguagesMrk`, que se sustituyen por `SwitchLanguages`.
+
+**Qué hacer**
+
+1. Quite la opción `path-manager` de sus menús (`private.xml`, `public.xml`): `local-manager` es la única opción del menú developer.
+2. Actualice los perfiles, restricciones y filas de acceso a pantallas que nombran `path-manager` o `new-local`.
+3. Actualice sus acciones, enlaces y pruebas de navegador propios que abren alguna de ellas, o que usan `SwitchLanguagesTxt` o `SwitchLanguagesMrk`.
+4. Una pantalla `local-manager` propia de su aplicación sustituye a la del módulo: elimínela, o seguirá abriendo la pantalla `new-local` eliminada.
+
 ## Previsto para AWE 5.1 {#planned-for-awe-51}
 
 Las pantallas que AWE 5.0 sustituye por las nuevas pantallas de administración están obsoletas y **se eliminarán en la
@@ -1501,6 +1513,7 @@ Copie esta lista a la incidencia de su actualización y márquela a medida que a
 - [ ] The `splitChunks` of the React `webpack.dev.js` and `webpack.prod.js` have no global `name: "main"` and the `commons` cache group uses `chunks: 'initial'`, as the archetype does
 - [ ] Las opciones de menú, perfiles, restricciones y pruebas de navegador propias ya no nombran las pantallas antiguas del planificador (`scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars`...)
 - [ ] Las acciones, pantallas y pruebas propias ya no lanzan los targets eliminados del planificador (`NewSchedulerTask`, `UpdateSchedulerTask`, `SchSrvLst`...; consulte [Rediseño del planificador](#scheduler-redesign))
+- [ ] Las opciones de menú, perfiles y restricciones propios ya no nombran las pantallas eliminadas del módulo developer (`path-manager`, `new-local`; consulte [Rediseño del módulo developer](#developer-redesign))
 - [ ] The open items of "Coming in AWE 5" were reviewed against the application
 ```
 

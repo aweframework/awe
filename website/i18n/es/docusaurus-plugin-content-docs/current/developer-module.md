@@ -47,19 +47,19 @@ El *Gestor de literales* es una herramienta que ayuda a gestionar los literales 
 
 <img alt="search-lite" src={require('@docusaurus/useBaseUrl').default('img/search-lite.png')} />
 
-Puedes buscar por código o por literal. El idioma de búsqueda por defecto es el mismo que el idioma por defecto de la aplicación, pero se puede configurar para buscar en cualquier otro idioma *instalado*. Al hacer clic en el botón de búsqueda junto al campo de texto, todos los resultados aparecen en la tabla de la izquierda. Para gestionar estos literales, basta con hacer clic en cualquiera de ellos para mostrar los detalles y las traducciones de la palabra elegida.
+Puedes buscar por código o por literal con el campo de búsqueda de la barra de la tabla de la izquierda, y elegir junto a él el idioma de búsqueda. El idioma de búsqueda por defecto es el mismo que el idioma por defecto de la aplicación, pero se puede configurar para buscar en cualquier otro idioma *instalado*. La tabla se filtra mientras escribes. Para gestionar estos literales, basta con hacer clic en cualquiera de ellos para mostrar los detalles y las traducciones de la palabra elegida.
 
 ### Eliminar literales {#deleting-literals}
 
 <img alt="lit-list" src={require('@docusaurus/useBaseUrl').default('img/lit-list.png')} />
 
-Este proceso se completa seleccionando el literal que hay que eliminar y haciendo clic en el botón de eliminar.
+Abre el menú de la fila (**⋯**) del literal que hay que eliminar y elige *Borrar*. El literal se elimina de todos los idiomas tras confirmar.
 
 ### Crear literales {#creating-literals}
 
 <img alt="new-lit" src={require('@docusaurus/useBaseUrl').default('img/new-lit.png')} />
 
-Se pueden crear nuevos literales haciendo clic en el botón *Nuevo*. Aparecerá una vista modal con dos campos de entrada: el primero para el *código* del literal y el segundo para el contenido del literal en el idioma por defecto o elegido. La herramienta genera automáticamente las traducciones para todos los demás idiomas existentes.
+Se pueden crear nuevos literales haciendo clic en el botón *Nuevo literal* de la cabecera. Aparecerá un panel lateral con dos campos de entrada obligatorios: el primero para el *código* del literal y el segundo para el contenido del literal en el idioma por defecto o elegido. La herramienta genera automáticamente las traducciones para todos los demás idiomas existentes.
 
 ### Modificar literales {#modifying-literals}
 
@@ -87,12 +87,11 @@ Ejemplo:
 
 ``` XML
   <option name="developer" label="MENU_DEVELOPER" icon="paint-brush">
-    <option name="path-manager"  label="MENU_PATH" screen="path-manager" icon="italic"/>
     <option name="local-manager" label="MENU_LANGUAGES" screen="local-manager" icon="language"/>
   </option>
 ```
 
-- Añade el directorio de tus archivos XML usando la ventana de rutas dentro del menú developer.
+- Añade el directorio de tus archivos XML con el botón *Cambiar* de la cabecera del gestor de literales (panel lateral *Carpeta del proyecto*). La cabecera muestra la carpeta donde se escriben los ficheros de locale.
 
 <img alt="path" src={require('@docusaurus/useBaseUrl').default('img/path.png')} />
 

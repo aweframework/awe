@@ -97,8 +97,8 @@ class SecurityIntegrationTest extends AbstractSpringAppIntegrationTest {
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {
     // awe-developer
-    "data/LitTra", "data/LitLst", "data/GetTraSer", "data/GetSelectedLocale", "data/SwitchLanguagesTxt",
-    "data/SwitchLanguagesMrk", "data/checkPath",
+    "data/LitTra", "data/LitLst", "data/GetTraSer", "data/GetSelectedLocale", "data/SwitchLanguages",
+    "data/checkPath",
     "maintain/LitTra", "maintain/LitSav", "maintain/LitNew", "maintain/LitDel", "maintain/SetPath",
     // awe-scheduler
     "data/taskDependencies", "data/taskParameters", "data/taskVariableParameters", "data/taskHasVariableParameters",

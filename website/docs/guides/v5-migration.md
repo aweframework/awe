@@ -139,6 +139,7 @@ Each row says what you notice, what to do and where to read more. "MR" is a merg
 | AWE 5 shell (both clients) | The vertical home screens show a footer under the side menu ("Powered by AWE 5" and a button that collapses the menu) and the menu button of the header has the `panel-left` icon. The collapsed menu hides the option search and opens the options of a first level option as a flyout when the pointer is on it. In React, a separator option without label is drawn as a line in the vertical menu (it was hidden), the user menu shows the `name` of the `connectedUser` value instead of its label ("Manager" instead of "Manager (test)") with the profile below it, outlined buttons are neutral (they used the primary colour) and select criteria are as high as text criteria. The `connectedUser` query returns a new `description` field with the profile name. | Nothing for the descriptors. Browser tests of React applications that check the logged user with `checkLogin`/`ensureLoggedIn` must expect the name without the user code. Applications with their own copy of `home-sidebar.xml` or `home_vertical.xml` can add the footer as described in the layout guide. | [Side menu](../design-system/layout-and-shell.md#side-menu), [Avatar](../api/info.md#avatar-attributes) (issue #900) |
 | HTTP compression | The AWE starter now provides the compression defaults: `server.compression.enabled=true`, `min-response-size=256`, a `mime-types` list with `text/javascript` and `image/svg+xml`, and `spring.web.resources.chain.enabled`/`compressed=true`. The production builds of the AngularJS client and of the React archetype write `.br` and `.gz` copies of the scripts, styles and SVG files, and the server sends them to the browsers that accept them. With the AWE 4 archetype list the JavaScript bundles were sent uncompressed (Spring Boot serves `.js` as `text/javascript`): in the React test application the first load drops from 4.3 MB of scripts to 0.89 MB. | Remove `server.compression.*` and `spring.web.resources.chain.compressed` from your `application.properties` to take the defaults, or add `text/javascript` and `image/svg+xml` to your own list. To serve precompressed files in a React application, add `compression-webpack-plugin` and the two `CompressionPlugin` entries of the archetype `webpack.prod.js`. Set `server.compression.enabled=false` if a proxy compresses the responses. | Issue #965 |
 | Scheduler screens (#993, both clients) | The old scheduler screens are gone: a menu option, a profile, a restriction, an action or a browser test that names `scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars` or their `new-`/`update-` screens points to a screen that no longer exists. The scheduler menu offers **Activity**, **Tasks** and **Configuration**. The queries, maintains, services and enumerated groups that only the old screens used are removed too. | Replace the old options in your menus with the new ones and update the profiles and restrictions that name them. Point your own actions to the new targets (the scheduler REST API does not change). Weekly tasks now fire on the configured day. | [Scheduler redesign](#scheduler-redesign), [Scheduler module](../scheduler-module.md) |
+| Developer screens (#1014, both clients) | The `path-manager` and `new-local` screens are gone: the project folder is changed from the header of `local-manager` and a new literal is created in a side panel. A menu option, a profile, a restriction or an action that names `path-manager` or `new-local` points to a screen that no longer exists. | Remove the `path-manager` option from your menus and the profile restrictions that name it. | [Developer redesign](#developer-redesign), [Developer module](../developer-module.md) |
 
 ### jsoup in the input parameter sanitizer
 
@@ -717,7 +718,7 @@ These administration targets are no longer `public`, so a request without a sess
 
 | Module | Queries | Maintain targets |
 | --- | --- | --- |
-| `awe-developer` | `LitTra`, `LitLst`, `GetTraSer`, `GetSelectedLocale`, `SwitchLanguagesTxt`, `SwitchLanguagesMrk`, `checkPath` | `LitTra`, `LitSav`, `LitNew`, `LitDel`, `SetPath` |
+| `awe-developer` | `LitTra`, `LitLst`, `GetTraSer`, `GetSelectedLocale`, `SwitchLanguages`, `checkPath` | `LitTra`, `LitSav`, `LitNew`, `LitDel`, `SetPath` |
 | `awe-scheduler` | `taskDependencies`, `taskParameters`, `taskVariableParameters`, `taskHasVariableParameters`, `SchCal`, `SchCalDatLst` | `ActSchTsk`, `DeaSchTsk` |
 | `awe-tools` | | `selectExtract`, `SaveSelectFile`, `DelSqlCol` |
 
@@ -1378,6 +1379,17 @@ through its API is not affected.
 Weekly tasks now fire on the configured day (they fired one day earlier); see the
 [Upgrade notes](../scheduler-module.md#upgrade-notes) of the scheduler module.
 
+### Developer redesign (#1014) {#developer-redesign}
+
+The developer module has one screen, `local-manager`, and **the `path-manager` and `new-local` screens were removed**. The project folder where the locale files are written shows in the header of `local-manager`, and its **Change** button opens a side panel to set a new one. **New literal** opens a side panel too. The permissions (`developer.read`, `developer.update`) and the maintain and query targets do not change, except `SwitchLanguagesTxt` and `SwitchLanguagesMrk`, which are replaced by `SwitchLanguages`.
+
+**What to do**
+
+1. Remove the `path-manager` option from your menus (`private.xml`, `public.xml`): `local-manager` is the only option of the developer menu.
+2. Update the profiles, restrictions and screen access rows that name `path-manager` or `new-local`.
+3. Update your own actions, links and browser tests that open one of them, or that use `SwitchLanguagesTxt` or `SwitchLanguagesMrk`.
+4. A screen `local-manager` of your own application overrides the one of the module: remove it, or it keeps opening the removed `new-local`.
+
 ## Planned for AWE 5.1
 
 The screens that AWE 5.0 replaces with the new administration screens are deprecated and **will be removed in 5.1.0**.
@@ -1458,6 +1470,7 @@ Copy this list to the issue of your upgrade and tick it as you go.
 - [ ] The `splitChunks` of the React `webpack.dev.js` and `webpack.prod.js` have no global `name: "main"` and the `commons` cache group uses `chunks: 'initial'`, as the archetype does
 - [ ] Own menu options, profiles, restrictions and browser tests no longer name the old scheduler screens (`scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars`...)
 - [ ] Own actions, screens and tests no longer launch the removed scheduler targets (`NewSchedulerTask`, `UpdateSchedulerTask`, `SchSrvLst`...; see [Scheduler redesign](#scheduler-redesign))
+- [ ] Own menu options, profiles and restrictions no longer name the removed developer screens (`path-manager`, `new-local`; see [Developer redesign](#developer-redesign))
 - [ ] The open items of "Coming in AWE 5" were reviewed against the application
 ```
 
