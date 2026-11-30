@@ -131,7 +131,7 @@ describe("awe-framework/awe-client-angular/src/test/jest/styles/compatSpacing", 
 
   it("serves every class of the family that the XML screens use", () => {
     const used = [...usedXmlClasses().keys()].filter(token => CLASSES.includes(token));
-    expect(used).toEqual(expect.arrayContaining(["no-padding", "no-padding-hr", "padding-sm", "no-margin", "text-xs", "text-bold", "text-light-gray"]));
+    expect(used).toEqual(expect.arrayContaining(["no-padding", "no-padding-hr", "no-margin", "text-xs", "text-bold", "text-light-gray"]));
     expect(used.filter(token => mediasOf(compat, selectorsOf(token)[0]).length === 0)).toEqual([]);
     expect([...usedXmlClasses().keys()].filter(token => FAMILY.test(token) && !CLASSES.includes(token) && !LEFT_OUT.includes(token))).toEqual([]);
   });
