@@ -8,6 +8,7 @@ import {acceptAction} from "../redux/actions/actions";
 import {useLocation} from "react-router";
 import {useDispatch, useSelector} from "react-redux";
 import {selectSettings} from "../redux/selectors/stateSelectors";
+import {updateSettings} from "../redux/actions/settings";
 import {
   backAction,
   changeLanguageAction,
@@ -184,6 +185,17 @@ const useScreenService = () => {
    */
   const redirect = (action) => dispatch(redirectAction(action));
 
+  /**
+   * Turn the dependency system on or off, as AngularJS does: while it is off no dependency is launched, and the changes
+   * made meanwhile do not launch them when it is turned on again
+   * @param {object} action Action received
+   * @param {boolean} active The dependencies are active
+   */
+  const toggleDependencies = (action, active) => {
+    dispatch(updateSettings({activeDependencies: active}));
+    dispatch(acceptAction(action));
+  };
+
 
   const getActions = () => ({
     "screen": screen,
@@ -204,6 +216,8 @@ const useScreenService = () => {
     "reload-page": reloadPage,
     "logout": logout,
     "redirect": redirect,
+    "disable-dependencies": (action) => toggleDependencies(action, false),
+    "enable-dependencies": (action) => toggleDependencies(action, true),
   });
 
   return {

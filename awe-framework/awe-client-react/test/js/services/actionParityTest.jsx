@@ -22,8 +22,6 @@ const NOT_PORTED = {
   "file-status": NOT_IN_REACT,
   "redirect-screen": NOT_IN_REACT,
   "update-theme": NOT_IN_REACT,
-  "enable-dependencies": NOT_IN_REACT,
-  "disable-dependencies": NOT_IN_REACT,
   "end-dependency": NOT_IN_REACT,
   "copy-criterion-value-clipboard": NOT_IN_REACT,
   "screen-data": "Not a client action in React: the screen data is requested by the screen thunks"

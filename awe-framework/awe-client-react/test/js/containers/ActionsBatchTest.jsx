@@ -169,6 +169,41 @@ describe("awe-react-client/test/js/containers/ActionsBatchTest.jsx", () => {
     expect(pendingActions(store)).toEqual([]);
   });
 
+  it("launches no dependency between disable-dependencies and enable-dependencies, and launches them again after", async () => {
+    const {store} = renderEngine({
+      source: criterion("source"),
+      target: criterion("target", {
+        dependencies: [{
+          type: "and", initial: false,
+          elements: [{id: "source", checkChanges: true}],
+          actions: [select("target", "from-dependency")]
+        }]
+      })
+    });
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    // The change of the source between them does not fire its dependency, neither then nor on enable
+    await act(async () => {
+      store.dispatch(addActionsTop([
+        {type: "disable-dependencies"},
+        select("target", "from-response"),
+        select("source", "changed"),
+        {type: "enable-dependencies"}
+      ]));
+    });
+
+    expect(selectedValue(store, "target")).toEqual(["from-response"]);
+    expect(store.getState().settings.activeDependencies).toBe(true);
+    expect(pendingActions(store)).toEqual([]);
+    expect(warn.mock.calls.filter(([message]) => String(message).includes("Unknown client action"))).toEqual([]);
+
+    // After enable-dependencies, a new change fires the dependency again
+    await act(async () => {
+      store.dispatch(addActionsTop([select("source", "changed-again")]));
+    });
+    expect(selectedValue(store, "target")).toEqual(["from-dependency"]);
+  });
+
   it("does not evaluate again, on every action of the response, a dependency whose components did not change", async () => {
     const ids = Array.from({length: 20}, (_, index) => `criterion${index}`);
     const {store} = renderEngine({
