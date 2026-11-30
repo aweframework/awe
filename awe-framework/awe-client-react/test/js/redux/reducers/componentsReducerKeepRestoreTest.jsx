@@ -314,6 +314,20 @@ describe('awe-react-client/test/js/redux/reducers/componentsReducerKeepRestoreTe
       expect(next.old.model.values).toEqual([{value: 'S'}]);
     });
 
+    it('RESTORE_MULTIPLE_MODEL recalculates the footer of a grid with totals', () => {
+      const state = {
+        grd: {
+          address: address('grd'),
+          attributes: {component: 'grid', showTotals: true, columnModel: [{name: 'amount', summaryType: 'sum'}]},
+          model: {values: [{id: 1, amount: 10}], footer: {amount: 10}},
+          storedModel: {values: [{id: 1, amount: 2}, {id: 2, amount: 3}]}
+        }
+      };
+      const next = components(state, {type: RESTORE_MULTIPLE_MODEL, componentList: [{address: address('grd')}]});
+      expect(next.grd.model.values).toEqual([{id: 1, amount: 2}, {id: 2, amount: 3}]);
+      expect(next.grd.model.footer.amount.value).toBe(5);
+    });
+
     it('KEEP_MODEL does not change the default model', () => {
       const state = {
         crt: {

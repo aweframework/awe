@@ -268,8 +268,7 @@ export function restoreModelComponent(
 
   // Update footer if is grid and show totals
   if (hasFooter(component)) {
-    // The footer is given the component identifier where it takes an address, as it always was
-    return updateGridFooter(newState, componentId as ComponentAddress);
+    return updateGridFooter(newState, component?.address as ComponentAddress);
   }
 
   return newState;
