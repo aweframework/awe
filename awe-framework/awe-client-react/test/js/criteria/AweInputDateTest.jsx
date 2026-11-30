@@ -54,6 +54,40 @@ describe('awe-react-client/test/js/criteria/AweInputDateTest.jsx', () => {
     expect(submitActions(dispatchSpy)).toEqual([expect.objectContaining({type: "submit", address: preloadedState.components.date.address})]);
   });
 
+  it('keeps the value while a new date is partially typed, as AngularJS does', () => {
+    const {store} = renderWithProviders(<AweInputDate id="date"/>, {preloadedState});
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, {target: {value: "15/03/2026"}});
+
+    fireEvent.input(input, {target: {value: "16/0"}});
+
+    expect(modelValue(store)).toEqual(["15/03/2026"]);
+  });
+
+  it('empties the value when the cleared field is left, not while it is cleared', () => {
+    const {store} = renderWithProviders(<AweInputDate id="date"/>, {preloadedState});
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, {target: {value: "15/03/2026"}});
+
+    fireEvent.input(input, {target: {value: ""}});
+    expect(modelValue(store)).toEqual(["15/03/2026"]);
+
+    fireEvent.blur(input);
+    expect(modelValue(store)).toEqual([""]);
+  });
+
+  it('empties the cleared value before submitting with Enter, so the screen never filters by the old date', () => {
+    const {store, dispatchSpy} = renderWithProviders(<AweInputDate id="date"/>, {preloadedState, spyDispatch: true});
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, {target: {value: "15/03/2026"}});
+
+    fireEvent.input(input, {target: {value: ""}});
+    fireEvent.keyDown(input, {key: "Enter"});
+
+    expect(modelValue(store)).toEqual([""]);
+    expect(submitActions(dispatchSpy)).toHaveLength(1);
+  });
+
   it('does not let Enter reach the ancestors', () => {
     const onParentKeyDown = jest.fn();
     renderWithProviders(<div onKeyDown={onParentKeyDown}><AweInputDate id="date"/></div>, {preloadedState});

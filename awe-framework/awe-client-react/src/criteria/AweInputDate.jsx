@@ -1,4 +1,4 @@
-import React, {useCallback} from "react";
+import React, {useCallback, useRef} from "react";
 import {criterionPlaceholder, requiredAria} from "../utilities/labels";
 import {Calendar} from "primereact/calendar";
 import {fromDate, toDate} from "../utilities/dates";
@@ -12,6 +12,7 @@ import useText from "../hooks/useText";
 import PropTypes from "prop-types";
 import useEnterKey from "../hooks/useEnterKey";
 import {calendarPassThrough} from "../utilities/testPassThrough";
+import {isEmpty} from "../utilities/general";
 
 function AweInputDate(props) {
   const { id } = props;
@@ -23,13 +24,36 @@ function AweInputDate(props) {
 
   const { format, language, calendarProps } = useDateOptions(attributes, value, settingsLanguage);
 
+  const clearedText = useRef(false);
+  const updateValue = useCallback((fixed) => {
+    dispatch(updateThunk(address, { values: [{ value: fixed, label: fixed, selected: true }] }));
+  }, [dispatch, address]);
+
   const onChange = useCallback((e) => {
     const newDate = e?.value ?? e?.target?.value ?? null;
-    const fixed = fromDate(newDate, format, language) || "";
-    dispatch(updateThunk(address, { values: [{ value: fixed, label: fixed, selected: true }] }));
-  }, [dispatch, address, format, language]);
+    // The calendar reports null for every partial or cleared text: as AngularJS does, the value only changes with a
+    // full date while typing, and an empty field is written when it is left (see onBlur)
+    const typing = e?.originalEvent?.type === "input";
+    clearedText.current = typing && !e.originalEvent.target?.value;
+    if (newDate === null && typing) {
+      return;
+    }
+    updateValue(fromDate(newDate, format, language) || "");
+  }, [updateValue, format, language]);
 
-  const onKeyDown = useEnterKey(onSubmit);
+  // The calendar repaints the text of the value before onBlur, so the cleared text is remembered from onChange.
+  // A cleared date is written when the field is left or the screen is submitted, so it never filters by the old date
+  const commitCleared = useCallback(() => {
+    if (clearedText.current && !isEmpty(value)) {
+      updateValue("");
+    }
+    clearedText.current = false;
+  }, [updateValue, value]);
+
+  const onKeyDown = useEnterKey((event) => {
+    commitCleared();
+    onSubmit?.(event);
+  });
 
   const {required, readonly, size, error } = attributes;
   const classes = classNames({ [`p-inputtext-${size}`]: size, "p-invalid": error });
@@ -42,6 +66,7 @@ function AweInputDate(props) {
         className={classes}
         placeholder={criterionPlaceholder(attributes, validationRules, t)}
         onChange={onChange}
+        onBlur={commitCleared}
         required={required}
         disabled={readonly}
         locale={settingsLanguage}
