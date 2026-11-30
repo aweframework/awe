@@ -22,7 +22,7 @@ import ComponentRegistry from '../../registry/ComponentRegistry';
 import {calculateDeltas} from '../../../utilities/mergeUtils';
 import {asArray} from "../../../utilities";
 import {warnMalformedComponent} from "../../../utilities/components";
-import {ComponentType, isEmpty} from "../../../utilities/general";
+import {ComponentType, isCheckbox, isEmpty} from "../../../utilities/general";
 import type {CellOption} from "../../../utilities/grid";
 import type {ComponentsState} from '../../types';
 import {updateGridFooter} from './gridFooter';
@@ -145,7 +145,7 @@ export function updateModel(state: ComponentsState, address: ComponentAddress, d
 function hasOptions(component: StateComponent): boolean {
   const type = component.attributes?.component;
   return type === ComponentType.COMPONENT_SELECT || type === ComponentType.COMPONENT_SELECT_MULTIPLE
-    || type === ComponentType.COMPONENT_CHECKBOX;
+    || isCheckbox(type);
 }
 
 /**

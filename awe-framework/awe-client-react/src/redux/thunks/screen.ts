@@ -36,7 +36,7 @@ import {getFormValues} from "../selectors/form";
 import {updateSettings} from "../actions/settings";
 import type {Settings} from "../actions/settings";
 import {getAllComponents} from "../selectors/componentSelectors";
-import {ComponentType, getFirstDefinedAndNotNullValue} from "../../utilities/general";
+import {ComponentType, getFirstDefinedAndNotNullValue, isCheckbox} from "../../utilities/general";
 import {clearClassChanges} from "../../utilities/classChanges";
 import {pickThemeAppearance} from "../../utilities/themeAppearance";
 import {clearPendingLoginChoices} from "../../utilities/signin";
@@ -109,7 +109,7 @@ export function buildComponent(
   const address = { view, component: component.id };
   const model = fixModel(component.model, isGrid);
   const type = component.controller.component;
-  const ownOptions = type === ComponentType.COMPONENT_CHECKBOX || type === ComponentType.COMPONENT_RADIO;
+  const ownOptions = isCheckbox(type) || type === ComponentType.COMPONENT_RADIO;
   const defaultModel = fixDefaultModel(model, component.model.defaultValues, isGrid, ownOptions);
   const controller = fixController(component.controller, isGrid, settings);
   // A grid opens with the column filters and the sort of the default search the server applied to its initial load (#945)

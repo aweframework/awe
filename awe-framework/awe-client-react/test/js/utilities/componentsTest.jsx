@@ -1002,6 +1002,13 @@ describe('awe-react-client/test/js/utilities/componentsTest.jsx', () => {
     expect(result).toEqual({ checkboxId: 0 });
   });
 
+  // #1026: AngularJS sends 0 for both looks of an unchecked checkbox (services/checkboxRadio.js, asCheckbox)
+  it.each(['checkbox', 'button-checkbox'])('sends an unchecked %s as 0', (type) => {
+    const unchecked = {attributes: {id: 'chk', component: type}, model: {values: [{value: 1, selected: false}]}};
+
+    expect(getComponentData(unchecked, {})).toEqual({chk: 0});
+  });
+
   // Tests for getCriterionData
   it('should get criterion data', () => {
     const criterion = {

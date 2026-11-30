@@ -42,6 +42,15 @@ export const ComponentType = {
 } as const;
 
 /**
+ * A checkbox in any of its looks: its values hold its only option (the checked value), and unchecked reads as 0
+ * @param {string} type Component type
+ * @returns {boolean} The component is a checkbox
+ */
+export function isCheckbox(type: unknown): boolean {
+  return type === ComponentType.COMPONENT_CHECKBOX || type === ComponentType.COMPONENT_BUTTON_CHECKBOX;
+}
+
+/**
  * Suffixes of the two parameters a date range criterion sends (start and end of the range)
  */
 export const DATE_RANGE_FROM_SUFFIX = '.from';
