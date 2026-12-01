@@ -517,8 +517,9 @@ public class PlaywrightBrowserDriver implements BrowserDriver {
   @Override
   public void type(Locator locator, CharSequence text) {
     act(locator, handle -> {
-      runScript(handle, SCROLL_NEAREST);
-      // Selenium clicks the element to give it the focus, and then types
+      // Selenium clicks the element to give it the focus, and then types: at an edge the click would land on what covers
+      // it (the fixed header)
+      runScript(handle, SCROLL_AWAY_FROM_EDGE);
       focusWithClick(locator, handle);
       page.keyboard().type(text.toString());
       pause(TYPE_PAUSE_MILLIS);
