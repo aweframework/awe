@@ -87,11 +87,14 @@ export const initialSuggestAction = (
     // A guarded answer is a list of actions from here: the guard of runRefusal read every answer that is not one
     // The initial load is not in the action queue: its cancel would drop the pending actions of other dependencies
     const datalist = manageFillAction(response as ClientAction[], dispatch, { keepStack: true });
-    // A multiple suggest checks all its values at once
-    const suggested = [suggest].flat().map(String);
-    const selectedItems = (datalist.rows || [])
-      .filter(item => suggested.includes(String(item.value)))
-      .map(item => ({ ...item, selected: true }));
+    // A multiple suggest checks all its values at once. The rows only bring the labels: each selected item keeps the
+    // value of the model (a string "1" stays "1" when the server answers 1), so loading the label is not a change that
+    // launches the dependencies of the suggest again (#1027), as AngularJS keeps the selected value of the model
+    const suggested = [suggest].flat();
+    const selectedItems = (datalist.rows || []).flatMap(item => {
+      const current = suggested.find(value => String(value) === String(item.value));
+      return current === undefined ? [] : [{ ...item, value: current, selected: true }];
+    });
 
     // Redux updates
     // A suggest always has the address of its component
