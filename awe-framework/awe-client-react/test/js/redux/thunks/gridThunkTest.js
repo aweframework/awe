@@ -769,6 +769,41 @@ describe('awe-react-client/test/js/redux/thunks/gridThunkTest.js', () => {
     });
   });
 
+  describe('checkRecordsGeneratedGridAction', () => {
+    const translate = (key) => key;
+    const check = {type: 'check-records-generated', address: mockAddress};
+    const dispatched = () => dispatch.mock.calls.map(([item]) => item);
+
+    it('accepts the action when the grid has loaded rows that were not edited (#1028)', () => {
+      mockComponent.model.records = 3;
+
+      gridThunks.checkRecordsGeneratedGridAction({...check, address: mockAddress}, translate)(dispatch, getState);
+
+      expect(dispatched().some((item) => item?.type === 'ACCEPT_ACTION')).toBe(true);
+      expect(dispatched().some((item) => item?.type === 'REJECT_ACTION')).toBe(false);
+      expect(dispatched().some((item) => item?.type === 'ADD_ACTIONS_TOP')).toBe(false);
+    });
+
+    it('rejects the action with a warning when the grid has no records', () => {
+      mockComponent.model.values = [];
+      mockComponent.model.records = 0;
+
+      gridThunks.checkRecordsGeneratedGridAction({...check, address: mockAddress}, translate)(dispatch, getState);
+
+      expect(dispatched().some((item) => item?.type === 'REJECT_ACTION')).toBe(true);
+      expect(dispatched().some((item) => item?.type === 'ACCEPT_ACTION')).toBe(false);
+      const warning = dispatched().find((item) => item?.type === 'ADD_ACTIONS_TOP');
+      expect(warning.actions[0]).toEqual({
+        type: 'message',
+        parameters: {
+          type: 'warning',
+          title: 'GRID_CHECK_RECORDS_GENERATED_TITLE',
+          message: 'GRID_CHECK_RECORDS_GENERATED_MESSAGE'
+        }
+      });
+    });
+  });
+
   describe('revealUnsavedRowsGridAction', () => {
     const tabs = (selected) => ({
       address: { view: 'base', component: 'tabs' },
