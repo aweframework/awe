@@ -3,6 +3,7 @@ package com.almis.awe.testing.driver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
@@ -26,6 +27,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.never;
@@ -202,10 +204,13 @@ class SeleniumBrowserDriverActionsTest {
   }
 
   @Test
-  void shouldTypeAfterScrollingTheElementIntoView() {
+  void shouldTypeAfterBringingTheElementAwayFromTheViewportEdge() {
+    // The keys of the actions follow a click on the element: at the top edge it would land on the fixed header
     browser.type(ITEM, "hello");
 
-    verify((JavascriptExecutor) driver).executeScript(contains("block: 'nearest'"), eq(element));
+    InOrder order = inOrder(driver);
+    order.verify((JavascriptExecutor) driver).executeScript(contains("rect.top < 60"), eq(element));
+    order.verify((Interactive) driver).perform(any());
     List<Map<String, Object>> actions = performedActions();
     assertThat(types(actions)).contains("keyDown", "keyUp");
     assertThat(pausedFor(actions, 200)).isTrue();

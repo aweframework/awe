@@ -247,7 +247,8 @@ public class SeleniumBrowserDriver implements BrowserDriver {
   @Override
   public void type(Locator locator, CharSequence text) {
     act(locator, element -> {
-      runScript(SCROLL_NEAREST, element);
+      // The keys follow a click on the element: at an edge it would land on what covers it (the fixed header)
+      runScript(SCROLL_AWAY_FROM_EDGE, element);
       new Actions(driver).sendKeys(element, text).pause(TYPE_PAUSE_MILLIS).perform();
     });
   }
