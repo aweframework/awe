@@ -784,37 +784,6 @@ describe('awe-react-client/test/js/components/AweGridTest.jsx', () => {
       fireEvent.click(screen.getByRole("cancel-edit-row"));
     });
 
-    it('... scrolls to the save button only when the row starts being edited', () => {
-      const scrollIntoView = jest.fn();
-      const original = Element.prototype.scrollIntoView;
-      Element.prototype.scrollIntoView = scrollIntoView;
-      try {
-        const {store} = renderWithProviders(<AweGrid id="grid"/>, {preloadedState});
-        const address = preloadedState.components.grid.address;
-        const values = preloadedState.components.grid.model.values;
-        // The save button of the row being edited is shown
-        expect(scrollIntoView).toHaveBeenCalled();
-        scrollIntoView.mockClear();
-
-        // A change of the grid that leaves the same row being edited (a click on another row, a typed value) must not
-        // move the grid again: the cells would run away from under the pointer of the user
-        act(() => {
-          store.dispatch(updateModel(address, {values: values.map(item => ({...item, selected: item.id === 2}))}));
-        });
-        expect(scrollIntoView).not.toHaveBeenCalled();
-
-        // The row being edited changes: its save button is shown
-        act(() => {
-          store.dispatch(updateModel(address, {
-            values: values.map(item => ({...item, $row: {editing: item.id === 2, id: item.id}}))
-          }));
-        });
-        expect(scrollIntoView).toHaveBeenCalled();
-      } finally {
-        Element.prototype.scrollIntoView = original;
-      }
-    });
-
     it('... and save row with keyboard', () => {
       jest.useFakeTimers();
       const {dispatchSpy} = renderWithProviders(<AweGrid id="grid"/>, {preloadedState, spyDispatch: true});
@@ -860,6 +829,98 @@ describe('awe-react-client/test/js/components/AweGridTest.jsx', () => {
       }));
 
       expect(rowActions(dispatchSpy)).toEqual([{type: "cancel-row", address}]);
+    });
+  });
+
+  // Scroll to the save button of the row that starts being edited (#1031)
+  describe('scrolls to the save button of the row being edited', () => {
+    let scrollIntoView;
+    let original;
+
+    beforeEach(() => {
+      scrollIntoView = jest.fn();
+      original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+    });
+
+    const values = [
+      {id: 1, test: "one"},
+      {id: 2, test: "two"},
+      {id: 3, test: "three"}
+    ];
+
+    // Values of a grid with the given row being edited (none when the id is null)
+    const editing = (rowId) => values.map(item => item.id === rowId ? {...item, $row: {editing: true, id: item.id}} : item);
+
+    const gridState = (component, editingRowId) => ({
+      address: {component, view: 'report'},
+      model: {values: editing(editingRowId)},
+      attributes: {
+        editable: true,
+        loadAll: true,
+        max: 30,
+        columnModel: [{name: "test", label: "test"}],
+        headerModel: [],
+        buttonModel: []
+      },
+      specificAttributes: {sort: []}
+    });
+
+    const stateWith = (components) => ({
+      settings: DEFAULT_SETTINGS,
+      screen: {size: {width: 100, height: 100}, breadcrumbs: [], report: {name: "opcion", option: "opcion"}},
+      components
+    });
+
+    // The scrolled elements, as the element each call was made on
+    const scrolled = () => scrollIntoView.mock.instances;
+
+    it('scrolls instantly to the save button of the row being edited, only when that row changes', () => {
+      const {store} = renderWithProviders(<AweGrid id="grid"/>, {preloadedState: stateWith({grid: gridState("grid", 1)})});
+      const address = {component: 'grid', view: 'report'};
+
+      // The save button of the row being edited is shown without an animation: the cells must not move under the pointer
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrolled()[0].classList.contains("p-row-editor-save")).toBe(true);
+      expect(scrollIntoView.mock.calls[0][0]).toEqual(expect.objectContaining({behavior: "auto"}));
+      scrollIntoView.mockClear();
+
+      // A change of the grid that leaves the same row being edited (a click on another row, a typed value) must not
+      // move the grid again
+      act(() => {
+        store.dispatch(updateModel(address, {values: editing(1).map(item => ({...item, selected: item.id === 2}))}));
+      });
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      // The row being edited changes: its save button is shown
+      act(() => {
+        store.dispatch(updateModel(address, {values: editing(2)}));
+      });
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.calls[0][0]).toEqual(expect.objectContaining({behavior: "auto"}));
+    });
+
+    it('scrolls to the save button of the grid whose row starts being edited, not of another editable grid', () => {
+      const {store} = renderWithProviders(<>
+        <AweGrid id="first"/>
+        <AweGrid id="second"/>
+      </>, {preloadedState: stateWith({first: gridState("first", 1), second: gridState("second", null)})});
+      scrollIntoView.mockClear();
+
+      // The second grid starts editing a row while the first one is still editing its own
+      act(() => {
+        store.dispatch(updateModel({component: 'second', view: 'report'}, {values: editing(3)}));
+      });
+
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      const element = scrolled()[0];
+      expect(element.classList.contains("p-row-editor-save")).toBe(true);
+      expect(document.getElementById("second").contains(element)).toBe(true);
+      expect(document.getElementById("first").contains(element)).toBe(false);
     });
   });
 

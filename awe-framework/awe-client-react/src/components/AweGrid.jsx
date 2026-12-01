@@ -194,20 +194,22 @@ function AweGrid(props) {
     return Array.from(set).sort((a, b) => a - b);
   }, [pagerValues, attributesMax]);
 
+  const { selectable, multiselectColumn, selectionMode } = getSelectionSettings(attributes);
+  const tableRef = useRef(null);
+
   // Scroll to the save button when a row starts being edited. Doing it on every render moves a grid wider than its
   // container whenever anything changes (a click on another row, a typed value), and the cells run away from under
-  // the pointer of the user
+  // the pointer of the user. The scroll is instant: an animation moves the cells under the pointer of a click made
+  // right after add-row (#1031). The button is looked for inside this grid, never in another editable grid
   const editingRowId = (model.values || []).find(row => row.$row?.editing)?.[getGridIdentifier(attributes)];
   useEffect(() => {
-    const element = document.querySelector(".p-row-editor-save");
+    const element = tableRef.current?.getElement?.()?.querySelector(".p-row-editor-save");
     if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      element.scrollIntoView({ behavior: "auto", block: "center" });
     }
   }, [editingRowId]);
 
-  const { selectable, multiselectColumn, selectionMode } = getSelectionSettings(attributes);
   // The leading columns (move rows, row detail, multiselect, row number) are frozen before the frozen columns
-  const tableRef = useRef(null);
   const leadingFrozen = [moveRows, attributes.rowDetail, multiselectColumn, attributes.rowNumbers].filter(Boolean).length;
   const frozenKey = hasFrozen ? [leadingFrozen, ...visibleColumns.filter(col => col.frozen).map(col => col.name)].join(",") : "";
   useFrozenOffsets(tableRef, frozenKey);
