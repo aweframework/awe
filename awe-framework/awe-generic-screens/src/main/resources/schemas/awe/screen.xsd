@@ -1633,6 +1633,16 @@
         <xs:documentation xml:lang="en">Hides the column. Hidden columns are still sent to the server and can be printed with printable. Default: false.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="initial-hidden" type="booleanEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">React engine only. The column is listed in the Columns of the grid but starts hidden when the user has no stored layout, and Restore default hides it again. A stored layout wins, except for a column added to the screen later, which starts hidden. hidden wins over it, and locked cancels it. Default: false.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="locked" type="booleanEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">React engine only. The user can neither hide nor move the column: it is listed in the Columns checked and disabled and it keeps the position the screen gives it. It is independent from frozen. Default: false.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="visible" type="booleanEnum">
       <xs:annotation>
         <xs:documentation xml:lang="en">Not applied: the initial visibility of a column is the opposite of hidden, so visible=false has no effect on its own. Dependencies can still change the visibility at run time.</xs:documentation>

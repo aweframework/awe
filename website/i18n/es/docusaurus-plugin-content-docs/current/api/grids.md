@@ -115,6 +115,12 @@ el primer pintado ya está personalizado.
 Algunas reglas mantienen válida una disposición guardada cuando cambia la pantalla:
 
 - Las columnas ocultas en el XML (`hidden="true"`, por ejemplo las claves) nunca aparecen en el diálogo.
+- Las columnas con `initial-hidden="true"` aparecen en el diálogo pero empiezan ocultas mientras el usuario no tiene
+  disposición guardada, y *Restaurar predeterminado* las oculta de nuevo. Una disposición guardada prevalece, salvo para
+  una columna añadida después a la pantalla, que empieza oculta. Solo la aplica el motor React.
+- Las columnas con `locked="true"` no se pueden ocultar ni mover: el diálogo las lista marcadas y deshabilitadas, y
+  conservan la posición que les da el XML sea cual sea la disposición guardada. `locked` prevalece sobre
+  `initial-hidden`. Solo lo aplica el motor React.
 - Las [columnas de botón](#button-column-component) (`component="button"`) son acciones, no datos: nunca aparecen en el
   diálogo ni cuentan en su contador, siempre se muestran donde las pone el XML y se ignoran sus entradas en una
   disposición guardada.
@@ -845,6 +851,8 @@ país, directamente y mediante un include) en el menú de pruebas de la matriz.
 | filter-fields | Opcional     | String  | Campos de la consulta a los que se aplica el [autofiltro de columna](#column-autofilter), unidos por OR. Solo se usa con `filter`                        | Identificadores de campo separados por comas. Por defecto: `sort-field`, si no `name` |
 | type       | Opcional        | String  | Tipo de campo (para fines de impresión)                                                                                                                | `string`, `integer`, `float` o `date`                                            |
 | hidden     | Opcional        | Boolean | La columna **no** es visible en pantalla. Aun así puede imprimirse, véase [columnas de impresión](#printing-columns)                                                | El valor predeterminado es `false`                                               |
+| initial-hidden | Opcional | Boolean | La columna empieza oculta cuando el usuario no tiene disposición guardada, pero aparece en las Columnas (solo motor React) | El valor predeterminado es `false` |
+| locked     | Opcional        | Boolean | El usuario no puede ocultar ni mover la columna; aparece en las Columnas marcada y deshabilitada (solo motor React) | El valor predeterminado es `false` |
 | printable | Opcional        | String  | Indica si la columna se incluye en el informe impreso. Véase [columnas de impresión](#printing-columns)                                                        | `true` (por defecto) o `false`                                                      |
 | align      | Opcional        | String  | La columna **no es** visible                                                                                                                           | `left`, `center` o `right`                                                |
 | width      | Opcional        | Entero  | Ancho de la columna en píxeles o en porcentaje.                                                                                                                     | Ej.: `width = "10"` o `width = "20%"` **Nota:** Puede usar el valor '*' para ajuste automático: la columna ocupa el resto del ancho del grid (se ignora su `charlength`), nunca menos que su `min-width`. |

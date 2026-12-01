@@ -3,7 +3,9 @@
  * computed from the membership of the columns.
  *
  * The columns the user can manage are the ones the screen does not hide (`hidden` is not set), except the action columns
- * (`component="button"`), which always stay visible where the screen puts them. A column never leaves
+ * (`component="button"`), which always stay visible where the screen puts them. The ones with `initialHidden` start
+ * hidden while the user has no stored layout (and the ones added to the screen later start hidden too), and the ones
+ * with `locked` can be neither hidden nor moved: they keep the slot the screen gives them. A column never leaves
  * its group header: each group keeps the positions it has in the screen and its columns are reordered among them, and
  * the columns without group are reordered among themselves.
  *
@@ -17,6 +19,8 @@
 export interface LayoutColumn {
   name: string;
   hidden?: boolean;
+  initialHidden?: boolean;
+  locked?: boolean;
   component?: string;
 }
 
@@ -68,6 +72,9 @@ export const isActionColumn = (column?: {component?: string} | null): boolean =>
 
 const getManageable = <C extends LayoutColumn>(columnModel: readonly C[] = []): C[] =>
   columnModel.filter(column => !column.hidden && !isActionColumn(column));
+
+const getLocked = (columnModel: readonly LayoutColumn[] = []): Set<string> =>
+  new Set(getManageable(columnModel).filter(column => column.locked).map(column => column.name));
 
 /**
  * Retrieve the group header index of each column that belongs to a group
@@ -130,7 +137,9 @@ export function mergeColumnLayout(
 ): ColumnLayout {
   const names = getManageable(columnModel).map(column => column.name);
   const groups = getColumnGroups(headerModel, columnModel);
-  const stored: Partial<ColumnLayout> = layout && typeof layout === "object" ? layout : {};
+  const hasLayout = !!layout && typeof layout === "object";
+  const stored: Partial<ColumnLayout> = hasLayout ? layout : {};
+  const locked = getLocked(columnModel);
   const storedPosition: Record<string, number> = {};
   idList(stored.order).forEach(name => {
     if (names.includes(name) && !(name in storedPosition)) {
@@ -138,22 +147,29 @@ export function mergeColumnLayout(
     }
   });
 
+  // A locked column keeps its slot, the others take the remaining ones of their group
+  const order: string[] = new Array(names.length);
   const slots: Record<string, number[]> = {};
   const members: Record<string, string[]> = {};
   names.forEach((name, position) => {
+    if (locked.has(name)) {
+      order[position] = name;
+      return;
+    }
     const key = groupKey(groups, name);
     (slots[key] = slots[key] || []).push(position);
     (members[key] = members[key] || []).push(name);
   });
 
-  const order: string[] = new Array(names.length);
   Object.keys(members).forEach(key => {
     orderMembers(members[key], storedPosition).forEach((name, index) => {
       order[slots[key][index]] = name;
     });
   });
 
-  let hidden = [...new Set(idList(stored.hidden).filter(name => names.includes(name)))];
+  // Without a stored layout, or for a column the stored layout does not know, the screen default applies
+  const initial = getManageable(columnModel).filter(column => column.initialHidden && !(column.name in storedPosition)).map(column => column.name);
+  let hidden = [...new Set([...idList(stored.hidden), ...initial].filter(name => names.includes(name) && !locked.has(name)))];
   if (hidden.length >= names.length) {
     hidden = [];
   }
@@ -175,9 +191,6 @@ export function applyColumnLayout<C extends LayoutColumn>(
   layout?: Partial<ColumnLayout> | null
 ): C[] {
   const shown = columnModel.filter(column => !column.hidden);
-  if (!layout) {
-    return shown;
-  }
   const { order, hidden } = mergeColumnLayout(columnModel, headerModel, layout);
   const byName = Object.fromEntries(getManageable(columnModel).map(column => [column.name, column]));
   // The action columns keep their position of the screen and the other columns take their slots in the layout order
@@ -247,7 +260,11 @@ export function moveColumn(
     return layout;
   }
   const key = groupKey(groups, name);
-  const slots = merged.order.map((column, position) => (groupKey(groups, column) === key ? position : -1)).filter(position => position >= 0);
+  const locked = getLocked(columnModel);
+  if (locked.has(name)) {
+    return layout;
+  }
+  const slots = merged.order.map((column, position) => (groupKey(groups, column) === key && !locked.has(column) ? position : -1)).filter(position => position >= 0);
   const siblings = slots.map(position => merged.order[position]);
   const from = siblings.indexOf(name);
   const to = from + delta;
@@ -282,10 +299,12 @@ export function moveColumnTo(
 ): ColumnLayout {
   const merged = mergeColumnLayout(columnModel, headerModel, layout);
   const groups = getColumnGroups(headerModel, columnModel);
-  if (!merged.order.includes(name) || !merged.order.includes(targetName) || groupKey(groups, name) !== groupKey(groups, targetName)) {
+  const locked = getLocked(columnModel);
+  if (!merged.order.includes(name) || !merged.order.includes(targetName) || groupKey(groups, name) !== groupKey(groups, targetName) ||
+    locked.has(name) || locked.has(targetName)) {
     return layout;
   }
-  const siblings = merged.order.filter(column => groupKey(groups, column) === groupKey(groups, name));
+  const siblings = merged.order.filter(column => groupKey(groups, column) === groupKey(groups, name) && !locked.has(column));
   return moveColumn(columnModel, headerModel, layout, name, siblings.indexOf(targetName) - siblings.indexOf(name));
 }
 
@@ -308,7 +327,7 @@ export function setColumnVisible(
   visible: boolean
 ): ColumnLayout {
   const merged = mergeColumnLayout(columnModel, headerModel, layout);
-  if (!merged.order.includes(name)) {
+  if (!merged.order.includes(name) || getLocked(columnModel).has(name)) {
     return layout;
   }
   if (visible) {

@@ -299,6 +299,24 @@ describe("awe-react-client/test/js/components/AweGridToolbarTest.jsx", () => {
     expect(headerNames()).toEqual(["B"]);
   });
 
+  it("starts the initial-hidden columns hidden and lists a locked column checked, disabled and fixed (#1017)", async () => {
+    renderWithProviders(<AweGrid id="grid" />, {
+      preloadedState: gridState({ columnModel: [column("a", { locked: true }), column("b", { initialHidden: true }), column("c")] })
+    });
+    expect(headerNames()).toEqual(["A", "C"]);
+
+    const dialog = await openDialog();
+    const lockedItem = itemOf(dialog, "a");
+    const lockedBox = lockedItem.querySelector(hook("grid-column-checkbox"));
+
+    expect(itemOf(dialog, "b").querySelector(hook("grid-column-checkbox")).checked).toBe(false);
+    expect(lockedBox.checked).toBe(true);
+    expect(lockedBox.disabled).toBe(true);
+    expect(lockedItem.querySelector(hook("grid-column-up"))).toBeNull();
+    expect(lockedItem.querySelector(hook("grid-column-down"))).toBeNull();
+    expect(lockedItem.querySelector(hook("grid-column-handle")).getAttribute("draggable")).not.toBe("true");
+  });
+
   it("moves a column with the arrows", async () => {
     renderWithProviders(<AweGrid id="grid" />, { preloadedState: gridState() });
     const dialog = await openDialog();

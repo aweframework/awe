@@ -276,6 +276,8 @@ export interface Column extends AbstractCriteria {
     frozen?: boolean;
     hidden?: boolean;
     iconField?: string;
+    initialHidden?: boolean;
+    locked?: boolean;
     maxChips?: number;
     maxLines?: number;
     minWidth?: number;
