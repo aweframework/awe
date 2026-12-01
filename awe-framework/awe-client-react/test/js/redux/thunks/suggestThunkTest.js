@@ -1,6 +1,8 @@
 import * as suggestThunks from '../../../../src/redux/thunks/suggest';
 import { ADD_ACTIONS_TOP } from '../../../../src/redux/actions/actions';
 import { KEEP_MODEL } from '../../../../src/redux/actions/components';
+import { createStore } from '../../../../src/redux/store';
+import { updateModelWithDependencies, updateViewComponentsWithDependencies } from '../../../../src/redux/thunks/components';
 
 describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
   let dispatch;
@@ -211,6 +213,63 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       expect(typeof calls[0]).toBe('function');
       const keep = calls.find(a => a && a.type === KEEP_MODEL);
       expect(keep).toBeDefined();
+    });
+  });
+
+  describe('dependencies of the suggest (#1027)', () => {
+    const view = 'base';
+    const address = { view, component: 'S' };
+    let store;
+
+    // The reset actions the dependencies of the suggest have queued
+    const queuedResets = () => store.getState().actions.sync.flat().filter(action => action.type === 'reset');
+    const labelLoadReturns = (rows) => jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve([{ type: 'fill', parameters: { datalist: { rows } } }])
+    }));
+
+    beforeEach(() => {
+      jest.spyOn(console, 'info').mockImplementation(() => {});
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      store = createStore();
+      // The value of the suggest is set by an update-model as the string "1"
+      store.dispatch(updateViewComponentsWithDependencies(view, {
+        S: {
+          address,
+          attributes: { id: 'S', component: 'suggest' },
+          model: { values: [{ value: '1', selected: true }] },
+          dependencies: [{
+            type: 'and',
+            elements: [{ id: 'S', condition: 'is not empty' }],
+            actions: [{ type: 'reset', target: 'T' }]
+          }]
+        },
+        T: {
+          address: { view, component: 'T' },
+          attributes: { id: 'T', component: 'text' },
+          model: { values: [{ value: 'loaded', selected: true }] }
+        }
+      }));
+    });
+
+    it('does not launch them when the label load only changes the type of the value (#1027)', async () => {
+      labelLoadReturns([{ value: 1, label: 'One' }]);
+
+      await store.dispatch(suggestThunks.initialSuggestAction('1', { address, serverAction: 'data', targetAction: 'sug' }));
+
+      expect(queuedResets()).toEqual([]);
+      expect(store.getState().components.S.model.values).toEqual([{ value: '1', label: 'One', selected: true }]);
+    });
+
+    it('launches them when the value really changes after the label load (#1027)', async () => {
+      labelLoadReturns([{ value: 1, label: 'One' }]);
+      await store.dispatch(suggestThunks.initialSuggestAction('1', { address, serverAction: 'data', targetAction: 'sug' }));
+      const queuedBefore = queuedResets().length;
+
+      // The user picks another option
+      store.dispatch(updateModelWithDependencies(address, { values: [{ value: 2, label: 'Two', selected: true }] }));
+
+      expect(queuedResets().slice(queuedBefore).map(action => action.target)).toEqual(['T']);
     });
   });
 
