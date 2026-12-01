@@ -132,6 +132,21 @@ describe("awe-react-client/test/js/components/AweDialogTest.jsx", () => {
       expect(dialog).toHaveClass("modal-xlg");
       expect(dialog).not.toHaveClass("expandible-horizontal");
     });
+
+    // #1023: as AngularJS (fullHeight on the dialog, expand expandible-vertical on its content and body), a dialog whose
+    // style holds "expand" takes the available height and lays its content out as a column its expand windows fill
+    it.each([["modal-xlg expandible-horizontal"], ["expand modal-lg"]])(
+      "style '%s' makes an expandible dialog whose content is an expandible column", (style) => {
+        const dialog = renderWithStyle(style);
+        expect(dialog).toHaveClass("expandible-dialog");
+        expect(dialog.querySelector(":scope > .p-dialog-content")).toHaveClass("expandible-vertical");
+      });
+
+    it.each([[undefined], ["modal-lg"]])("style '%s' keeps the dialog at the height of its content", (style) => {
+      const dialog = renderWithStyle(style);
+      expect(dialog).not.toHaveClass("expandible-dialog");
+      expect(dialog.querySelector(":scope > .p-dialog-content")).not.toHaveClass("expandible-vertical");
+    });
   });
 
   describe('deferred loading (#824)', () => {

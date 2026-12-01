@@ -31,6 +31,14 @@
   flex-basis: 0;
 }
 
+// The rows area fills the grid. PrimeReact grows it from its own cascade layer (@layer primereact), which any unlayered
+// rule beats: when the style of the grid, set on the table, holds expandible-vertical (style="expand expandible-vertical",
+// #1023), the static children rule of expandible.less (.expandible-vertical > *) stopped it and the grid kept a few rows
+// and a blank gap under its paginator. AngularJS puts that style on the grid root, whose rows container is expand
+.p-datatable-flex-scrollable > .p-datatable-wrapper {
+  flex-grow: 1;
+}
+
 // Minimum rows area (header and about three rows): a grid whose container gives it no height (a dialog, a panel that is
 // not expandible) would get a 0px rows area otherwise. The AngularJS engine keeps a minimum grid height too
 .grid-container .p-datatable-wrapper {
