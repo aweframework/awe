@@ -10,7 +10,7 @@ import {useComponentState} from "../hooks/useComponentState";
 import AweCriterion from "./AweCriterion";
 import useSuggest from "../hooks/useSuggest";
 import {getSuggestionLabel, withTextLabels} from "../utilities/suggest";
-import {translateLabel} from "../utilities/labels";
+import {translateKey} from "../utilities/labels";
 import useComponent from "../hooks/useComponent";
 import PropTypes from "prop-types";
 import {autoCompletePassThrough} from "../utilities/testPassThrough";
@@ -25,8 +25,8 @@ function AweSuggestMultiple(props) {
   const autocompleteRef = useRef(null);
   const [suggestions, setSuggestions] = useState([...model.values]);
   // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
-  // may be locale keys, translated as the select does
-  const translate = useMemo(() => label => translateLabel(label, t), [t]);
+  // may be locale keys, translated as one key as the select does: a label from data keeps its words (#1030)
+  const translate = useMemo(() => label => translateKey(label, t), [t]);
   const textSuggestions = useMemo(() => withTextLabels(suggestions, translate), [suggestions, translate]);
   const [value, setValue] = useState(model.values.filter(item => item.selected) || []);
 

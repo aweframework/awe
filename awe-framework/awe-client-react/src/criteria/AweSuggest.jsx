@@ -10,7 +10,7 @@ import { useComponentState } from "../hooks/useComponentState";
 import AweCriterion from "./AweCriterion";
 import useSuggest from "../hooks/useSuggest";
 import { getSuggestionLabel, getVirtualItemSize, groupSuggestions, withTextLabels } from "../utilities/suggest";
-import { translateLabel } from "../utilities/labels";
+import { translateKey, translateLabel } from "../utilities/labels";
 import { CriterionSkeleton } from "../components/AweSkeleton";
 import PropTypes from "prop-types";
 import useComponent from "../hooks/useComponent";
@@ -26,8 +26,8 @@ function AweSuggest(props) {
   const tooltipRef = useRef(null);
   const [suggestions, setSuggestions] = useState([...model?.values || []]);
   // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
-  // may be locale keys, translated as the select does
-  const translate = useMemo(() => label => translateLabel(label, t), [t]);
+  // may be locale keys, translated as one key as the select does: a label from data keeps its words (#1030)
+  const translate = useMemo(() => label => translateKey(label, t), [t]);
   const textSuggestions = useMemo(() => withTextLabels(suggestions, translate), [suggestions, translate]);
   // Rows with a group (a locale key) are shown under the header of their group
   const groupedSuggestions = useMemo(() => groupSuggestions(textSuggestions, key => translateLabel(key, t)),

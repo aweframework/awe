@@ -1,4 +1,4 @@
-import {criterionPlaceholder, isCriterionRequired, requiredAria, translateLabel} from "../../../src/utilities/labels";
+import {criterionPlaceholder, isCriterionRequired, requiredAria, translateKey, translateLabel} from "../../../src/utilities/labels";
 
 describe("awe-react-client/test/js/utilities/labelsTest.ts", () => {
   const upper = (key: string): string => key.toUpperCase();
@@ -13,6 +13,21 @@ describe("awe-react-client/test/js/utilities/labelsTest.ts", () => {
 
   it("translates each word of the label", () => {
     expect(translateLabel("hello world", upper)).toBe("HELLO WORLD");
+  });
+
+  it("translates the whole label as one key, and keeps a label that is not a key (#1030)", () => {
+    const keys: Record<string, string> = {FUND: "Fondos", ENUM_CASH: "Cash"};
+    const t = (key: string): string => keys[key] ?? key;
+    expect(translateKey("ENUM_CASH", t)).toBe("Cash");
+    expect(translateKey("ALTIMA FUND", t)).toBe("ALTIMA FUND");
+  });
+
+  it("gives an empty text for an empty label and the text of a number", () => {
+    expect(translateKey(null, upper)).toBe("");
+    expect(translateKey(undefined, upper)).toBe("");
+    expect(translateKey("", upper)).toBe("");
+    expect(translateKey(12, upper)).toBe("12");
+    expect(translateKey("key")).toBe("key");
   });
 
   it("removes the blank words", () => {

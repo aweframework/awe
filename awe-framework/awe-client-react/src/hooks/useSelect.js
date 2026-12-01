@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useComponentState } from "./useComponentState";
 import { updateModelWithDependencies } from "../redux/thunks/components";
 import { getIconNode, translateLabel } from "../utilities";
+import { translateKey } from "../utilities/labels";
 import useComponent from "./useComponent";
 import { groupSuggestions } from "../utilities/suggest";
 
@@ -90,7 +91,8 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
     // A row may bring a description (a line under the option, translated) and a disabled field (the option cannot be
     // chosen, but a chosen one can still be removed): both are optional (#993)
     const toOption = ({ group, description, disabled, ...v }, groupLabel) => {
-      const name = translateLabel(v.label, t);
+      // The label is translated as one key, as the AngularJS select: a label from data keeps its words (#1030)
+      const name = translateKey(v.label, t);
       return {
         ...(!multiple ? { ...v, label: name } : {}),
         name,
@@ -119,7 +121,7 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
     if (multiple) {
       return model.values.filter(v => v.selected).map(v => ({
         code: v.value,
-        name: translateLabel(v.label, t)
+        name: translateKey(v.label, t)
       }));
     } else {
       return model.values.find(v => v.selected)?.value ?? null;

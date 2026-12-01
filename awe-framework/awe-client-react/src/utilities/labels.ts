@@ -25,6 +25,18 @@ export function translateLabel(
 }
 
 /**
+ * Translate a label as one locale key, as the AngularJS client does ($translate.instant(label)). A label that is not a
+ * key, as the labels of the options that come from data, is kept as is: its words are not translated one by one (#1030)
+ * @param label Label to translate
+ * @param t Translate function
+ * @return Label translated
+ */
+export function translateKey(label: unknown = "", t: (key: string) => string = (l) => l): string {
+  const text = label === undefined || label === null ? "" : String(label);
+  return text ? t(text) : "";
+}
+
+/**
  * Attributes and validation rules of a criterion, as far as its required state is read
  */
 interface CriterionRequirement {
