@@ -116,6 +116,12 @@ layout is applied when the screen is generated: the grid is sent with its origin
 Some rules keep a stored layout valid when the screen changes:
 
 - Columns hidden in the XML (`hidden="true"`, for example keys) never appear in the dialog.
+- Columns with `initial-hidden="true"` are listed in the dialog but start hidden while the user has no stored layout,
+  and *Restore default* hides them again. A stored layout wins, except for a column added to the screen later, which
+  starts hidden. Only the React engine applies it.
+- Columns with `locked="true"` cannot be hidden nor moved: the dialog lists them checked and disabled, and they keep the
+  position the XML gives them whatever the stored layout says. `locked` wins over `initial-hidden`. Only the React
+  engine applies it.
 - [Button columns](#button-column-component) (`component="button"`) are actions, not data: they never appear in the
   dialog nor count in its counter, they always stay visible where the XML puts them, and the entries of a stored layout
   for them are ignored.
@@ -822,6 +828,8 @@ each country, inline and through an include) in the matrix test menu.
 | filter-fields | Optional  | String  | Query fields the [column autofilter](#column-autofilter) applies to, joined by OR. Only used with `filter`                        | Comma-separated field ids. Default: `sort-field`, else `name`                    |
 | type       | Optional     | String  | Field type (for printing purposes)                                                                                                | `string`, `integer`, `float` or `date`                                           |
 | hidden     | Optional     | Boolean | Column is **not** visible on screen. It can still be printed, see [printing columns](#printing-columns)                           | Default value is `false`                                                         |
+| initial-hidden | Optional | Boolean | Column starts hidden when the user has no stored layout, but it is listed in the Columns (React engine only). See [the toolbar](#toolbar) | Default value is `false`                                                         |
+| locked     | Optional     | Boolean | The user can neither hide nor move the column; it is listed in the Columns checked and disabled (React engine only)               | Default value is `false`                                                         |
 | printable  | Optional     | String  | Whether the column is included in the printed report. See [printing columns](#printing-columns)                                   | `true` (default) or `false`                                                      |
 | align      | Optional     | String  | Column is **not** visible                                                                                                         | `left`, `center` or `right`                                                      |
 | width      | Optional     | Integer | Column width in pixels or percent.                                                                                                | Ex.: `width = "10"` or `width = "20%"` **Note:** You can use '*' value for auto: the column takes the rest of the width of the grid (its `charlength` is ignored), never less than its `min-width`. |
