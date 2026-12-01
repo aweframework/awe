@@ -4,6 +4,7 @@ import {renderWithProviders} from "../test-utils";
 import AweSelect from "../../../src/criteria/AweSelect";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {getIconNode} from "../../../src/utilities";
+import i18n from "i18next";
 
 describe('awe-react-client/test/js/criteria/AweSelectTest.jsx', () => {
 
@@ -32,6 +33,30 @@ describe('awe-react-client/test/js/criteria/AweSelectTest.jsx', () => {
 
     // check
     expect(await screen.findByRole("button")).not.toBeNull();
+  });
+
+  it('translates the whole label of an option as one key and keeps a data label whose words are keys (#1030)', () => {
+    i18n.addResources("en-GB", "translation", {ENUM_CASH: "Cash", FUND: "Fondos"});
+    const {container} = renderWithProviders(<AweSelect id="select"/>, {
+      preloadedState: {
+        ...preloadedState,
+        components: {
+          select: {
+            ...preloadedState.components.select,
+            model: {values: [
+              {label: 'ALTIMA FUND', value: '1', selected: true},
+              {label: 'ENUM_CASH', value: 'CSH'}
+            ]}
+          }
+        }
+      }
+    });
+
+    expect(container.querySelector("[data-testid='select-value']").textContent).toBe('ALTIMA FUND');
+    fireEvent.click(container.querySelector("[data-testid='select-trigger']"));
+    const options = Array.from(document.querySelectorAll("[data-testid='select-dropdown'] [data-testid='select-option']"))
+      .map(option => option.textContent);
+    expect(options).toEqual(['ALTIMA FUND', 'Cash']);
   });
 
   it('lists the options under the header of their group', () => {
