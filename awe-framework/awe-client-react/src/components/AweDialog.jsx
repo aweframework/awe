@@ -11,6 +11,8 @@ import { CriteriaList } from "../criteria/AweCriteria";
 import { addActionsTop } from "../redux/actions/actions";
 import PropTypes from "prop-types";
 import { dialogPassThrough } from "../utilities/testPassThrough";
+import { classNames } from "../utilities/components";
+import "./AweDialog.less";
 
 const DEFAULT_SIZE = { minWidth: "40vw", maxWidth: "90vw" };
 const MAX_WIDTH = "90vw";
@@ -39,6 +41,13 @@ const getDialogClasses = (style) => String(style ?? "").split(/\s+/)
   .filter((name) => name && !name.startsWith("expandible-"))
   .join(" ") || undefined;
 
+/**
+ * Whether the dialog is expandible: its style holds "expand" (expand, expandible-vertical...), as in AngularJS
+ * @param {string} style Dialog style classes
+ * @returns {boolean} The dialog takes the available height and its content is an expandible column
+ */
+const isExpandible = (style) => String(style ?? "").includes("expand");
+
 function AweDialog(props) {
   const { id, elementList = [] } = props;
   const { address, attributes } = useComponentState(id);
@@ -62,10 +71,14 @@ function AweDialog(props) {
   }
 
   const { style, label } = attributes;
+  // An expandible dialog takes the available height and its content, the body of the dialog, is an expandible column
+  // the expand windows fill, as the fullHeight dialog and its expand expandible-vertical content of AngularJS (#1023)
+  const expandible = isExpandible(style);
   return (
     <Dialog
       id={id}
-      className={getDialogClasses(style)}
+      className={classNames(getDialogClasses(style), { "expandible-dialog": expandible }) || undefined}
+      contentClassName={expandible ? "expandible-vertical" : undefined}
       style={getDialogSize(style)}
       header={translateLabel(label, t)}
       visible={attributes?.isShowing}
