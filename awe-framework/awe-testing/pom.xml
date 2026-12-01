@@ -25,7 +25,7 @@
     <!-- API compatibility baseline: last published release whose public/protected API must stay
          compatible. Products (e.g. FMB) compile and subclass against it. Bump it after each release
          that is meant to become the new compatibility reference. Skip locally with -Djapicmp.skip=true. -->
-    <awe-testing.api-baseline.version>4.12.10</awe-testing.api-baseline.version>
+    <awe-testing.api-baseline.version>5.0.2</awe-testing.api-baseline.version>
     <japicmp.skip>false</japicmp.skip>
   </properties>
 
