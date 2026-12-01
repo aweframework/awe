@@ -348,6 +348,7 @@ MR · Script tests:
         - bin/mr-translations.sh
         - bin/check-website-anchors.sh
         - bin/check-contract.sh
+        - bin/check-ci-images-arm64.sh
         - bin/test-mr-checks.sh
         - bin/test-fixtures/**/*
         - bin/local-ci*.sh
@@ -485,6 +486,28 @@ Lint · Renovate config:
       changes:
         - renovate.json
         - .gitlab-ci.yml
+
+# Blocking: every image pinned in this file must have a linux/arm64 variant, because one of the project runners is an
+# arm64 Mac and an image without it fails there ("no matching manifest for linux/arm64/v8"). Renovate cannot filter by
+# architecture and may pin the digest of a tag whose arm64 build is not published yet (maven 3.10.2, !1378): this job
+# keeps that merge request red until a later Renovate run refreshes the digest. AMD64_ONLY_IMAGES lists the images
+# that are amd64 only on purpose; they run under emulation on the Mac.
+Lint · CI images arm64:
+  tags: [ light ]
+  image: docker:28.5.2-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d
+  stage: lint
+  needs: []
+  cache: {}
+  timeout: 5m
+  variables:
+    AMD64_ONLY_IMAGES: "registry.gitlab.com/gitlab-org/release-cli selenoid/chrome selenoid/firefox"
+  script:
+    - sh bin/check-ci-images-arm64.sh
+  rules:
+    - if: '$CI_MERGE_REQUEST_IID'
+      changes:
+        - .gitlab-ci.yml
+        - bin/check-ci-images-arm64.sh
 
 # The template job keeps its exact name, which is the only way to modify it, but it is switched off: "Security · Secrets"
 # below extends it and carries the settings, so the pipeline shows a readable job title.
