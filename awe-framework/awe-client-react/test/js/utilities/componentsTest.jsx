@@ -189,12 +189,12 @@ describe('awe-react-client/test/js/utilities/componentsTest.jsx', () => {
 
   it('should get grid data', () => {
     let data = getComponentData(grid, props, false);
-    expect(data).toEqual({Col1: ["Value11"], "Col1.selected": "Value11", grid: [1], "grid.selected": 1, "grid.selectedRowAddress": {component: "grid", view: "report", row: 1}});
+    expect(data).toEqual({Col1: ["Value11"], "Col1.selected": "Value11", grid: [1], "grid-id": [1], "grid.selected": 1, "grid.selectedRowAddress": {component: "grid", view: "report", row: 1}});
   });
 
   it('should get multioperation grid data', () => {
     let data = getComponentData({...grid, attributes: {...grid.attributes, multioperation: true}}, props, false);
-    expect(data).toEqual({Col1: ["Value12"], "Col1.selected": "Value11", grid: [2], "grid-RowTyp":["UPDATE"], "Col1.editing": null, "grid.editing": null, "grid.selected": 1, "grid.selectedRowAddress": {component: "grid", view: "report", row: 1}});
+    expect(data).toEqual({Col1: ["Value12"], "Col1.selected": "Value11", grid: [2], "grid-id": [2], "grid-RowTyp":["UPDATE"], "Col1.editing": null, "grid.editing": null, "grid.selected": 1, "grid.selectedRowAddress": {component: "grid", view: "report", row: 1}});
   });
 
   it('should get grid data for printing', () => {
@@ -227,6 +227,7 @@ describe('awe-react-client/test/js/utilities/componentsTest.jsx', () => {
         ]
       },
       grid: [1, 2],
+      "grid-id": [1, 2],
       "grid.selected": 1,
       "grid.selectedRowAddress": {component: "grid", view: "report", row: 1}
     });
@@ -264,13 +265,13 @@ describe('awe-react-client/test/js/utilities/componentsTest.jsx', () => {
   it('should get grid data from pivot table', () => {
     let data = getComponentData(pivotTable, props, false);
     //console.info(data);
-    expect(data).toEqual({pivotTable: []});
+    expect(data).toEqual({pivotTable: [], "pivotTable-id": []});
   });
 
   it('should get grid data for printing from pivot table', () => {
     let data = getComponentData(pivotTable, props, true);
     //console.info(data);
-    expect(data).toEqual({pivotTable: [], "pivotTable.data": {visibleColumns: []}});
+    expect(data).toEqual({pivotTable: [], "pivotTable-id": [], "pivotTable.data": {visibleColumns: []}});
   });
 
   /*it('should get form values for printing', () => {
@@ -999,6 +1000,13 @@ describe('awe-react-client/test/js/utilities/componentsTest.jsx', () => {
 
     const result = getCheckboxData(checkbox, model, {}, false);
     expect(result).toEqual({ checkboxId: 0 });
+  });
+
+  // #1026: AngularJS sends 0 for both looks of an unchecked checkbox (services/checkboxRadio.js, asCheckbox)
+  it.each(['checkbox', 'button-checkbox'])('sends an unchecked %s as 0', (type) => {
+    const unchecked = {attributes: {id: 'chk', component: type}, model: {values: [{value: 1, selected: false}]}};
+
+    expect(getComponentData(unchecked, {})).toEqual({chk: 0});
   });
 
   // Tests for getCriterionData

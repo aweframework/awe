@@ -41,6 +41,20 @@ describe('awe-react-client/test/js/criteria/AweSuggestMultipleTest.jsx', () => {
     expect(document.querySelector("#suggest-multiple input[aria-autocomplete]")).not.toBeNull();
   });
 
+  it('translates the chosen labels as one key and keeps a data label whose words are keys (#1030)', () => {
+    i18n.addResources(i18n.language, "translation", {ENUM_CASH: "Cash", FUND: "Fondos"});
+    renderWithProviders(<AweSuggestMultiple id="suggest-multiple"/>, {preloadedState: {
+      ...preloadedState,
+      components: {"suggest-multiple": {...preloadedState.components["suggest-multiple"], model: {values: [
+        {label: 'ALTIMA FUND', value: '1', selected: true},
+        {label: 'ENUM_CASH', value: 'CSH', selected: true}
+      ]}}}
+    }});
+
+    const tokens = Array.from(document.querySelectorAll("#suggest-multiple .p-autocomplete-token"));
+    expect(tokens.map(token => token.textContent)).toEqual(['ALTIMA FUND', 'Cash']);
+  });
+
   it('shows the values that an update of the model selects after it was rendered', async () => {
     const {store} = renderWithProviders(<AweSuggestMultiple id="suggest-multiple"/>, {preloadedState});
     expect(document.querySelectorAll("#suggest-multiple .p-autocomplete-token")).toHaveLength(2);

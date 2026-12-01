@@ -59,6 +59,47 @@
     <variable id="unread" type="INTEGER" value="1"/>
   </query>
 
+  <!-- Mark all as read: ids of the unread notifications of the user, the same rows notification-list counts as unread (any
+       channel of the topic, web or email) -->
+  <query id="user-unread-notification-ids" server-only="true">
+    <table id="AweNot" alias="notifications"/>
+    <field id="Ide" table="notifications" alias="value"/>
+    <join>
+      <table id="ope" alias="users"/>
+      <and>
+        <filter left-field="l1_nom" left-table="users" condition="eq" right-variable="user" ignorecase="true"/>
+      </and>
+    </join>
+    <join type="LEFT">
+      <table id="AweNotUsr" alias="userNotifications"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userNotifications" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeNot" left-table="userNotifications" condition="eq" right-field="Ide" right-table="notifications"/>
+      </and>
+    </join>
+    <join>
+      <table id="AweSubUsr" alias="userSubscriptions"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userSubscriptions" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeSub" left-table="userSubscriptions" condition="eq" right-field="IdeSub" right-table="notifications"/>
+      </and>
+    </join>
+    <where>
+      <and>
+        <filter condition="eq">
+          <left-operand>
+            <operation operator="COALESCE">
+              <field id="Unr" table="userNotifications"/>
+              <constant type="INTEGER" value="1"/>
+            </operation>
+          </left-operand>
+          <right-operand><constant value="1" type="INTEGER"/></right-operand>
+        </filter>
+      </and>
+    </where>
+    <variable id="user" type="STRING" session="user"/>
+  </query>
+
   <query id="get-interested-users" distinct="true" server-only="true">
     <table id="ope" alias="users"/>
     <field id="l1_nom" alias="user"/>
@@ -88,25 +129,19 @@
     <field id="Scr" table="notifications" alias="notification-screen"/>
     <field id="Cod" table="notifications" alias="notification-code"/>
     <field id="Dat" table="notifications" alias="notification-date" transform="TIMESTAMP"/>
-    <field id="Ico" table="notifications" alias="icon"/>
+    <field id="Nom" table="subscriptions" alias="notification-topic"/>
     <operation alias="unreadSort" operator="COALESCE">
       <field id="Unr" table="userNotifications"/>
       <constant type="INTEGER" value="1"/>
     </operation>
     <field id="Typ" table="notifications" alias="typeSort"/>
-    <compound alias="notification-icon">
-      <computed format="[typeSort]" alias="value"/>
-      <computed format="fa-[icon] fa-inverse fa-border icon-fixed-width-grid" alias="icon"/>
-      <computed format="[typeSort]" alias="style" translate="notification-style"/>
-      <computed format="[typeSort]" alias="title" translate="notification-label"/>
-      <computed format="" alias="label"/>
-    </compound>
-    <compound alias="notification-read">
-      <computed format="[unreadSort]" alias="value"/>
-      <computed format="[unreadSort]" alias="icon" translate="notification-read-icon"/>
-      <computed format="[unreadSort]" alias="style" translate="notification-read-style"/>
-      <computed format="[unreadSort]" alias="title" translate="notification-read-label"/>
-    </compound>
+    <!-- Type and read state as pills: text, tone and Lucide icon of each value -->
+    <computed format="[typeSort]" alias="notification-type" translate="notification-label"/>
+    <computed format="[typeSort]" alias="notification-type-tone" translate="notification-tone"/>
+    <computed format="[typeSort]" alias="notification-type-icon" translate="notification-type-icon"/>
+    <computed format="[unreadSort]" alias="notification-read" translate="notification-read-label"/>
+    <computed format="[unreadSort]" alias="notification-read-tone" translate="notification-read-tone"/>
+    <computed format="[unreadSort]" alias="notification-read-icon" translate="notification-read-icon"/>
     <computed alias="_style_" format="[unreadSort]" translate="unread-style"/>
     <join>
       <table id="ope" alias="users"/>
@@ -158,6 +193,144 @@
     <variable id="type" type="STRING" name="type"/>
     <variable id="subscription" type="INTEGER" name="subscription"/>
     <variable id="search" type="STRINGB" name="search"/>
+  </query>
+
+  <!-- Notifications screen: options of the unread quick filter (All, Unread) with their counts. Each count is the number
+       of rows notification-list returns for that option: the same joins and the same subscription, type and search filters
+       (a union cannot use subqueries). Keep them in step with notification-list -->
+  <query id="notification-unread-counts" permission="self.read">
+    <table id="AweNot" alias="notifications"/>
+    <constant value="1" type="INTEGER" alias="pos"/>
+    <constant value="" alias="value"/>
+    <constant value="SCREEN_TEXT_NOTIFICATION_FILTER_ALL" alias="label"/>
+    <field id="Ide" table="notifications" function="CNT" alias="count"/>
+    <constant value="" alias="tone"/>
+    <union type="ALL" query="notification-unread-count"/>
+    <join>
+      <table id="ope" alias="users"/>
+      <and>
+        <filter left-field="l1_nom" left-table="users" condition="eq" right-variable="user" ignorecase="true"/>
+      </and>
+    </join>
+    <join type="LEFT">
+      <table id="AweNotUsr" alias="userNotifications"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userNotifications" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeNot" left-table="userNotifications" condition="eq" right-field="Ide" right-table="notifications"/>
+      </and>
+    </join>
+    <join>
+      <table id="AweSub" alias="subscriptions"/>
+      <and>
+        <filter left-field="Ide" left-table="subscriptions" condition="eq" right-field="IdeSub" right-table="notifications"/>
+      </and>
+    </join>
+    <join>
+      <table id="AweSubUsr" alias="userSubscriptions"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userSubscriptions" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeSub" left-table="userSubscriptions" condition="eq" right-field="IdeSub" right-table="notifications"/>
+      </and>
+    </join>
+    <where>
+      <and>
+        <filter left-field="IdeSub" left-table="notifications" condition="eq" right-variable="subscription" optional="true"/>
+        <filter left-field="Typ" left-table="notifications" condition="eq" right-variable="type" optional="true"/>
+        <or>
+          <filter left-field="Nom" left-table="notifications" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Des" left-table="notifications" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+        </or>
+      </and>
+    </where>
+    <order-by field="pos" type="ASC"/>
+    <variable id="user" type="STRING" session="user"/>
+    <variable id="type" type="STRING" name="type"/>
+    <variable id="subscription" type="INTEGER" name="subscription"/>
+    <variable id="search" type="STRINGB" name="search"/>
+  </query>
+  <query id="notification-unread-count">
+    <table id="AweNot" alias="notifications"/>
+    <constant value="2" type="INTEGER" alias="pos"/>
+    <constant value="1" alias="value"/>
+    <constant value="SCREEN_TEXT_NOTIFICATION_FILTER_UNREAD" alias="label"/>
+    <field id="Ide" table="notifications" function="CNT" alias="count"/>
+    <constant value="info" alias="tone"/>
+    <join>
+      <table id="ope" alias="users"/>
+      <and>
+        <filter left-field="l1_nom" left-table="users" condition="eq" right-variable="user" ignorecase="true"/>
+      </and>
+    </join>
+    <join type="LEFT">
+      <table id="AweNotUsr" alias="userNotifications"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userNotifications" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeNot" left-table="userNotifications" condition="eq" right-field="Ide" right-table="notifications"/>
+      </and>
+    </join>
+    <join>
+      <table id="AweSub" alias="subscriptions"/>
+      <and>
+        <filter left-field="Ide" left-table="subscriptions" condition="eq" right-field="IdeSub" right-table="notifications"/>
+      </and>
+    </join>
+    <join>
+      <table id="AweSubUsr" alias="userSubscriptions"/>
+      <and>
+        <filter left-field="IdeOpe" left-table="userSubscriptions" condition="eq" right-field="IdeOpe" right-table="users"/>
+        <filter left-field="IdeSub" left-table="userSubscriptions" condition="eq" right-field="IdeSub" right-table="notifications"/>
+      </and>
+    </join>
+    <where>
+      <and>
+        <filter left-field="IdeSub" left-table="notifications" condition="eq" right-variable="subscription" optional="true"/>
+        <filter left-field="Typ" left-table="notifications" condition="eq" right-variable="type" optional="true"/>
+        <filter condition="eq">
+          <left-operand>
+            <operation operator="COALESCE">
+              <field id="Unr" table="userNotifications"/>
+              <constant type="INTEGER" value="1"/>
+            </operation>
+          </left-operand>
+          <right-operand><constant value="1" type="INTEGER"/></right-operand>
+        </filter>
+        <or>
+          <filter left-field="Nom" left-table="notifications" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Des" left-table="notifications" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+        </or>
+      </and>
+    </where>
+    <variable id="user" type="STRING" session="user"/>
+    <variable id="type" type="STRING" name="type"/>
+    <variable id="subscription" type="INTEGER" name="subscription"/>
+    <variable id="search" type="STRINGB" name="search"/>
+  </query>
+
+  <!-- Notifications screen: options of the type quick filter (enumerated, no count) -->
+  <query id="notification-type-options" permission="self.read" enumerated="notification-type-filter">
+    <field id="value"/>
+    <field id="label"/>
+  </query>
+
+  <!-- Notifications screen: options of the topic quick filter: every topic (empty value, one row: distinct) and then the
+       topics ordered by name. The value is text in both queries (the union needs the same type), as the quick filter sends it -->
+  <query id="notification-topic-options" permission="self.read" distinct="true">
+    <table id="AweSub" alias="subscriptions"/>
+    <constant value="0" type="INTEGER" alias="pos"/>
+    <constant value="" alias="value"/>
+    <constant value="SCREEN_TEXT_NOTIFICATION_FILTER_ALL" alias="label"/>
+    <union type="ALL" query="notification-topic-option"/>
+    <order-by field="pos" type="ASC"/>
+    <order-by field="label" type="ASC"/>
+  </query>
+  <query id="notification-topic-option">
+    <table id="AweSub" alias="subscriptions"/>
+    <constant value="1" type="INTEGER" alias="pos"/>
+    <operation operator="CONCAT" alias="value">
+      <field id="Ide" table="subscriptions"/>
+      <constant value=""/>
+    </operation>
+    <field id="Nom" table="subscriptions" alias="label"/>
   </query>
 
   <query id="subscription-suggest" permission="self.read">
@@ -216,12 +389,8 @@
     <field id="Nom" table="subscriptions" alias="subscription-name"/>
     <field id="Des" table="subscriptions" alias="subscription-description"/>
     <field id="Act" table="subscriptions" alias="activeSort"/>
-    <compound alias="subscription-active">
-      <computed format="[activeSort]" alias="value"/>
-      <computed format="[activeSort]" alias="icon" translate="active-icon"/>
-      <computed format="[activeSort]" alias="style" translate="active-style"/>
-      <computed format="[activeSort]" alias="label" translate="active-label"/>
-    </compound>
+    <computed format="[activeSort]" alias="subscription-active" translate="subscription-status-label"/>
+    <computed format="[activeSort]" alias="subscription-active-tone" translate="subscription-status-tone"/>
     <where>
       <and>
         <filter left-field="Act" left-table="subscriptions" condition="eq" right-variable="active" optional="true"/>
@@ -232,7 +401,69 @@
         </or>
       </and>
     </where>
-    <variable id="active" type="INTEGER" name="active"/>
+    <variable id="active" type="INTEGER" name="CrtSubAct"/>
+    <variable id="search" type="STRINGB" name="search"/>
+  </query>
+
+  <!-- Subscriptions screen: options of the active quick filter (All, Active, Inactive) with their counts, counted with the
+       search of subscription-list. Keep them in step with it -->
+  <query id="subscription-active-counts" permission="subscriptions.read">
+    <table id="AweSub" alias="subscriptions"/>
+    <constant value="1" type="INTEGER" alias="pos"/>
+    <constant value="" alias="value"/>
+    <constant value="SCREEN_TEXT_SUBSCRIPTION_FILTER_ALL" alias="label"/>
+    <field id="Ide" table="subscriptions" function="CNT" alias="count"/>
+    <constant value="" alias="tone"/>
+    <union type="ALL" query="subscription-active-count"/>
+    <union type="ALL" query="subscription-inactive-count"/>
+    <where>
+      <and>
+        <or>
+          <filter left-field="Acr" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Nom" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Des" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+        </or>
+      </and>
+    </where>
+    <order-by field="pos" type="ASC"/>
+    <variable id="search" type="STRINGB" name="search"/>
+  </query>
+  <query id="subscription-active-count">
+    <table id="AweSub" alias="subscriptions"/>
+    <constant value="2" type="INTEGER" alias="pos"/>
+    <constant value="1" alias="value"/>
+    <constant value="SCREEN_TEXT_SUBSCRIPTION_FILTER_ACTIVE" alias="label"/>
+    <field id="Ide" table="subscriptions" function="CNT" alias="count"/>
+    <constant value="success" alias="tone"/>
+    <where>
+      <and>
+        <filter left-field="Act" left-table="subscriptions" condition="eq"><right-operand><constant value="1" type="INTEGER"/></right-operand></filter>
+        <or>
+          <filter left-field="Acr" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Nom" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Des" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+        </or>
+      </and>
+    </where>
+    <variable id="search" type="STRINGB" name="search"/>
+  </query>
+  <query id="subscription-inactive-count">
+    <table id="AweSub" alias="subscriptions"/>
+    <constant value="3" type="INTEGER" alias="pos"/>
+    <constant value="0" alias="value"/>
+    <constant value="SCREEN_TEXT_SUBSCRIPTION_FILTER_INACTIVE" alias="label"/>
+    <field id="Ide" table="subscriptions" function="CNT" alias="count"/>
+    <constant value="" alias="tone"/>
+    <where>
+      <and>
+        <filter left-field="Act" left-table="subscriptions" condition="eq"><right-operand><constant value="0" type="INTEGER"/></right-operand></filter>
+        <or>
+          <filter left-field="Acr" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Nom" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+          <filter left-field="Des" left-table="subscriptions" condition="like" right-variable="search" optional="true" ignorecase="true"/>
+        </or>
+      </and>
+    </where>
     <variable id="search" type="STRINGB" name="search"/>
   </query>
 
@@ -240,18 +471,21 @@
     <table id="AweSub" alias="subscriptions"/>
     <field id="Ide" table="subscriptions" alias="value"/>
     <field id="Nom" table="subscriptions" alias="name"/>
+    <field id="Des" table="subscriptions" alias="description"/>
     <operation alias="valueWeb" operator="COALESCE">
       <field id="SubNot" table="userSubscriptions"/>
       <constant type="INTEGER" value="0"/>
     </operation>
-    <computed format="[valueWeb]" alias="iconWeb" translate="active-icon-button"/>
-    <computed format="[valueWeb]" alias="styleWeb" translate="active-style"/>
+    <computed format="[valueWeb]" alias="iconWeb" translate="toggle-icon"/>
+    <computed format="[valueWeb]" alias="styleWeb" translate="toggle-style"/>
+    <computed format="[valueWeb]" alias="helpWeb" translate="toggle-help"/>
     <operation alias="valueEmail" operator="COALESCE">
       <field id="SubEma" table="userSubscriptions"/>
       <constant type="INTEGER" value="0"/>
     </operation>
-    <computed format="[valueEmail]" alias="iconEmail" translate="active-icon-button"/>
-    <computed format="[valueEmail]" alias="styleEmail" translate="active-style"/>
+    <computed format="[valueEmail]" alias="iconEmail" translate="toggle-icon"/>
+    <computed format="[valueEmail]" alias="styleEmail" translate="toggle-style"/>
+    <computed format="[valueEmail]" alias="helpEmail" translate="toggle-help"/>
     <join type="LEFT">
       <table id="AweSubUsr" alias="userSubscriptions"/>
       <and>

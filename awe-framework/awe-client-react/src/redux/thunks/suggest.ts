@@ -51,8 +51,9 @@ export const suggestAction = (event: unknown, text: string, props: SuggestProps)
     if (runRefusal(response, dispatch) !== null) {
       return defaultValue;
     }
-    // A guarded answer is a list of actions from here: the guard of runRefusal read every answer that is not one
-    const datalist = manageFillAction(response as ClientAction[], dispatch);
+    // A guarded answer is a list of actions from here: the guard of runRefusal read every answer that is not one. The
+    // search is not in the action queue either: its cancel would drop the pending actions of other dependencies
+    const datalist = manageFillAction(response as ClientAction[], dispatch, { keepStack: true });
     // One option per label in each group (the options of a suggest without groups are one group)
     return _.uniqBy([...(datalist.rows || []), ...defaultValue], item => item.group ? `${item.group}:${item.label}` : item.label);
   };
@@ -74,7 +75,8 @@ export const initialSuggestAction = (
     const response = await fetchAction<ClientAction[]>(
       serverAction,
       checkTarget || targetAction,
-      { suggest, max: 0 },
+      // The query of the suggest may filter by other criteria, so the form goes with it (as AngularJS)
+      { ...getFormValues(getState()), suggest, max: 0 },
       settings.token
     );
     // The refusal of the server runs what its status demands (#935, S6): its actions and its message, and the
@@ -83,12 +85,16 @@ export const initialSuggestAction = (
       return [];
     }
     // A guarded answer is a list of actions from here: the guard of runRefusal read every answer that is not one
-    const datalist = manageFillAction(response as ClientAction[], dispatch);
-    // A multiple suggest checks all its values at once
-    const suggested = [suggest].flat().map(String);
-    const selectedItems = (datalist.rows || [])
-      .filter(item => suggested.includes(String(item.value)))
-      .map(item => ({ ...item, selected: true }));
+    // The initial load is not in the action queue: its cancel would drop the pending actions of other dependencies
+    const datalist = manageFillAction(response as ClientAction[], dispatch, { keepStack: true });
+    // A multiple suggest checks all its values at once. The rows only bring the labels: each selected item keeps the
+    // value of the model (a string "1" stays "1" when the server answers 1), so loading the label is not a change that
+    // launches the dependencies of the suggest again (#1027), as AngularJS keeps the selected value of the model
+    const suggested = [suggest].flat();
+    const selectedItems = (datalist.rows || []).flatMap(item => {
+      const current = suggested.find(value => String(value) === String(item.value));
+      return current === undefined ? [] : [{ ...item, value: current, selected: true }];
+    });
 
     // Redux updates
     // A suggest always has the address of its component
@@ -104,12 +110,13 @@ export const initialSuggestAction = (
  * Manage a fill action in response
  * @param {object} response Response
  * @param {function} dispatch Dispatch function
+ * @param {object} options keepStack: drop the cancel of the response, which would empty the stack of other actions
  * @return {object} datalist
  * @memberOf Components
  */
-const manageFillAction = (response: ClientAction[], dispatch: AppDispatch): Datalist => {
+const manageFillAction = (response: ClientAction[], dispatch: AppDispatch, { keepStack = false } = {}): Datalist => {
   const fillAction: Partial<ClientAction> = response.filter(action => action.type === "fill").shift() || {};
-  const otherActions = response.filter(action => action.type !== "fill") || [];
+  const otherActions = response.filter(action => action.type !== "fill" && !(keepStack && action.type === "cancel"));
 
   // Launch other actions if retrieved
   if (otherActions.length > 0) {

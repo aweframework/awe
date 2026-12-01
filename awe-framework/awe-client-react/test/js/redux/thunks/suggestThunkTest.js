@@ -1,6 +1,8 @@
 import * as suggestThunks from '../../../../src/redux/thunks/suggest';
 import { ADD_ACTIONS_TOP } from '../../../../src/redux/actions/actions';
 import { KEEP_MODEL } from '../../../../src/redux/actions/components';
+import { createStore } from '../../../../src/redux/store';
+import { updateModelWithDependencies, updateViewComponentsWithDependencies } from '../../../../src/redux/thunks/components';
 
 describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
   let dispatch;
@@ -58,6 +60,18 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       const labels = result.map(r => r.label);
       expect(labels).toContain('one');
       expect(labels).toContain('Madrid');
+    });
+
+    it('shows the error of the search without cancelling the actions of the screen (#1011)', async () => {
+      jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([{ type: 'message', parameters: { type: 'error' } }, { type: 'cancel' }])
+      }));
+
+      await suggestThunks.suggestAction('input', 'AB', { serverAction: 'data', targetAction: 'sug', strict: true })(dispatch, getState);
+
+      const addTop = dispatch.mock.calls.map(a => a[0]).find(a => a && a.type === ADD_ACTIONS_TOP);
+      expect(addTop.payload.map(action => action.type)).toEqual(['message']);
     });
 
     it('does not add default option when strict=true', async () => {
@@ -120,7 +134,7 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       expect(url).toContain('/action/');
       expect(url).toContain('checkA');
       const sentBody = JSON.parse(options.body);
-      expect(sentBody).toEqual({ suggest: 'ABC', max: 0 });
+      expect(sentBody).toMatchObject({ suggest: 'ABC', max: 0 });
       expect(options.headers.Authorization).toBe('TOKEN');
 
       // First dispatch should be a thunk (updateModelWithDependencies), second a KEEP_MODEL action
@@ -133,6 +147,46 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
 
       // Returned rows equal rows from datalist
       expect(returnedRows).toEqual(rows);
+    });
+
+    it('sends the values of the form with the suggest, as the suggest search does (#1008)', async () => {
+      state.components = {
+        product: {
+          address: { view: 'v', component: 'product' },
+          attributes: { id: 'product', component: 'text' },
+          model: { values: [{ value: 'BOND', selected: true }] }
+        }
+      };
+      const fetchSpy = jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([{ type: 'fill', parameters: { datalist: { rows: [] } } }])
+      }));
+
+      await suggestThunks.initialSuggestAction('ABC', {
+        address: { view: 'v', component: 'comp1' }, serverAction: 'data', targetAction: 'targetA'
+      })(dispatch, getState);
+
+      const sentBody = JSON.parse(fetchSpy.mock.calls.at(-1)[1].body);
+      expect(sentBody).toMatchObject({ product: 'BOND', suggest: 'ABC', max: 0 });
+    });
+
+    it('shows the error of the initial load without cancelling the actions of the screen (#1011)', async () => {
+      jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve([
+          { type: 'end-load' },
+          { type: 'message', parameters: { type: 'error', title: 'T', message: 'M' } },
+          { type: 'cancel' }
+        ])
+      }));
+
+      const rows = await suggestThunks.initialSuggestAction('ABC', {
+        address: { view: 'v', component: 'comp1' }, serverAction: 'data', targetAction: 'targetA'
+      })(dispatch, getState);
+
+      const addTop = dispatch.mock.calls.map(a => a[0]).find(a => a && a.type === ADD_ACTIONS_TOP);
+      expect(addTop.payload.map(action => action.type)).toEqual(['end-load', 'message']);
+      expect(rows).toEqual([]);
     });
 
     it('selects only items matching suggest value', async () => {
@@ -159,6 +213,63 @@ describe('awe-react-client/test/js/redux/thunks/suggestThunkTest.js', () => {
       expect(typeof calls[0]).toBe('function');
       const keep = calls.find(a => a && a.type === KEEP_MODEL);
       expect(keep).toBeDefined();
+    });
+  });
+
+  describe('dependencies of the suggest (#1027)', () => {
+    const view = 'base';
+    const address = { view, component: 'S' };
+    let store;
+
+    // The reset actions the dependencies of the suggest have queued
+    const queuedResets = () => store.getState().actions.sync.flat().filter(action => action.type === 'reset');
+    const labelLoadReturns = (rows) => jest.spyOn(window, 'fetch').mockReturnValue(Promise.resolve({
+      ok: true,
+      json: () => Promise.resolve([{ type: 'fill', parameters: { datalist: { rows } } }])
+    }));
+
+    beforeEach(() => {
+      jest.spyOn(console, 'info').mockImplementation(() => {});
+      jest.spyOn(console, 'log').mockImplementation(() => {});
+      store = createStore();
+      // The value of the suggest is set by an update-model as the string "1"
+      store.dispatch(updateViewComponentsWithDependencies(view, {
+        S: {
+          address,
+          attributes: { id: 'S', component: 'suggest' },
+          model: { values: [{ value: '1', selected: true }] },
+          dependencies: [{
+            type: 'and',
+            elements: [{ id: 'S', condition: 'is not empty' }],
+            actions: [{ type: 'reset', target: 'T' }]
+          }]
+        },
+        T: {
+          address: { view, component: 'T' },
+          attributes: { id: 'T', component: 'text' },
+          model: { values: [{ value: 'loaded', selected: true }] }
+        }
+      }));
+    });
+
+    it('does not launch them when the label load only changes the type of the value (#1027)', async () => {
+      labelLoadReturns([{ value: 1, label: 'One' }]);
+
+      await store.dispatch(suggestThunks.initialSuggestAction('1', { address, serverAction: 'data', targetAction: 'sug' }));
+
+      expect(queuedResets()).toEqual([]);
+      expect(store.getState().components.S.model.values).toEqual([{ value: '1', label: 'One', selected: true }]);
+    });
+
+    it('launches them when the value really changes after the label load (#1027)', async () => {
+      labelLoadReturns([{ value: 1, label: 'One' }]);
+      await store.dispatch(suggestThunks.initialSuggestAction('1', { address, serverAction: 'data', targetAction: 'sug' }));
+      const queuedBefore = queuedResets().length;
+
+      // The user picks another option
+      store.dispatch(updateModelWithDependencies(address, { values: [{ value: 2, label: 'Two', selected: true }] }));
+
+      expect(queuedResets().slice(queuedBefore).map(action => action.target)).toEqual(['T']);
     });
   });
 

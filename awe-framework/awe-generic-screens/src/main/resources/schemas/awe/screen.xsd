@@ -1633,6 +1633,16 @@
         <xs:documentation xml:lang="en">Hides the column. Hidden columns are still sent to the server and can be printed with printable. Default: false.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="initial-hidden" type="booleanEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">React engine only. The column is listed in the Columns of the grid but starts hidden when the user has no stored layout, and Restore default hides it again. A stored layout wins, except for a column added to the screen later, which starts hidden. hidden wins over it, and locked cancels it. Default: false.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="locked" type="booleanEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">React engine only. The user can neither hide nor move the column: it is listed in the Columns checked and disabled and it keeps the position the screen gives it. It is independent from frozen. Default: false.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
     <xs:attribute name="visible" type="booleanEnum">
       <xs:annotation>
         <xs:documentation xml:lang="en">Not applied: the initial visibility of a column is the opposite of hidden, so visible=false has no effect on its own. Dependencies can still change the visibility at run time.</xs:documentation>
@@ -1837,6 +1847,16 @@
     <xs:attribute name="value" type="xs:string" />
     <xs:attribute name="property" type="xs:string" />
     <xs:attribute name="unit" type="xs:string" />
+    <xs:attribute name="unit-display" type="unitDisplayEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">How the unit is shown over the icon (the unread notifications of the bell): count (default, the number, 99+ above 99) or dot (a small dot while the unit is greater than 0, without the number). Implemented by the React client; the AngularJS client ignores it.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="unit-label" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">What the unit counts (a locale key or a text), said by screen readers after the unit: with the title Notifications, the unit 3 and the unit label unread, the accessible name is Notifications, 3 unread.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:attributeGroup>
 
   <!-- Menu Container Attributes -->
@@ -2967,6 +2987,13 @@
   </xs:simpleType>
 
   <!-- Orientation Enumeration -->
+  <xs:simpleType name="unitDisplayEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="count" />
+      <xs:enumeration value="dot" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="orientationEnum">
     <xs:restriction base="xs:string">
       <xs:enumeration value="horizontal" />

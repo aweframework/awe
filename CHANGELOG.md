@@ -1,3 +1,43 @@
+# Release notes for AWE 5.0.2
+*01/12/2026*
+ 
+✨ Features:
+- feat(awe-client-react): grid columns hidden at start and locked columns (#1017). [MR #1396](https://gitlab.com/aweframework/awe/-/merge_requests/1396) (Pablo Javier García Mora)
+- feat(awe-notifier): redesign the notifier and user settings screens for AWE 5 (#1013). [MR #1393](https://gitlab.com/aweframework/awe/-/merge_requests/1393) (Pablo Javier García Mora)
+- feat(awe-developer): unify the literal, new literal and project folder screens for AWE 5 (#1014). [MR #1387](https://gitlab.com/aweframework/awe/-/merge_requests/1387) (Pablo Javier García Mora)
+
+🐛 Bug fixes:
+- fix(awe-client-react): scroll instantly to the save button of the edited row of this grid (#1031). [MR #1405](https://gitlab.com/aweframework/awe/-/merge_requests/1405) (Pablo Vidal Otero)
+- fix(awe-testing): type() brings the field away from the viewport edges before typing (#1029). [MR #1404](https://gitlab.com/aweframework/awe/-/merge_requests/1404) (Pablo Vidal Otero)
+- fix(awe-client-react): translate suggest and select option labels as one key (#1030). [MR #1403](https://gitlab.com/aweframework/awe/-/merge_requests/1403) (Pablo Vidal Otero)
+- ci: fail merge requests whose CI images have no arm64 variant. [MR #1402](https://gitlab.com/aweframework/awe/-/merge_requests/1402) (Pablo Javier García Mora)
+- fix(deps): update react-router to 7.18.7 and cross-spawn to 7.1.2 in the React client. [MR #1401](https://gitlab.com/aweframework/awe/-/merge_requests/1401) (Pablo Vidal Otero)
+- fix(awe-client-react): an expandible dialog takes the available height and keeps its footer visible (#1023). [MR #1400](https://gitlab.com/aweframework/awe/-/merge_requests/1400) (Pablo Vidal Otero)
+- fix(awe-client-react): select the first option of a non-optional select loaded with the screen (#1024). [MR #1399](https://gitlab.com/aweframework/awe/-/merge_requests/1399) (Pablo Vidal Otero)
+- fix(awe-client-react): the label load of a suggest does not relaunch its dependencies (#1027). [MR #1398](https://gitlab.com/aweframework/awe/-/merge_requests/1398) (Pablo Vidal Otero)
+- fix(awe-client-react): check-records-generated accepts a grid with loaded records (#1028). [MR #1397](https://gitlab.com/aweframework/awe/-/merge_requests/1397) (Pablo Vidal Otero)
+- fix(awe-client-react): unchecked checkbox reads as 0 in dependencies (#1026). [MR #1395](https://gitlab.com/aweframework/awe/-/merge_requests/1395) (Pablo Javier García Mora)
+- fix(awe-client-react): select the first option of a non-optional select without value (#1024). [MR #1394](https://gitlab.com/aweframework/awe/-/merge_requests/1394) (Pablo Vidal Otero)
+- fix(awe-client-react): support the disable-dependencies and enable-dependencies client actions (#1025). [MR #1392](https://gitlab.com/aweframework/awe/-/merge_requests/1392) (Pablo Vidal Otero)
+- fix(awe-client-react): FMB regressions in dependencies, date criterion and dialog. [MR #1391](https://gitlab.com/aweframework/awe/-/merge_requests/1391) (Pablo Vidal Otero)
+- fix(awe-model): serialize JSON cells larger than 64 KB (#1016). [MR #1390](https://gitlab.com/aweframework/awe/-/merge_requests/1390) (Pablo Vidal Otero)
+- test(awe-client-angular): drop padding-sm from the XML classes the compat spacing test expects. [MR #1389](https://gitlab.com/aweframework/awe/-/merge_requests/1389) (Pablo Vidal Otero)
+- fix(awe-client-react): recalculate the footer of a restored grid with totals. [MR #1388](https://gitlab.com/aweframework/awe/-/merge_requests/1388) (Pablo Vidal Otero)
+- fix(awe-client-react): AWE 5 regressions found by the FIT FMB e2e suites (#1004-#1012). [MR #1386](https://gitlab.com/aweframework/awe/-/merge_requests/1386) (Pablo Vidal Otero)
+- fix(deps): update dependency react-redux to v9.3.1 (develop). [MR #1385](https://gitlab.com/aweframework/awe/-/merge_requests/1385) (Awe CI)
+- fix(deps): update dependency postcss to v8.5.32 (develop). [MR #1384](https://gitlab.com/aweframework/awe/-/merge_requests/1384) (Awe CI)
+- chore(deps): update dependency typescript-eslint to v8.72.2 (develop). [MR #1383](https://gitlab.com/aweframework/awe/-/merge_requests/1383) (Awe CI)
+- chore(deps): update dependency concurrently to v10.0.7 (develop). [MR #1382](https://gitlab.com/aweframework/awe/-/merge_requests/1382) (Awe CI)
+- chore(deps): update babel (develop). [MR #1381](https://gitlab.com/aweframework/awe/-/merge_requests/1381) (Awe CI)
+- chore(deps): update test database images (develop). [MR #1380](https://gitlab.com/aweframework/awe/-/merge_requests/1380) (Pablo Javier García Mora)
+- chore(deps): update docker compose images (develop). [MR #1379](https://gitlab.com/aweframework/awe/-/merge_requests/1379) (Pablo Javier García Mora)
+- fix(deps): update dependency i18next to v26 [security] (develop). [MR #1377](https://gitlab.com/aweframework/awe/-/merge_requests/1377) (Pablo Javier García Mora)
+- fix(ci): fail the secret detection job on any finding, and upgrade ADE to 3.0.8 (#1003). [MR #1376](https://gitlab.com/aweframework/awe/-/merge_requests/1376) (Pablo Vidal Otero)
+- fix(awe-client-react): give field inputs and their addons the control height and font of their size. [MR #1375](https://gitlab.com/aweframework/awe/-/merge_requests/1375) (Pablo Vidal Otero)
+- fix(awe-client-react): close the rail flyout on a first level option without children. [MR #1374](https://gitlab.com/aweframework/awe/-/merge_requests/1374) (Pablo Vidal Otero)
+- fix(awe-scheduler): give the parameter value of the task editor a width of its own (develop). [MR #1373](https://gitlab.com/aweframework/awe/-/merge_requests/1373) (Pablo Vidal Otero)
+- ci: build the sample applications only with the samples profile (develop). [MR #1371](https://gitlab.com/aweframework/awe/-/merge_requests/1371) (Pablo Vidal Otero)
+
 # Release notes for AWE 5.0.1
 *26/11/2026*
  

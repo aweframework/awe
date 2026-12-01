@@ -170,6 +170,9 @@ parameters:
  checkLogout();
  ```
 
+ On the React client the login screen is checked by its hooks (the login button), not by its text, so the step works
+ whatever the language and the label of the application. On AngularJS it checks the slogan of the reference application.
+
  If the application asks for a confirmation before logging out, use `checkLogoutWithConfirmation()`. To check that
  the application rejects some credentials, use `checkLoginRejected(user, password, messageType, title, message)`.
 
@@ -805,10 +808,12 @@ edited). The table lists one form and says "(also with `rowId`)" when the other 
 | Step | What it does |
 |---|---|
 | `clickTab(String tabName, String tabLabel)` | Clicks a tab of a tab criterion. The label is the locale key (AngularJS) or the translated text (React) |
+| `clickTabByValue(String tabName, String value)` | Clicks the tab of a tab criterion with a value (the value of its option) and waits until it is the active one. The value does not depend on the language of the application, so the same call works on both clients. The tab must be in sight (it does not open the AngularJS "more" menu) |
 | `clickTabStartingWith(String tabName, String labelStart)` | Clicks the tab of a tab criterion whose label, as the user reads it, starts with a text, for a label that carries a count or a state (`Servers 3`, `Engine · Running`), and waits until it is the active one. The tab must be in sight (it does not open the AngularJS "more" menu) |
 | `checkActiveWizardStep(String number)` | Checks the number of the active step of a wizard |
 | `checkTagListContains(String tagListId, String text)` | Checks that a tag list (text view) contains a text |
 | `checkTabActive(String tabId, String tabLabel)` | Checks that a tab criterion shows a tab as the active one. The label is the locale key (AngularJS) or the translated text (React) |
+| `checkTabActiveByValue(String tabId, String value)` | Checks that a tab criterion shows the tab with a value as the active one, whatever the language of the application |
 | `checkTabInvalid(String tabId, boolean invalid)` | Checks that a tab criterion marks a tab as holding fields that failed the validation (`true`), or that it marks none (`false`) |
 | `checkWizardStepInvalid(String wizardId, boolean invalid)` | The same for the steps of a wizard |
 | `checkChartVisible(String chartId)` | Checks that a chart is displayed (the chart has been drawn) |
@@ -952,7 +957,7 @@ AngularJS renders every option as a criterion of its own. Use `clickCheckboxOpti
 | `data-testid` | Element | Where to find it |
 |---|---|---|
 | `tab-list` | The tab headers of a tab criterion. `data-disabled` | Inside `[criterion-id='X']` |
-| `tab`, `tab-link`, `tab-label` | A tab header (`li` with the `tab-<value>` id, `data-active` and `data-invalid`), the link to click and the label | Inside the tab list, or inside the `tabdrop-menu` when the tab does not fit |
+| `tab`, `tab-link`, `tab-label` | A tab header (`li` with `data-active`, `data-invalid` and its value: the `tab-<value>` id in AngularJS, `option-id` in React), the link to click and the label | Inside the tab list, or inside the `tabdrop-menu` when the tab does not fit |
 | `tab-pane` | Content of a tab, with the pane `id`. `data-active` | Inside `[criterion-id='X']` |
 | `tabdrop`, `tabdrop-toggle`, `tabdrop-menu` | The "more" dropdown that holds the tabs that do not fit, the button that opens it and its menu. AngularJS only: the React tab list has no "more" menu | Inside the tab list |
 | `wizard-step`, `wizard-pane` | A step header (`data-active`, `data-completed` and `data-invalid`) and a content pane (`data-active`) | Inside `[criterion-id='X']` |
@@ -1064,7 +1069,7 @@ writer still meets, because they are visible in the screens and not in the rende
 | Topic | AngularJS | React | What to do in a test |
 |---|---|---|---|
 | Logout | The logout button is visible in the shell | The logout button is inside the menu of the avatar, which `checkLogout()` opens | Use `checkLogout()`. If the application asks for a confirmation (the React reference application does), use `checkLogoutWithConfirmation()` The `ensureLoggedIn` and `ensureLoggedOut` steps choose the variant themselves |
-| Tab label | `clickTab` matches the **locale key** of the label (`ENUM_MATRIX_EDITABLE`) | `clickTab` matches the **translated text** the user sees (`Editable`) | Pass the value of the client you test. If one suite targets both, keep the label in a constant per suite |
+| Tab label | `clickTab` matches the **locale key** of the label (`ENUM_MATRIX_EDITABLE`) | `clickTab` matches the **translated text** the user sees (`Editable`) | Pass the value of the client you test, or use `clickTabByValue`, which works on both clients and in any language |
 | Suggest value | The chosen value is shown as text | The chosen value is the **value of an input** | Use `checkSuggestContents` for a suggest and `checkSelectContents` for a select; never read the value with a selector |
 | Button groups | Every option of a button checkbox or radio is a criterion of its own | A button group is **one criterion** and every option carries its `option-id` | Use `clickCheckboxOption(criterionName, optionId)`, and `checkCheckboxRadio(...)` for the state. A group may have no option checked by default |
 | Edited row and selected row | The row you edit is the selected row | A row can be **edited without being selected** (`data-editing`), and a multiselect grid toggles the selection when you double click to edit | Use `editRow(...)` and the cell steps; use `toggleRowContents(gridId, search)` when you need the selection to change even if the row was selected |

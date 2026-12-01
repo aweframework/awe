@@ -148,6 +148,14 @@ describe('awe-react-client/test/js/utilities/gridTest.jsx', () => {
     expect(getCell(values, -1, "value")).toBe(null);
   });
 
+  it('should keep the falsy values of a cell, as AngularJS does (#1009)', () => {
+    const values = [{id: "row1", state: 0, flag: false, text: ""}];
+    expect(getCell(values, 0, "state")).toBe(0);
+    expect(getCell(values, 0, "flag")).toBe(false);
+    expect(getCell(values, 0, "text")).toBe("");
+    expect(getCell(values, 0, "missing")).toBe(null);
+  });
+
   it('should get cell model', () => {
     const colModel = {
       model: {
@@ -199,6 +207,16 @@ describe('awe-react-client/test/js/utilities/gridTest.jsx', () => {
     };
     const data = getGridData(grid, model, {}, false);
     expect(data.tags).toEqual([["a", "b"]]);
+  });
+
+  it('should send the row identifiers as <grid> and as the <grid>-id of AngularJS (#1005)', () => {
+    const grid = {address: {component: "GrdAcc", view: "base"}, attributes: {id: "GrdAcc", columnModel: []}};
+    const model = {values: [{id: 7, selected: true}, {id: 8}]};
+
+    const data = getGridData(grid, model, {}, false);
+
+    expect(data.GrdAcc).toEqual([7]);
+    expect(data["GrdAcc-id"]).toEqual([7]);
   });
 
   describe('send-when-hidden', () => {

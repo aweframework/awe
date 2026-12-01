@@ -75,7 +75,7 @@ services:
     command: -config.file=/etc/promtail/promtail.yaml
 
   redis:
-    image: redis:7.4.12@sha256:2e3eb11462c4e3759e6972678dd051d150ff54b1e60714b3c33b701260172a90
+    image: redis:7.4.12@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
     container_name: redis-service
     ports:
       - "6379:6379"
@@ -83,6 +83,6 @@ services:
       - ALLOW_EMPTY_PASSWORD=yes
 
   redisinsight:
-    image: redislabs/redisinsight:latest@sha256:7aea9c96ee8e34518d7d692c02a081f6e46ff9230e7779212aa10a65c423c18a
+    image: redislabs/redisinsight:latest@sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d
     ports:
       - "5540:5540"

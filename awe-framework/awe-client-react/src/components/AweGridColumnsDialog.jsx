@@ -283,7 +283,9 @@ function AweGridColumnsDialog({ address, attributes, visible, onHide, anchor }) 
     }
   };
 
-  const siblingsOf = (name) => layout.order.filter(column => groups[column] === groups[name]);
+  // A locked column neither moves nor takes part in the moves of its siblings
+  const lockedNames = columnModel.filter(column => column.locked).map(column => column.name);
+  const siblingsOf = (name) => layout.order.filter(column => groups[column] === groups[name] && !lockedNames.includes(column));
 
   const renderColumn = (column) => {
     const { name } = column;
@@ -291,24 +293,25 @@ function AweGridColumnsDialog({ address, attributes, visible, onHide, anchor }) 
     const index = siblings.indexOf(name);
     const label = translateLabel(column.label, t) || name;
     const isVisible = !layout.hidden.includes(name);
+    const locked = !!column.locked;
     return <li key={name} className={`grid-column-item${isVisible ? "" : " is-hidden"}`}
       onDragOver={event => event.preventDefault()} onDrop={event => onDrop(event, name)}
       {...testHook(TestIds.gridColumnItem, { attributes: { "column-id": name } })}>
-      {getIconNode("lucide:grip-vertical", { tag: "span", className: "grid-column-handle", draggable: "true",
-        "aria-label": t("GRID_COLUMNS_DRAG"), onDragStart: event => onDragStart(event, name),
+      {getIconNode("lucide:grip-vertical", { tag: "span", className: "grid-column-handle", draggable: locked ? "false" : "true",
+        "aria-label": t("GRID_COLUMNS_DRAG"), onDragStart: locked ? undefined : event => onDragStart(event, name),
         ...testHook(TestIds.gridColumnHandle) })}
-      <input type="checkbox" id={`${address.component}-column-${name}`} checked={isVisible}
+      <input type="checkbox" id={`${address.component}-column-${name}`} checked={isVisible} disabled={locked}
         onChange={event => onToggle(name, event.target.checked)}
         {...testHook(TestIds.gridColumnCheckbox)} />
       <label htmlFor={`${address.component}-column-${name}`}>{label}</label>
-      <span className="grid-column-actions">
+      {!locked && <span className="grid-column-actions">
         <button type="button" className="grid-column-move p-link" title={t("GRID_COLUMNS_MOVE_UP")}
           aria-label={t("GRID_COLUMNS_MOVE_UP")} disabled={index <= 0} onClick={() => onMove(name, -1)}
           {...testHook(TestIds.gridColumnUp)}>{getIconNode("pi-arrow-up")}</button>
         <button type="button" className="grid-column-move p-link" title={t("GRID_COLUMNS_MOVE_DOWN")}
           aria-label={t("GRID_COLUMNS_MOVE_DOWN")} disabled={index >= siblings.length - 1} onClick={() => onMove(name, 1)}
           {...testHook(TestIds.gridColumnDown)}>{getIconNode("pi-arrow-down")}</button>
-      </span>
+      </span>}
     </li>;
   };
 

@@ -170,15 +170,11 @@
   </option>
   <option name="user-settings" screen="user-settings" invisible="true"/>
   <option name="notifier" label="MENU_NOTIFIER" icon="flash">
-    <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="ticket">
-      <option name="new-subscription" screen="new-subscription" invisible="true" />
-      <option name="update-subscription" screen="update-subscription" invisible="true" />
-    </option>
+    <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="ticket"/>
     <option name="notifications" screen="notifications" label="MENU_NOTIFIER_NOTIFICATIONS" icon="bell" />
   </option>
   <option name="development-section" label="MENU_SECTION_DEVELOPMENT" separator="true"/>
   <option name="developer" label="MENU_DEVELOPER" icon="paint-brush">
-    <option name="path-manager" label="MENU_PATH" screen="path-manager" icon="terminal"/>
     <option name="local-manager" label="MENU_LANGUAGES" screen="local-manager" icon="language"/>
   </option>
   <option name="help-separator" separator="true"/>

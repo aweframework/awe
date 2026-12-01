@@ -1,0 +1,17 @@
+// Only the mixins: a second copy of the expandible rules, emitted after the form grid columns (.col-xs-* flex: 0 0 auto),
+// would give an expandible column the max-content basis again and a grid in it (a side panel) no width
+@import (reference) "expandible";
+
+// An expandible dialog (its style holds "expand", #1023) takes the available height, as the fullHeight dialog of
+// AngularJS: as tall as PrimeReact lets a dialog be (its max-height). Its content, the body of the dialog, fills the
+// dialog under the header and is an expandible column, so its expand windows share the free height and the content
+// after them (the footer of a window) stays in the dialog. The expandible classes cannot go on the dialog root: it
+// holds the header too, and its flex basis would size the dialog to its content in the row of the mask
+.p-dialog.expandible-dialog {
+  height: 100%;
+
+  > .p-dialog-content.expandible-vertical {
+    .expand-flex(1);
+    min-height: 0;
+  }
+}

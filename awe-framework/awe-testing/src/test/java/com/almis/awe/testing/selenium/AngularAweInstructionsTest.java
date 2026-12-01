@@ -160,6 +160,15 @@ class AngularAweInstructionsTest {
   }
 
   @Test
+  void shouldLocateATabByItsValueWhateverTheLanguage() {
+    assertThat(instructions.getTabByValue("Tab", "VAL")).hasToString("By.xpath: "
+      + "//*[@criterion-id='Tab']//*[@data-testid='tab' and @id='tab-VAL']//*[@data-testid='tab-label']");
+    assertThat(instructions.getTabActiveByValue("Tab", "VAL")).hasToString("By.xpath: "
+      + "//*[@criterion-id='Tab']//*[@data-testid='tab' and @data-active='true' and @id='tab-VAL']"
+      + "//*[@data-testid='tab-label']");
+  }
+
+  @Test
   void shouldLocateTabsByTheirHooksAndState() {
     assertThat(instructions.getTab("Tab"))
       .hasToString("By.cssSelector: [criterion-id='Tab'] [data-testid='tab-list'][data-disabled='false']");

@@ -54,7 +54,7 @@ describe('awe-react-client/test/js/services/ScreenServiceTest.jsx', function () 
 
   // Get all screen actions
   it('should get all screen actions', async function() {
-    expect(Object.keys(actions).length).toBe(18);
+    expect(Object.keys(actions).length).toBe(20);
   });
 
   it('scrolls the element of the target into view, gives it the focus and accepts the scroll-to action', () => {

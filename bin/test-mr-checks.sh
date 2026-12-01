@@ -659,5 +659,44 @@ case "$RC" in
   *) fail ".gitlab-ci.yml: cannot be read" "$OUT" ;;
 esac
 
+# ------------------------------------------------------------
+# arm64 variant of the CI images (bin/check-ci-images-arm64.sh, job "Lint · CI images arm64")
+# A fake docker answers from the image name, so the cases need no registry.
+# ------------------------------------------------------------
+
+ARM64="$BIN_DIR/check-ci-images-arm64.sh"
+ARM64_DIGEST="sha256:$(printf '%064d' 0)"
+mkdir -p "$WORK/fake-docker"
+cat > "$WORK/fake-docker/docker" <<'SH'
+#!/bin/sh
+case "$*" in
+  *multi*) printf '  Platform:    linux/amd64\n  Platform:    linux/arm64/v8\n' ;;
+  *broken*) echo "ERROR: registry unreachable"; exit 1 ;;
+  *) printf '  Platform:    linux/amd64\n' ;;
+esac
+SH
+chmod +x "$WORK/fake-docker/docker"
+
+# arm64_case NAME EXPECTED_RC EXPECTED_TEXT AMD64_ONLY_IMAGES IMAGE...
+arm64_case() {
+  ARM64_NAME=$1 ARM64_RC=$2 ARM64_TEXT=$3 ARM64_ALLOWED=$4
+  shift 4
+  : > "$WORK/images.yml"
+  for image in "$@"; do printf 'job:\n  image: %s@%s\n' "$image" "$ARM64_DIGEST" >> "$WORK/images.yml"; done
+  run env PATH="$WORK/fake-docker:$PATH" AMD64_ONLY_IMAGES="$ARM64_ALLOWED" sh "$ARM64" "$WORK/images.yml"
+  if [ "$RC" -eq "$ARM64_RC" ] && printf '%s' "$OUT" | grep -q "$ARM64_TEXT"; then
+    pass "ci images arm64: $ARM64_NAME"
+  else
+    fail "ci images arm64: $ARM64_NAME (rc=$RC)" "$OUT"
+  fi
+}
+
+arm64_case "an image with an arm64 variant passes" 0 "ok .*registry.test/multi:1" "" registry.test/multi:1
+arm64_case "an image without an arm64 variant fails and is named" 1 "MISSING .*registry.test/single:1" "" \
+  registry.test/multi:1 registry.test/single:1
+arm64_case "an image listed in AMD64_ONLY_IMAGES is skipped" 0 "skip .*registry.test/single:1" \
+  "other/image registry.test/single" registry.test/single:1
+arm64_case "an image that cannot be inspected fails" 1 "ERROR .*registry.test/broken:1" "" registry.test/broken:1
+
 printf '\n%s passed, %s failed\n' "$PASSED" "$FAILED"
 [ "$FAILED" -eq 0 ]

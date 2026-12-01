@@ -45,6 +45,31 @@ describe('awe-react-client/test/js/redux/selectors/formSelectorsTest.js', () => 
     );
   });
 
+  describe('radios of a group (#1004)', () => {
+    const radio = (id, value, selected) => ({
+      address: { view: 'base', component: id },
+      attributes: { id, group: 'D_H', component: 'radio' },
+      model: { values: [{ value, selected }] }
+    });
+    const stateOf = (...radios) => ({
+      settings: {},
+      components: Object.fromEntries(radios.map(component => [component.attributes.id, component]))
+    });
+
+    it.each([
+      ['the first', [radio('D_H_D', 'D', true), radio('D_H_H', 'H', false)], 'D'],
+      ['the last', [radio('D_H_D', 'D', false), radio('D_H_H', 'H', true)], 'H']
+    ])('sends the value of the group when %s radio is checked, as AngularJS does', (_, radios, expected) => {
+      expect(getFormValues(stateOf(...radios))).toMatchObject({ D_H: expected });
+    });
+
+    it('sends the group empty when no radio is checked, and keeps the value of each radio', () => {
+      expect(getFormValues(stateOf(radio('D_H_D', 'D', false), radio('D_H_H', 'H', false))))
+        .toEqual({ D_H: null, D_H_D: null, D_H_H: null });
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
   it('skips malformed components in model validation checks', () => {
     const state = {
       settings: {},

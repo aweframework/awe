@@ -146,4 +146,60 @@ describe('awe-react-client/test/js/criteria/AweInfoDropdownTest.jsx', () => {
     expect(badge.textContent).toBe("3");
     expect(badge.className).toContain("p-badge-info");
   });
+
+  // The unit of the bell (#1013): a count (default, 99+ above 99) or a dot, and an accessible name with the unit
+  const unitState = (attributes) => ({
+    ...preloadedState,
+    components: {
+      infodropdown: {
+        ...preloadedState.components.infodropdown,
+        attributes: {icon: "bell", visible: true, ...attributes}
+      }
+    }
+  });
+  const renderUnit = (attributes) => renderWithProviders(<AweInfoDropdown id="infodropdown"/>, {preloadedState: unitState(attributes)});
+  const unitBadge = () => document.querySelector(".p-overlay-badge .p-badge");
+
+  it('shows the unit as a count up to 99 and as 99+ above it', () => {
+    renderUnit({unit: "99", unitDisplay: "count"});
+    expect(unitBadge().textContent).toBe("99");
+  });
+
+  it('shows 99+ when the unit is above 99', () => {
+    renderUnit({unit: "120"});
+    expect(unitBadge().textContent).toBe("99+");
+  });
+
+  it('shows no badge when there is nothing unread', () => {
+    renderUnit({unit: "0"});
+    expect(unitBadge()).toBeNull();
+  });
+
+  it('shows the unit as a dot, without the number, while it is above 0', () => {
+    renderUnit({unit: "3", unitDisplay: "dot"});
+    const dot = unitBadge();
+    expect(dot).not.toBeNull();
+    expect(dot.textContent).toBe("");
+    expect(dot.className).toContain("p-badge-dot");
+  });
+
+  it('shows no dot when there is nothing unread', () => {
+    renderUnit({unit: "0", unitDisplay: "dot"});
+    expect(unitBadge()).toBeNull();
+  });
+
+  it('names the button with its title, the unit and what it counts, even over 99', () => {
+    renderUnit({title: "Notifications", unit: "120", unitLabel: "unread"});
+    expect(document.querySelector("button#infodropdown").getAttribute("aria-label")).toBe("Notifications, 120 unread");
+  });
+
+  it('names the button with its title alone when there is no unit', () => {
+    renderUnit({title: "Notifications", unit: ""});
+    expect(document.querySelector("button#infodropdown").getAttribute("aria-label")).toBe("Notifications");
+  });
+
+  it('names a dot bell like a count bell', () => {
+    renderUnit({title: "Notifications", unit: "3", unitDisplay: "dot", unitLabel: "unread"});
+    expect(document.querySelector("button#infodropdown").getAttribute("aria-label")).toBe("Notifications, 3 unread");
+  });
 });

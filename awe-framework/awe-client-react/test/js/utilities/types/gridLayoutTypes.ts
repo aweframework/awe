@@ -10,8 +10,8 @@ import {
   setColumnVisible
 } from "../../../../src/utilities/gridLayout";
 
-type Column = {name: string; hidden?: boolean; label: string};
-const columnModel: Column[] = [{name: "a", label: "A"}, {name: "b", label: "B", hidden: true}];
+type Column = {name: string; hidden?: boolean; initialHidden?: boolean; locked?: boolean; label: string};
+const columnModel: Column[] = [{name: "a", label: "A", locked: true}, {name: "b", label: "B", hidden: true}];
 const headerModel = [{columnNames: ["a"], titleText: "Group"}, {startColumnName: "a", numberOfColumns: 2}];
 const layout: ColumnLayout = {order: ["a"], hidden: []};
 // @ts-expect-error the order is a list of names

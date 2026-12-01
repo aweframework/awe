@@ -10,6 +10,7 @@ import {
   UPDATE_MULTIPLE_COMPONENTS,
   UPDATE_VIEW_COMPONENTS
 } from '../../../../../src/redux/actions/components';
+import {buildComponent} from '../../../../../src/redux/thunks/screen';
 
 const component = (view, id, extra = {}) => ({address: {view, component: id}, attributes: {}, model: {values: []}, ...extra});
 
@@ -72,5 +73,34 @@ describe('lifecycle handlers', () => {
 
     expect(mergeComponentState(ComponentRegistry.get('c'), one.c).attributes.title).toBe('x');
     expect(mergeComponentState(ComponentRegistry.get('c'), many.c).attributes.title).toBe('y');
+  });
+
+  // As AngularJS fixRequiredValue, whether the select is mounted or not (#1024)
+  describe('a select loaded with the screen', () => {
+    const values = [{value: 'N', label: 'No'}, {value: 'Y', label: 'Yes'}];
+    const load = (controller, model) => {
+      const data = {Sel: buildComponent('v1', {id: 'Sel', controller: {id: 'Sel', component: 'select', ...controller}, model}, {})};
+      const state = lifecycleHandlers[UPDATE_VIEW_COMPONENTS]({}, {view: 'v1', data});
+      return mergeComponentState(ComponentRegistry.get('Sel'), state.Sel);
+    };
+    const selected = model => model.values.filter(value => value.selected).map(value => value.value);
+
+    it('selects the first option of a non-optional select without value, also as its stored value', () => {
+      const component = load({optional: false}, {selected: [null], values});
+
+      expect(selected(component.model)).toEqual(['N']);
+      expect(selected(component.storedModel)).toEqual(['N']);
+    });
+
+    it.each([
+      ['an optional select', {optional: true}, {selected: [null], values}, []],
+      ['a select with a valid selection', {optional: false}, {selected: ['Y'], values}, ['Y']],
+      ['a select without options', {optional: false}, {selected: [], values: []}, []]
+    ])('keeps %s as loaded', (name, controller, model, expected) => {
+      const component = load(controller, model);
+
+      expect(selected(component.model)).toEqual(expected);
+      expect(selected(component.storedModel)).toEqual(expected);
+    });
   });
 });

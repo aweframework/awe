@@ -1,78 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<!--
+    Document   : notifications.xml
+    Description: Notification list of the user (#1013). The search, the unread quick filter and the type and topic filters
+                 are in the toolbar of the grid; Mark all as read is the primary action of the header, and the selected
+                 notifications are marked as read or unread from the selection bar and from the menu of the row.
+-->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" keep-criteria="true"
         xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/screen.xsd" template="window"
         label="SCREEN_TITLE_NOTIFICATIONS" help="SCREEN_HELP_NOTIFICATIONS">
   <tag source="buttons">
-    <button label="BUTTON_SCREEN_HELP" icon="question-circle" id="ButHlp" help="HELP_HELP_BUTTON">
+    <button label="BUTTON_SCREEN_HELP" icon="lucide:circle-help" id="ButHlp" help="HELP_HELP_BUTTON" style="btn-ghost no-label">
       <button-action type="dialog" target="HlpOpt" />
     </button>
-    <button label="BUTTON_PRINT" icon="print" id="ButPrn" help="HELP_PRINT_BUTTON">
+    <button label="BUTTON_PRINT" icon="lucide:printer" id="ButPrn" help="HELP_PRINT_BUTTON" style="btn-ghost no-label">
       <button-action type="validate" />
       <button-action type="dialog" target="PrnOpt" />
     </button>
+    <button label="BUTTON_MARK_ALL_READ" icon="lucide:check-check" id="button-mark-all-read" help="HELP_MARK_ALL_READ"
+            style="btn-primary" permission="self.update">
+      <button-action type="server" server-action="maintain-silent" target-action="mark-all-notifications-read" silent="true"/>
+      <button-action type="filter" target="notification-list" async="true" silent="true"/>
+      <button-action type="filter" target="notification-bulletin" context="base" async="true" silent="true"/>
+      <button-action type="unselect-all-rows" target="notification-list" async="true" silent="true"/>
+    </button>
   </tag>
   <tag source="center">
-    <window label="SCREEN_TEXT_CRITERIA" icon="filter">
-      <tag type="div" style="panel-body">
-        <criteria label="PARAMETER_SEARCH" icon="search" component="text" id="search" style="col-xs-12 col-sm-6 col-md-4 col-lg-3" />
-        <criteria label="PARAMETER_SUBSCRIPTION" icon="ticket" component="suggest" id="subscription" server-action="data" target-action="subscription-suggest" style="col-xs-12 col-sm-6 col-md-3 col-lg-3" />
-        <criteria label="PARAMETER_TYPE" icon="flash" component="select" id="type" optional="true" initial-load="enum" target-action="notification-label" style="col-xs-6 col-md-3 col-lg-1" />
-        <criteria label="PARAMETER_UNREAD" icon="eye-slash" component="select" id="unread" optional="true" initial-load="enum" target-action="Es1Es0" style="col-xs-6 col-md-2 col-lg-1" />
-      </tag>
-      <tag type="div" style="panel-footer">
-        <tag type="div" style="pull-right">
-          <button button-type="reset" label="BUTTON_RESET" icon="eraser" id="button-reset" help="HELP_RESET_BUTTON" />
-          <button button-type="submit" label="BUTTON_SEARCH" icon="search" id="button-search" help="HELP_SEARCH_BUTTON">
-            <button-action type="filter" target="notification-list" />
-          </button>
-        </tag>
-      </tag>
-    </window>
-    <window style="expand" maximize="true" label="SCREEN_TEXT_NOTIFICATIONS" icon="bell-o">
-      <grid id="notification-list" style="expand" initial-load="query" server-action="data" target-action="notification-list" multiselect="true" max="30">
-        <column label="PARAMETER_TYPE" name="notification-icon" component="icon" sort-field="typeSort" align="center" charlength="4" />
+    <window style="expand" maximize="true" label="SCREEN_TEXT_NOTIFICATIONS" icon="lucide:bell">
+      <grid id="notification-list" style="expand" initial-load="query" server-action="data" target-action="notification-list"
+            multiselect="true" max="25" row-numbers="false" pager-values="25, 50, 100, 200"
+            empty-title="SCREEN_TEXT_NOTIFICATIONS_EMPTY" empty-text="SCREEN_TEXT_NOTIFICATIONS_EMPTY_TEXT" empty-icon="lucide:bell-off">
+        <search id="search" placeholder="SCREEN_TEXT_NOTIFICATION_SEARCH" label="SCREEN_TEXT_NOTIFICATION_SEARCH" />
+        <quick-filter id="unread" initial-load="query" target-action="notification-unread-counts" label="PARAMETER_UNREAD" value="" />
+        <quick-filter id="type" initial-load="query" target-action="notification-type-options" label="PARAMETER_TYPE" value=""
+                      display="dropdown" />
+        <quick-filter id="subscription" initial-load="query" target-action="notification-topic-options" label="PARAMETER_TOPIC" value=""
+                      display="dropdown" />
         <column name="id" hidden="true" />
-        <column label="PARAMETER_NAME" name="notification-name" charlength="30" />
-        <column label="PARAMETER_DESCRIPTION" name="notification-description" charlength="50" />
-        <column label="PARAMETER_SCREEN" name="notification-screen" align="center" charlength="20" />
-        <column label="PARAMETER_DATE" name="notification-date" align="center" charlength="20" />
-        <column label="PARAMETER_UNREAD" name="notification-read" component="icon" sort-field="unreadSort" align="center" charlength="4" />
-        <button label="BUTTON_SET_UNREAD" icon="eye-slash" id="button-set-unread" help="HELP_SET_UNREAD" value="1">
+        <!-- Values of the row read by the cells and the row menu, never sent -->
+        <column name="unreadSort" hidden="true" sendable="false" />
+        <column name="notification-type-tone" hidden="true" sendable="false" />
+        <column name="notification-type-icon" hidden="true" sendable="false" />
+        <column name="notification-read-tone" hidden="true" sendable="false" />
+        <column name="notification-read-icon" hidden="true" sendable="false" />
+        <column label="PARAMETER_TYPE" name="notification-type" sort-field="typeSort" align="left" charlength="16"
+                status-field="notification-type-tone" icon-field="notification-type-icon" sendable="false" />
+        <column label="PARAMETER_NOTIFICATION" name="notification-name" sort-field="notification-name" align="left" charlength="30"
+                width="*" secondary-field="notification-description" sendable="false" />
+        <column label="PARAMETER_TOPIC" name="notification-topic" sort-field="notification-topic" align="left" charlength="14" sendable="false" />
+        <column label="PARAMETER_DATE" name="notification-date" sort-field="notification-date" align="left" charlength="20" sendable="false" />
+        <column label="PARAMETER_STATUS" name="notification-read" sort-field="unreadSort" align="left" charlength="14"
+                status-field="notification-read-tone" icon-field="notification-read-icon" sendable="false" />
+        <!-- Row menu: the notification of the row -->
+        <column name="MorBtn" component="button" icon="lucide:ellipsis" title="BUTTON_MORE_ACTIONS" style="btn-ghost no-label"
+                align="center" charlength="4" sortable="false" sendable="false">
+          <button-action type="show-context-menu" />
+        </column>
+        <!-- Selection actions: in the selection bar of the grid while there are selected notifications -->
+        <button label="BUTTON_SET_READ" icon="lucide:mail-open" id="button-set-read" help="HELP_SET_READ" value="0"
+                selection="true" permission="self.update">
           <button-action type="server" server-action="maintain-silent" target-action="toggle-notifications" silent="true"/>
           <button-action type="filter" target="notification-list" async="true" silent="true"/>
           <button-action type="filter" target="notification-bulletin" context="base" async="true" silent="true"/>
           <button-action type="unselect-all-rows" target="notification-list" async="true" silent="true"/>
-          <dependency target-type="disable" initial="true">
-            <dependency-element id="notification-list" condition="eq" value="0" />
-          </dependency>
         </button>
-        <button label="BUTTON_SET_READ" icon="eye" id="button-set-read" help="HELP_SET_READ" value="0">
+        <button label="BUTTON_SET_UNREAD" icon="lucide:mail" id="button-set-unread" help="HELP_SET_UNREAD" value="1"
+                selection="true" permission="self.update">
           <button-action type="server" server-action="maintain-silent" target-action="toggle-notifications" silent="true"/>
-          <button-action type="filter" target="notification-list"  async="true" silent="true"/>
+          <button-action type="filter" target="notification-list" async="true" silent="true"/>
           <button-action type="filter" target="notification-bulletin" context="base" async="true" silent="true"/>
           <button-action type="unselect-all-rows" target="notification-list" async="true" silent="true"/>
-          <dependency target-type="disable" initial="true">
-            <dependency-element id="notification-list" condition="eq" value="0" />
-          </dependency>
         </button>
-        <context-button id="context-button-set-unread" label="BUTTON_SET_UNREAD" help="HELP_SET_UNREAD" icon="eye-slash" value="1">
+        <context-button id="context-button-set-read" label="BUTTON_SET_READ" help="HELP_SET_READ" icon="lucide:mail-open" value="0"
+                        permission="self.update">
           <button-action type="server" server-action="maintain-silent" target-action="toggle-notifications" silent="true"/>
           <button-action type="filter" target="notification-list" async="true" silent="true"/>
           <button-action type="filter" target="notification-bulletin" context="base" async="true" silent="true"/>
           <button-action type="unselect-all-rows" target="notification-list" async="true" silent="true"/>
           <dependency target-type="show" initial="true">
-            <dependency-element id="notification-list" column="notification-read" attribute="selectedRowValue" condition="eq" value="0" />
+            <dependency-element id="notification-list" column="unreadSort" attribute="selectedRowValue" condition="eq" value="1" />
             <dependency-element id="notification-list"/>
           </dependency>
         </context-button>
-        <context-button id="context-button-set-read" label="BUTTON_SET_READ" help="HELP_SET_READ" icon="eye" value="0">
+        <context-button id="context-button-set-unread" label="BUTTON_SET_UNREAD" help="HELP_SET_UNREAD" icon="lucide:mail" value="1"
+                        permission="self.update">
           <button-action type="server" server-action="maintain-silent" target-action="toggle-notifications" silent="true"/>
           <button-action type="filter" target="notification-list" async="true" silent="true"/>
           <button-action type="filter" target="notification-bulletin" context="base" async="true" silent="true"/>
           <button-action type="unselect-all-rows" target="notification-list" async="true" silent="true"/>
           <dependency target-type="show" initial="true">
-            <dependency-element id="notification-list" column="notification-read" attribute="selectedRowValue" condition="eq" value="1" />
+            <dependency-element id="notification-list" column="unreadSort" attribute="selectedRowValue" condition="eq" value="0" />
             <dependency-element id="notification-list"/>
           </dependency>
         </context-button>

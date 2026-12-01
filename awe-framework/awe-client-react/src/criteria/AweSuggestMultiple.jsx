@@ -10,6 +10,7 @@ import {useComponentState} from "../hooks/useComponentState";
 import AweCriterion from "./AweCriterion";
 import useSuggest from "../hooks/useSuggest";
 import {getSuggestionLabel, withTextLabels} from "../utilities/suggest";
+import {translateKey} from "../utilities/labels";
 import useComponent from "../hooks/useComponent";
 import PropTypes from "prop-types";
 import {autoCompletePassThrough} from "../utilities/testPassThrough";
@@ -23,8 +24,10 @@ function AweSuggestMultiple(props) {
   const { model, attributes, validationRules } = useComponentState(id);
   const autocompleteRef = useRef(null);
   const [suggestions, setSuggestions] = useState([...model.values]);
-  // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column
-  const textSuggestions = useMemo(() => withTextLabels(suggestions), [suggestions]);
+  // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
+  // may be locale keys, translated as one key as the select does: a label from data keeps its words (#1030)
+  const translate = useMemo(() => label => translateKey(label, t), [t]);
+  const textSuggestions = useMemo(() => withTextLabels(suggestions, translate), [suggestions, translate]);
   const [value, setValue] = useState(model.values.filter(item => item.selected) || []);
 
   const { onChange, onClear, onKeyPress, onSuggest, initialSuggest } = useSuggest(autocompleteRef, setSuggestions, value, setValue, { ...attributes, address });
@@ -49,9 +52,9 @@ function AweSuggestMultiple(props) {
   const {required, readonly, timeout, size, error, display} = attributes;
   // display="summary" keeps the field one control high: the chips that fit, then a counter that lists them all (#845)
   const summary = display === "summary";
-  const classes = classNames("", { [`text-${size}`]: size, [`p-inputtext-${size}`]: size, "p-invalid": error,
+  const classes = classNames("", { [`p-inputtext-${size}`]: size, "p-invalid": error,
     "awe-suggest-multiple-summary": summary });
-  const chosen = value.map(item => ({ ...item, label: getSuggestionLabel(item) }));
+  const chosen = value.map(item => ({ ...item, label: getSuggestionLabel(item, translate) }));
   // A field with chosen values offers one button that empties all of them. A required one too: the validation warns if
   // it is saved empty (#996)
   const clearable = !readonly && chosen.length > 0;

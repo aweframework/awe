@@ -28,13 +28,12 @@ Para utilizar este módulo, se necesitan los siguientes pasos:
 ```xml
 <option name="user-settings" screen="user-settings" invisible="true"/>
 <option name="notifier" label="MENU_NOTIFIER" icon="flash">
-  <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="ticket">
-    <option name="new-subscription" screen="new-subscription" invisible="true" />
-    <option name="update-subscription" screen="update-subscription" invisible="true" />
-  </option>
+  <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="ticket" />
   <option name="notifications" screen="notifications" label="MENU_NOTIFIER_NOTIFICATIONS" icon="bell" />
 </option>
 ```
+
+La pantalla de **notificaciones** busca y filtra las notificaciones del usuario (no leídas, tipo y tema) desde la barra de herramientas de su tabla, marca las seleccionadas como leídas o no leídas, y tiene **Marcar todas como leídas** (permiso `self.update`) en su cabecera. La pantalla de **suscripciones** lista los temas con una búsqueda y un filtro Todas / Activas / Inactivas, y crea y edita una suscripción en **un único panel lateral** (su nombre lo abre): ya no existen las pantallas `new-subscription` ni `update-subscription`, así que no las añada a su menú.
 
 - Incluya la herramienta de notificación en el archivo `home_navbar.xml`:
 
@@ -51,6 +50,8 @@ Para utilizar este módulo, se necesitan los siguientes pasos:
   ...
 </info>
 ```
+
+La campana admite un atributo opcional `unit-display`, `count` (por defecto: el número de notificaciones no leídas, `99+` por encima de 99) o `dot` (un punto pequeño mientras haya algo sin leer). Póngalo en el info `notification-bell` de su propia pantalla `notification-panel`. El cliente React lo implementa; el cliente AngularJS lo ignora. Vea [Atributos de info](api/info.md#info-attributes).
 
 - Configure el valor de la propiedad para añadir `awe-notifier` a la lista de módulos.
 

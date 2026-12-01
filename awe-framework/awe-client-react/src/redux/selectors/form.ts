@@ -70,6 +70,8 @@ export const getFormValues = (
 ): Record<string, unknown> => {
   const components = getAllComponents(state);
   const { settings = {} as SettingsState } = state;
+  // The radios of a group are one value, sent with the name of the group as AngularJS does (#1004)
+  const groupValues: Record<string, unknown> = {};
   const formValues = Object.entries(components)
     .filter(([componentKey, component]) => isTopLevelFormComponent(component, {
       origin: "selector",
@@ -81,17 +83,36 @@ export const getFormValues = (
       const values = getComponentData(component, { components, settings, t }, forPrinting);
       // The components that reach this point have a valid address: the others were filtered out above
       checkDuplicates(getComponentId(component.address) as string, result, values);
+      addGroupValue(groupValues, component, values);
       // The values join the same object: joining a copy per component would be quadratic
       return Object.assign(result, values);
     }, {
       ...(settings.token ? { [settings.tokenKey]: settings.token } : {})
     });
   return {
+    // A component named as a group keeps its own value
+    ...groupValues,
     ...formValues,
     ...getCallerCellAddress(components, address),
     ...getRowDetailInstanceValues(components, address, { components, settings, t }, forPrinting)
   };
 };
+
+/**
+ * Add the value of a radio of a group to the value of its group: the value of the checked radio, null when none is
+ * @param groupValues Values of the groups
+ * @param component Component
+ * @param values Values the component sends
+ */
+function addGroupValue(groupValues: Record<string, unknown>, component: ComponentState, values: Record<string, unknown>) {
+  const { id, group, component: type } = (component.attributes || {}) as Record<string, unknown>;
+  if (!group || !String(type || "").includes("radio")) {
+    return;
+  }
+  const value = values[id as string];
+  const name = String(group);
+  groupValues[name] = value ?? groupValues[name] ?? null;
+}
 
 /**
  * Check duplicates

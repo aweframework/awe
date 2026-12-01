@@ -192,6 +192,18 @@ class PlaywrightBrowserDriverActionsTest extends AbstractPlaywrightBrowserTest {
   }
 
   @Test
+  void shouldTypeIntoAnElementAboveTheViewportInsteadOfTheFixedHeaderThatCoversTheTopEdge() {
+    // The click that gives the focus would land on the header if the element were left at the top edge
+    show("<div style='position:fixed;top:0;left:0;width:100%;height:50px;z-index:10;background:#fff'></div>"
+      + "<div style='height:100px'></div><input id='input' type='text'><div style='height:3000px'></div>");
+    eval("window.scrollTo(0, 2000)");
+
+    browser.type(INPUT, "ab");
+
+    assertThat(eval("document.getElementById('input').value")).isEqualTo("ab");
+  }
+
+  @Test
   void shouldSendKeysStraightToAFileInputAsTheFileToUpload(@TempDir Path directory) throws IOException {
     Path file = Files.writeString(directory.resolve("upload.txt"), "content");
     show("<input id='input' type='file'>");

@@ -1124,27 +1124,6 @@
       "options": [
         {
           "separator": false,
-          "text": "MENU_PATH",
-          "restricted": false,
-          "label": "MENU_PATH",
-          "name": "path-manager",
-          "icon": "italic",
-          "actions": [
-            {
-              "type": "screen",
-              "context": "screen/private/home",
-              "target": "path-manager",
-              "parameters": {
-                "target": "path-manager",
-                "serverAction": "screen"
-              }
-            }
-          ],
-          "options": [],
-          "visible": true
-        },
-        {
-          "separator": false,
           "text": "MENU_LANGUAGES",
           "restricted": false,
           "label": "MENU_LANGUAGES",

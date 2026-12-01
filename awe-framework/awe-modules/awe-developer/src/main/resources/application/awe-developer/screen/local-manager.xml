@@ -1,31 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Document : literal_manager.xml Created on : 12 de Mayo de 2015, 15:30
-Author : Andoni GOMEZ Description: Manage literals screen -->
+<!--
+    Document   : local-manager.xml
+    Description: Literal manager of the developer tools (#1014). The literal codes (a grid with its search and its
+                 language in the toolbar, a row menu to delete), their translations and one editor for the selected
+                 translation (text or markdown) with a shared From / To / Translate bar. The new literal and the project
+                 folder where the locale files are written open in side panels.
+-->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/screen.xsd" template="window"
-        label="SCREEN_TITLE_MNG_LIT" help="HELP_SCREEN_TITLE_MNG_LIT">
+        label="SCREEN_TITLE_MNG_LIT" help="HELP_SCREEN_TITLE_MNG_LIT" target="checkPath">
   <tag source="hidden">
-    <criteria id="CrtLitLanFro" component="hidden">
-      <dependency source-type="launcher" target-type="input" target-action="fromLanguage">
-        <dependency-element id="CrtLitLanFroTxt" alias="fromLanguage"/>
-        <dependency-element id="ButTraTxt" event="click"/>
-      </dependency>
-      <dependency source-type="launcher" target-type="input" target-action="fromLanguage">
-        <dependency-element id="CrtLitLanFroMrk" alias="fromLanguage"/>
-        <dependency-element id="ButTraMrk" event="click"/>
-      </dependency>
-    </criteria>
-    <criteria id="CrtLitLanTo" component="hidden">
-      <dependency source-type="launcher" target-type="input" target-action="toLanguage">
-        <dependency-element id="CrtLitLanToTxt" alias="toLanguage"/>
-        <dependency-element id="ButTraTxt" event="click"/>
-      </dependency>
-      <dependency source-type="launcher" target-type="input" target-action="toLanguage">
-        <dependency-element id="CrtLitLanToMrk" alias="toLanguage"/>
-        <dependency-element id="ButTraMrk" event="click"/>
-      </dependency>
-    </criteria>
+    <message id="LitDelMsg" title="CONFIRM_TITLE_DELETE_LITERAL" message="CONFIRM_MESSAGE_DELETE_LITERAL" />
+    <!-- Text to translate: the one of the editor of the format whose Translate button is clicked -->
     <criteria id="CrtLitTrn" component="hidden">
       <dependency source-type="launcher" target-type="input" target-action="textToTranslate">
         <dependency-element id="litTxt" alias="textToTranslate"/>
@@ -60,45 +47,50 @@ Author : Andoni GOMEZ Description: Manage literals screen -->
       </dependency>
     </criteria>
   </tag>
-  <!-- Buttons Zone: Show buttons -->
+
   <tag source="buttons">
-    <tag id="buttons" type="div">
-      <button label="BUTTON_SCREEN_HELP" icon="question-circle" id="ButHlp" help="HELP_HELP_BUTTON">
-        <button-action type="dialog" target="HlpOpt" />
-      </button>
+    <!-- The folder the locale files are written to, with the button that changes it -->
+    <tag type="div" style="awe-header-status">
+      <tag type="span" style="text-muted" label="SCREEN_TEXT_LOCALE_PATH" />
+      <criteria id="CrtPth" component="text-view" style="no-label" />
     </tag>
+    <button id="ButPthChg" label="BUTTON_DEVELOPER_CHANGE" icon="lucide:folder-open" style="btn-ghost" permission="developer.update">
+      <button-action type="dialog" target="PnlPth" />
+    </button>
+    <button label="BUTTON_SCREEN_HELP" icon="lucide:circle-help" id="ButHlp" help="HELP_HELP_BUTTON" style="btn-ghost no-label">
+      <button-action type="dialog" target="HlpOpt" />
+    </button>
+    <button id="ButLitNew" label="BUTTON_DEVELOPER_NEW_LITERAL" icon="lucide:plus" help="HELP_NEW_LITERAL_BUTTON"
+            style="btn-primary" permission="developer.update">
+      <button-action type="dialog" target="PnlLit" />
+    </button>
   </tag>
-  <!-- Center Zone: Show menu and reports -->
+
   <tag source="center">
-    <window label="TITLE_SEARCH" icon="search">
-      <tag type="div" style="panel-body">
-        <criteria id="CrtSchIde" label="PARAMETER_SEARCH" placeholder="SCREEN_TEXT_IDENTIFIER_OR_TEXT" style="col-xs-12 col-sm-6 col-lg-6 padding-sm" component="text">
-          <dependency source-type="launcher" target-type="input" target-action="NewLocale">
-            <dependency-element id="CrtLitIde" alias="NewLocale"/>
-          </dependency>
-        </criteria>
-        <criteria id="CrtSchLan" label="PARAMETER_LANGUAGE" placeholder="PARAMETER_SELECT_LANGUAGE" style="col-xs-12 col-sm-2 col-lg-2 padding-sm" component="select" initial-load="enum" target-action="Lan" session="language"/>
-      </tag>
-      <tag type="div" style="panel-footer">
-        <tag type="div" style="pull-right">
-          <button button-type="reset" label="BUTTON_RESET" icon="eraser" id="ButRst" help="HELP_RESET_BUTTON" />
-          <button button-type="submit" label="BUTTON_SEARCH" icon="search" id="ButSch" help="HELP_SEARCH_BUTTON">
-            <button-action type="validate" />
-            <button-action type="filter" target="GrdStrLit" />
-            <button-action type="select-first-row" target="GrdStrLit" />
-          </button>
-        </tag>
-      </tag>
-    </window>
     <tag type="div" expandible="horizontal" style="expand">
-      <window label="TITLE_LOCALS" style="expand" icon="list-ul">
-        <grid id="GrdStrLit" server-action="data" style="expand" target-action="LitLst">
+      <!-- Literal codes. The search and the language of the search are in the toolbar of the grid -->
+      <window label="TITLE_LOCALS" style="expand" icon="lucide:list">
+        <grid id="GrdStrLit" server-action="data" style="expand" target-action="LitLst" initial-load="query"
+              row-numbers="false" pager-values="25, 50, 100, 200"
+              empty-title="SCREEN_TEXT_LITERALS_EMPTY" empty-text="SCREEN_TEXT_LITERALS_EMPTY_TEXT" empty-icon="lucide:languages">
+          <search id="CrtSchIde" placeholder="SCREEN_TEXT_IDENTIFIER_OR_TEXT" label="SCREEN_TEXT_IDENTIFIER_OR_TEXT" />
+          <toolbar-criteria id="CrtSchLan" label="PARAMETER_LANGUAGE" component="select" style="no-label" initial-load="enum"
+                            target-action="Lan" session="language">
+            <dependency>
+              <dependency-element id="CrtSchLan" />
+              <dependency-action type="filter" target="GrdStrLit" />
+            </dependency>
+          </toolbar-criteria>
+          <column name="id" hidden="true" />
           <column label="COLUMN_CODE" name="cod" sort-field="cod" align="left" charlength="25"/>
-          <column label="COLUMN_LOCAL" name="lit" sort-field="lit" align="left" charlength="40"/>
-          <button id="ButNew" icon="plus-circle" label="BUTTON_NEW" help="HELP_NEW_BUTTON" permission="developer.update">
-            <button-action type="dialog" target="new-local" />
-          </button>
-          <button label="BUTTON_DELETE" icon="trash" id="ButGrdEdiDel">
+          <column label="COLUMN_LOCAL" name="lit" sort-field="lit" align="left" charlength="40" width="*" min-width="150"/>
+          <!-- Row menu: the literal of the row -->
+          <column name="MorBtn" component="button" icon="lucide:ellipsis" title="BUTTON_MORE_ACTIONS" style="btn-ghost no-label"
+                  align="center" charlength="4" sortable="false" sendable="false">
+            <button-action type="show-context-menu" />
+          </column>
+          <context-button id="CtxLitDel" label="BUTTON_DELETE" icon="lucide:trash-2" permission="developer.update">
+            <button-action type="confirm" target="LitDelMsg" />
             <button-action type="server" server-action="maintain" target-action="LitDel" />
             <button-action type="filter" target="GrdStrLit" />
             <button-action type="reset" target="GrdTraLit" />
@@ -107,12 +99,14 @@ Author : Andoni GOMEZ Description: Manage literals screen -->
             <dependency target-type="enable" initial="true">
               <dependency-element id="GrdStrLit" attribute="selectedRows" condition="eq" value="1" />
             </dependency>
-          </button>
+          </context-button>
         </grid>
       </window>
+
       <tag type="div" expandible="vertical" style="expand-2x">
-        <window label="TITLE_TRANSLATIONS" style="expand" icon="globe">
-          <grid id="GrdTraLit" style="expand">
+        <window label="TITLE_TRANSLATIONS" style="expand" icon="lucide:globe">
+          <grid id="GrdTraLit" style="expand" pagination-disabled="true" row-numbers="false"
+                empty-title="SCREEN_TEXT_TRANSLATIONS_EMPTY" empty-text="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" empty-icon="lucide:languages">
             <column name="idio" sort-field="idio" hidden="true"/>
             <column component="image" name="LanImg" sort-field="idio" align="center" charlength="5" />
             <column label="COLUMN_LANGUAGE" name="LanTxt" sort-field="idio" align="left" charlength="12"/>
@@ -124,70 +118,55 @@ Author : Andoni GOMEZ Description: Manage literals screen -->
             </dependency>
           </grid>
         </window>
-        <window label="TITLE_TRANSLATION" style="expand" icon="language" expandible="vertical">
-          <tag type="div" style="panel-body expand scrollable">
+
+        <!-- Editor of the selected translation: one From / Swap / To / Translate bar for both formats -->
+        <window label="TITLE_TRANSLATION" style="expand" icon="lucide:languages" expandible="vertical">
+          <tag type="div" style="panel-body">
+            <criteria id="CrtLitLanFro" label="PARAMETER_FROM" style="col-xs-12 col-sm-4" component="select" initial-load="enum"
+                      target-action="Lan" session="language"/>
+            <criteria id="CrtLitLanTo" label="PARAMETER_TO" style="col-xs-12 col-sm-4" component="select" initial-load="enum"
+                      target-action="Lan" session="language">
+              <!-- The language of the selected translation -->
+              <dependency source-type="criteria-value" target-type="input" target-action="selectedLanguage">
+                <dependency-element id="GrdTraLit" column="idio" attribute="selectedRowValue" alias="selectedLanguage"/>
+                <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
+                <dependency-element id="GrdTraLit" event="select-row" />
+              </dependency>
+            </criteria>
+            <tag type="div" style="col-xs-12 col-sm-4">
+              <button id="ButSwtLng" label="BUTTON_DEVELOPER_SWITCH_LANGUAGES" icon="lucide:arrow-left-right"
+                      help="HELP_SWITCH_LANGUAGES_BUTTON" style="btn-ghost no-label">
+                <button-action type="server" server-action="data-silent" target-action="SwitchLanguages"/>
+              </button>
+              <!-- Translate into the editor of the selected format -->
+              <button id="ButTraTxt" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
+                <button-action type="server" server-action="value" target-action="LitTra" target="litTxt"/>
+                <dependency target-type="show" initial="true">
+                  <dependency-element id="FormatSelector" condition="ne" value="MARKDOWN" />
+                </dependency>
+              </button>
+              <button id="ButTraMrk" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
+                <button-action type="server" server-action="value" target-action="LitTra" target="litMrk"/>
+                <dependency target-type="show" initial="true">
+                  <dependency-element id="FormatSelector" condition="eq" value="MARKDOWN" />
+                </dependency>
+              </button>
+            </tag>
             <tag type="div" style="col-xs-12">
               <tab id="FormatSelector" initial-load="enum" target-action="format-selection" style="col-xs-12">
                 <tabcontainer id="TEXT">
-                  <tag type="div" style="panel-body">
-                    <tag type="div" style="col-xs-12 col-sm-4 col-lg-3 no-padding">
-                      <criteria id="CrtLitLanFroTxt" label="PARAMETER_FROM" style="col-xs-12" component="select" initial-load="enum" target-action="Lan" session="language"/>
-                      <criteria id="CrtLitLanToTxt" label="PARAMETER_TO" style="col-xs-12" component="select" initial-load="enum" target-action="Lan" session="language">
-                        <dependency source-type="criteria-value" target-type="input" target-action="selectedLanguageTxt">
-                          <dependency-element id="GrdTraLit" column="idio" attribute="selectedRowValue" alias="selectedLanguageTxt"/>
-                          <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
-                          <dependency-element id="GrdTraLit" event="select-row" />
-                        </dependency>
-                      </criteria>
-                      <tag type="div" style="col-xs-12">
-                        <tag type="div" style="pull-right">
-                          <button id="ButSwtLngTxt" icon="retweet" help="HELP_SWITCH_LANGUAGES_BUTTON">
-                            <button-action type="server" server-action="data-silent" target-action="SwitchLanguagesTxt"/>
-                          </button>
-                          <button id="ButTraTxt" label="BUTTON_TRANSLATE" icon="globe" help="HELP_TRANSLATE_BUTTON">
-                            <button-action type="server" server-action="value" target-action="LitTra" target="litTxt"/>
-                          </button>
-                        </tag>
-                      </tag>
-                    </tag>
-                    <tag type="div" style="col-xs-12 col-sm-8 col-lg-9">
-                      <criteria label="PARAMETER_TEXT" id="litTxt" component="textarea" style="col-xs-12" area-rows="11"/>
-                    </tag>
-                  </tag>
+                  <criteria label="PARAMETER_TEXT" id="litTxt" component="textarea" style="col-xs-12" area-rows="8"/>
                 </tabcontainer>
                 <tabcontainer id="MARKDOWN">
-                  <tag type="div" style="panel-body">
-                    <tag type="div" style="col-xs-12 col-sm-4 col-lg-3 no-padding">
-                      <criteria id="CrtLitLanFroMrk" label="PARAMETER_FROM" style="col-xs-12" component="select" initial-load="enum" target-action="Lan" session="language"/>
-                      <criteria id="CrtLitLanToMrk" label="PARAMETER_TO" style="col-xs-12" component="select" initial-load="enum" target-action="Lan" session="language">
-                        <dependency source-type="criteria-value" target-type="input" target-action="selectedLanguageMrk">
-                          <dependency-element id="GrdTraLit" column="idio" attribute="selectedRowValue" alias="selectedLanguageMrk"/>
-                          <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
-                          <dependency-element id="GrdTraLit" event="select-row" />
-                        </dependency>
-                      </criteria>
-                      <tag type="div" style="col-xs-12">
-                        <tag type="div" style="pull-right">
-                          <button id="ButSwtLngMrk" icon="retweet" help="HELP_SWITCH_LANGUAGES_BUTTON">
-                            <button-action type="server" server-action="data-silent" target-action="SwitchLanguagesMrk"/>
-                          </button>
-                          <button id="ButTraMrk" label="BUTTON_TRANSLATE" icon="globe" help="HELP_TRANSLATE_BUTTON">
-                            <button-action type="server" server-action="value" target-action="LitTra" target="litMrk"/>
-                          </button>
-                        </tag>
-                      </tag>
-                    </tag>
-                    <tag type="div" style="col-xs-12 col-sm-8 col-lg-9">
-                      <criteria id="litMrk" component="markdown-editor" area-rows="9"/>
-                    </tag>
-                  </tag>
+                  <criteria id="litMrk" component="markdown-editor" area-rows="8"/>
                 </tabcontainer>
               </tab>
             </tag>
           </tag>
           <tag type="div" style="panel-footer">
             <tag type="div" style="pull-right">
-              <button label="BUTTON_UPDATE" icon="pencil" id="ButUpd" help="HELP_UPDATE_BUTTON">
+              <button id="ButLitSav" label="BUTTON_DEVELOPER_SAVE" icon="lucide:save" help="HELP_SAVE_TRANSLATION_BUTTON"
+                      style="btn-primary" permission="developer.update">
                 <dependency target-type="enable">
                   <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
                 </dependency>
@@ -198,9 +177,58 @@ Author : Andoni GOMEZ Description: Manage literals screen -->
         </window>
       </tag>
     </tag>
+
+    <!-- New literal. The code starts as the text of the search -->
+    <side-panel id="PnlLit" label="SCREEN_TITLE_NEW_LOCAL" icon="lucide:languages" max-width="32rem">
+      <tag type="div" style="panel-body" id="PnlLitBdy">
+        <criteria id="CrtLitIde" label="COLUMN_CODE" help="HELP_LITERAL_CODE" style="col-xs-12" component="text" validation="required">
+          <dependency source-type="launcher" target-type="input" target-action="NewLocale">
+            <dependency-element id="CrtSchIde" alias="NewLocale" optional="true"/>
+            <dependency-element id="ButLitNew" event="click"/>
+          </dependency>
+        </criteria>
+        <criteria id="CrtLitTxt" label="PARAMETER_TEXT" help="HELP_LITERAL_TEXT" style="col-xs-12" component="textarea" validation="required"/>
+      </tag>
+      <tag type="div" style="modal-footer">
+        <button id="ButLitPnlCnl" label="BUTTON_CANCEL" icon="lucide:x">
+          <button-action type="close-cancel" target="PnlLit" />
+        </button>
+        <button id="ButLitPnlSav" label="BUTTON_DEVELOPER_SAVE" icon="lucide:save" help="HELP_CREATE_NEW_LOCAL_BUTTON"
+                style="btn-primary" permission="developer.update">
+          <button-action type="validate" target="PnlLitBdy" />
+          <button-action type="server" server-action="maintain" target-action="LitNew" />
+          <button-action type="reload-language"/>
+          <button-action type="filter" target="GrdStrLit" silent="true"/>
+          <button-action type="close" target="PnlLit" />
+          <button-action type="reset" target="CrtLitIde" silent="true" />
+          <button-action type="reset" target="CrtLitTxt" silent="true" />
+        </button>
+      </tag>
+    </side-panel>
+
+    <!-- Project folder: where the locale files are written -->
+    <side-panel id="PnlPth" label="TITLE_PATH" icon="lucide:folder-open" max-width="32rem">
+      <tag type="div" style="panel-body" id="PnlPthBdy">
+        <criteria id="CrtPthCur" label="PARAMETER_PATH" style="col-xs-12" component="text" readonly="true" />
+        <criteria id="CrtPthVal" label="PARAMETER_NEW_PATH" help="HELP_PATH_NEW" style="col-xs-12" component="text" validation="required" />
+      </tag>
+      <tag type="div" style="modal-footer">
+        <button id="ButPthPnlCnl" label="BUTTON_CANCEL" icon="lucide:x">
+          <button-action type="close-cancel" target="PnlPth" />
+        </button>
+        <button id="ButPthPnlSav" label="BUTTON_DEVELOPER_SAVE" icon="lucide:save" help="HELP_PATH_SAVE_BUTTON"
+                style="btn-primary" permission="developer.update">
+          <button-action type="validate" target="PnlPthBdy" />
+          <button-action type="server" server-action="maintain" target-action="SetPath" />
+          <button-action type="server" server-action="update-model" target-action="checkPath" silent="true" />
+          <button-action type="close" target="PnlPth" />
+          <button-action type="reset" target="CrtPthVal" silent="true" />
+        </button>
+      </tag>
+    </side-panel>
   </tag>
+
   <tag source="modal">
-    <include target-screen="new-local" target-source="center" />
     <include target-screen="screen-help" target-source="center"/>
   </tag>
 </screen>

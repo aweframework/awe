@@ -22,7 +22,7 @@ import ComponentRegistry from '../../registry/ComponentRegistry';
 import {calculateDeltas} from '../../../utilities/mergeUtils';
 import {asArray} from "../../../utilities";
 import {warnMalformedComponent} from "../../../utilities/components";
-import {ComponentType, isEmpty} from "../../../utilities/general";
+import {ComponentType, isCheckbox, isEmpty} from "../../../utilities/general";
 import type {CellOption} from "../../../utilities/grid";
 import type {ComponentsState} from '../../types';
 import {updateGridFooter} from './gridFooter';
@@ -48,7 +48,8 @@ import {
   mergeStateComponent,
   NO_ACTION,
   resolveComponentId,
-  updateComponentInState
+  updateComponentInState,
+  withRequiredSelection
 } from './stateHelpers';
 import type {ActionHandlers, ReducerSettings, StateComponent, StateModel, StateRow} from './stateHelpers';
 
@@ -86,11 +87,12 @@ export function updateComponentData(state: ComponentsState, componentId: string 
         }
       });
     }
-    ComponentRegistry.register(componentId, data);
+    const component = {...data, model: withRequiredSelection(data.attributes, data.model)};
+    ComponentRegistry.register(componentId, component);
 
     // Calcular deltas
     const base = ComponentRegistry.get(componentId);
-    const deltas = calculateDeltas(base, data);
+    const deltas = calculateDeltas(base, component);
 
     return {
       ...state,
@@ -143,7 +145,7 @@ export function updateModel(state: ComponentsState, address: ComponentAddress, d
 function hasOptions(component: StateComponent): boolean {
   const type = component.attributes?.component;
   return type === ComponentType.COMPONENT_SELECT || type === ComponentType.COMPONENT_SELECT_MULTIPLE
-    || type === ComponentType.COMPONENT_CHECKBOX;
+    || isCheckbox(type);
 }
 
 /**
@@ -268,8 +270,7 @@ export function restoreModelComponent(
 
   // Update footer if is grid and show totals
   if (hasFooter(component)) {
-    // The footer is given the component identifier where it takes an address, as it always was
-    return updateGridFooter(newState, componentId as ComponentAddress);
+    return updateGridFooter(newState, component?.address as ComponentAddress);
   }
 
   return newState;

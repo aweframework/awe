@@ -286,6 +286,28 @@ describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
     });
   });
 
+  describe('fillAction with no rows (#1010)', () => {
+    const fillValues = (component) => {
+      mockState.components.comp1 = {...mockComponent, ...component};
+      formThunks.fillAction({type: 'fill', address: mockAddress, parameters: {datalist: {rows: []}}})(dispatch, getState);
+      const [[updateThunk]] = dispatch.mock.calls;
+      const innerDispatch = jest.fn();
+      updateThunk(innerDispatch, jest.fn().mockReturnValue(mockState));
+      const [[updateModel]] = innerDispatch.mock.calls;
+      return updateModel.data.values;
+    };
+    const typed = {model: {values: [{value: '12/10/2009', label: '12/10/2009', selected: true}]}};
+
+    it.each(['text', 'date', 'numeric', 'markdown-editor', 'text-view'])('keeps the value of a %s criterion, as AngularJS does', (type) => {
+      const values = fillValues({...typed, attributes: {...mockComponent.attributes, component: type}});
+      expect(values).toEqual([{value: '12/10/2009', label: '12/10/2009', selected: true}]);
+    });
+
+    it('empties the options of a select', () => {
+      expect(fillValues({...typed, attributes: {...mockComponent.attributes, component: 'select'}})).toEqual([]);
+    });
+  });
+
   describe('updateControllerAction', () => {
     it('debería actualizar atributo del controlador con valor del parámetro', () => {
       const action = {

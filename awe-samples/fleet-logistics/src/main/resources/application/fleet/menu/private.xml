@@ -29,10 +29,7 @@
     <option name="scheduler-configuration" label="MENU_SCHEDULER_CONFIGURATION" screen="scheduler-configuration" icon="lucide:settings"/>
   </option>
   <option name="notifier" label="MENU_NOTIFIER" icon="lucide:bell-ring">
-    <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="lucide:ticket">
-      <option name="new-subscription" screen="new-subscription" invisible="true"/>
-      <option name="update-subscription" screen="update-subscription" invisible="true"/>
-    </option>
+    <option name="subscriptions" screen="subscriptions" label="MENU_NOTIFIER_SUBSCRIPTIONS" icon="lucide:ticket"/>
     <option name="notifications" screen="notifications" label="MENU_NOTIFIER_NOTIFICATIONS" icon="lucide:bell"/>
   </option>
   <!-- Customers: their own records only -->

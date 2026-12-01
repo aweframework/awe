@@ -209,4 +209,56 @@ describe("awe-react-client/test/js/utilities/gridLayoutTest.js", () => {
       expect(applyColumnLayout(model, [], null).map(col => col.name)).toEqual(["a", "b", "edit", "c", "more"]);
     });
   });
+
+  describe("initial-hidden and locked columns (#1017)", () => {
+    const model = [{ name: "a" }, { name: "b", initialHidden: true }, { name: "c" }, { name: "d", initialHidden: true }];
+    const names = columns => columns.map(col => col.name);
+
+    it("hides the initial-hidden columns while there is no stored layout, and keeps them in the layout", () => {
+      expect(mergeColumnLayout(model, [], null)).toEqual({ order: ["a", "b", "c", "d"], hidden: ["b", "d"] });
+      expect(names(applyColumnLayout(model, [], null))).toEqual(["a", "c"]);
+    });
+
+    it("lets the stored layout win, hiding only the new initial-hidden columns", () => {
+      const stored = { order: ["c", "b", "a"], hidden: ["a"] };
+      expect(mergeColumnLayout(model, [], stored)).toEqual({ order: ["c", "b", "a", "d"], hidden: ["a", "d"] });
+      expect(names(applyColumnLayout(model, [], { order: ["a", "b", "c", "d"], hidden: [] }))).toEqual(["a", "b", "c", "d"]);
+    });
+
+    it("shows the default again when the stored layout is removed, and a user can show the column", () => {
+      const shown = setColumnVisible(model, [], mergeColumnLayout(model, [], null), "b", true);
+      expect(shown.hidden).toEqual(["d"]);
+      expect(mergeColumnLayout(model, [], null).hidden).toEqual(["b", "d"]);
+    });
+
+    it("keeps at least one column visible when all of them start hidden", () => {
+      expect(mergeColumnLayout([{ name: "a", initialHidden: true }, { name: "b", initialHidden: true }], [], null).hidden).toEqual([]);
+    });
+
+    it("lets hidden win: the column is not listed", () => {
+      expect(mergeColumnLayout([...model, { name: "k", hidden: true, initialHidden: true }], [], null).order).toEqual(["a", "b", "c", "d"]);
+    });
+
+    const locked = [{ name: "a" }, { name: "b", locked: true }, { name: "c" }, { name: "d", locked: true, initialHidden: true }];
+
+    it("never hides a locked column, even when initial-hidden or when the stored layout hides it", () => {
+      expect(mergeColumnLayout(locked, [], null).hidden).toEqual([]);
+      expect(mergeColumnLayout(locked, [], { order: ["a", "b", "c", "d"], hidden: ["b", "d", "a"] }).hidden).toEqual(["a"]);
+    });
+
+    it("keeps a locked column in its screen position and orders the others in the remaining slots", () => {
+      const merged = mergeColumnLayout(locked, [], { order: ["b", "c", "d", "a"], hidden: [] });
+      expect(merged.order).toEqual(["c", "b", "a", "d"]);
+      expect(names(applyColumnLayout(locked, [], { order: ["b", "c", "d", "a"], hidden: [] }))).toEqual(["c", "b", "a", "d"]);
+    });
+
+    it("does not let the user hide or move a locked column, nor displace it", () => {
+      const layout = { order: ["a", "b", "c", "d"], hidden: [] };
+      expect(setColumnVisible(locked, [], layout, "b", false)).toBe(layout);
+      expect(moveColumn(locked, [], layout, "b", 1)).toBe(layout);
+      expect(moveColumnTo(locked, [], layout, "b", "c")).toBe(layout);
+      expect(moveColumnTo(locked, [], layout, "a", "b")).toBe(layout);
+      expect(moveColumn(locked, [], layout, "a", 1).order).toEqual(["c", "b", "a", "d"]);
+    });
+  });
 });

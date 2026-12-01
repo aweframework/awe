@@ -4,7 +4,7 @@
   xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/queries.xsd">
   <!-- Developer queries -->
 
-  <!-- Service to show all alerts -->
+  <!-- Translate a text between two languages -->
   <query id="LitTra" permission="developer.read" service="LitTra">
     <field id="value" />
     <variable id="text" type="STRING" name="CrtLitTrn" />
@@ -48,24 +48,17 @@
     <field id="value" />
   </query>
 
-  <!-- Switch text language -->
-  <query id="SwitchLanguagesTxt" permission="developer.read" service="SwitchLanguages">
-    <variable id="fromLanguage" type="STRING" name="CrtLitLanFroTxt" />
-    <variable id="toLanguage" type="STRING" name="CrtLitLanToTxt" />
-    <variable id="fromTarget" type="STRING" value="CrtLitLanFroTxt" />
-    <variable id="toTarget" type="STRING" value="CrtLitLanToTxt" />
-  </query>
-
-  <!-- Switch markdown language -->
-  <query id="SwitchLanguagesMrk" permission="developer.read" service="SwitchLanguages">
-    <variable id="fromLanguage" type="STRING" name="CrtLitLanFroMrk" />
-    <variable id="toLanguage" type="STRING" name="CrtLitLanToMrk" />
-    <variable id="fromTarget" type="STRING" value="CrtLitLanFroMrk" />
-    <variable id="toTarget" type="STRING" value="CrtLitLanToMrk" />
+  <!-- Switch the languages of the translation bar -->
+  <query id="SwitchLanguages" permission="developer.read" service="SwitchLanguages">
+    <variable id="fromLanguage" type="STRING" name="CrtLitLanFro" />
+    <variable id="toLanguage" type="STRING" name="CrtLitLanTo" />
+    <variable id="fromTarget" type="STRING" value="CrtLitLanFro" />
+    <variable id="toTarget" type="STRING" value="CrtLitLanTo" />
   </query>
 
   <!-- Check Path -->
   <query id="checkPath" permission="developer.read" service="checkPath">
     <field id="paths" alias="CrtPth" />
+    <field id="paths" alias="CrtPthCur" />
   </query>
 </queries>

@@ -101,6 +101,16 @@ public class Column extends AbstractCriteria {
   @XStreamAsAttribute
   private Boolean hidden;
 
+  // Column starts hidden when the user has no stored layout (it stays in the Columns)
+  @XStreamAlias("initial-hidden")
+  @XStreamAsAttribute
+  private Boolean initialHidden;
+
+  // Column cannot be hidden nor moved by the user
+  @XStreamAlias("locked")
+  @XStreamAsAttribute
+  private Boolean locked;
+
   // Column is SENDABLE
   @XStreamAlias("sendable")
   @XStreamAsAttribute
@@ -309,6 +319,26 @@ public class Column extends AbstractCriteria {
   @JsonGetter("hidden")
   public boolean isHidden() {
     return hidden != null && hidden;
+  }
+
+  /**
+   * Returns if column starts hidden when the user has no stored layout
+   *
+   * @return Column is initially hidden
+   */
+  @JsonGetter("initialHidden")
+  public boolean isInitialHidden() {
+    return initialHidden != null && initialHidden;
+  }
+
+  /**
+   * Returns if column is locked: the user can neither hide nor move it
+   *
+   * @return Column is locked
+   */
+  @JsonGetter("locked")
+  public boolean isLocked() {
+    return locked != null && locked;
   }
 
   /**

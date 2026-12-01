@@ -47,19 +47,19 @@ The *Literal Manager* is a tool that helps managing existing literals in an appl
 
 <img alt="search-lite" src={require('@docusaurus/useBaseUrl').default('img/search-lite.png')} />
 
-You can search by code or literal. The default search language is the same as the application default language, but it can be configured to search by any other *installed* language. By clicking on the search button next to the textfield, all the results appear in the left grid. In order to manage these literals, it is enough to click on any of them to display the details and translations of the chosen word.
+You can search by code or literal with the search field in the toolbar of the left grid, and choose the search language next to it. The default search language is the same as the application default language, but it can be configured to search by any other *installed* language. The grid filters as you type. In order to manage these literals, it is enough to click on any of them to display the details and translations of the chosen word.
 
 ### Deleting literals
 
 <img alt="lit-list" src={require('@docusaurus/useBaseUrl').default('img/lit-list.png')} />
 
-This process is completed by selecting the literal that has to be deleted and clicking the delete button.
+Open the row menu (**⋯**) of the literal that has to be deleted and choose *Delete*. The literal is removed from every language after you confirm.
 
 ### Creating literals
 
 <img alt="new-lit" src={require('@docusaurus/useBaseUrl').default('img/new-lit.png')} />
 
-New literals can be created by clicking on the *New* button. A modal view will appear with two inputs, the first one for the literal *code* and the second one to the literal contend in the default or chosen language. The tool generates the translations for all the other existing languages automatically.
+New literals can be created by clicking on the *New literal* button of the header. A side panel will appear with two required inputs, the first one for the literal *code* and the second one to the literal contend in the default or chosen language. The tool generates the translations for all the other existing languages automatically.
 
 ### Modifying literals
 
@@ -87,12 +87,11 @@ Example:
 
 ``` XML
   <option name="developer" label="MENU_DEVELOPER" icon="paint-brush">
-    <option name="path-manager"  label="MENU_PATH" screen="path-manager" icon="italic"/>
     <option name="local-manager" label="MENU_LANGUAGES" screen="local-manager" icon="language"/>
   </option>
 ```
 
-- Add the directory of your XML files using path window inside developer menu.
+- Add the directory of your XML files with the *Change* button of the header of the literal manager (side panel *Project folder*). The header shows the folder the locale files are written to.
 
 <img alt="path" src={require('@docusaurus/useBaseUrl').default('img/path.png')} />
 

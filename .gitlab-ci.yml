@@ -76,8 +76,6 @@ variables:
   MAVEN_CLI_OPTS: "-s .m2/settings.xml -Dsettings.security=.m2/settings-security.xml -P!devtools --batch-mode --show-version -Dskip.lint=true"
   MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.color=false -Dmaven.repo.local=.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
   MAVEN_REPO_PATH: ".m2/repository"
-  SAST_PULL_ANALYZER_IMAGES: "0"
-  SAST_RUN_ANALYZER_TIMEOUT: 30m
   # sonar.scm.use.blame.algorithm=GIT_FILES_BLAME: blame with JGit in one pass instead of one native `git blame` process
   # per file. The native processes hung the job on mac-awe when the image was amd64 under Rosetta (Java stopped reading
   # their output). The images are multi-arch now and run natively on arm64, but JGit stays: it is a single pass anyway.
@@ -350,6 +348,7 @@ MR · Script tests:
         - bin/mr-translations.sh
         - bin/check-website-anchors.sh
         - bin/check-contract.sh
+        - bin/check-ci-images-arm64.sh
         - bin/test-mr-checks.sh
         - bin/test-fixtures/**/*
         - bin/local-ci*.sh
@@ -488,6 +487,28 @@ Lint · Renovate config:
         - renovate.json
         - .gitlab-ci.yml
 
+# Blocking: every image pinned in this file must have a linux/arm64 variant, because one of the project runners is an
+# arm64 Mac and an image without it fails there ("no matching manifest for linux/arm64/v8"). Renovate cannot filter by
+# architecture and may pin the digest of a tag whose arm64 build is not published yet (maven 3.10.2, !1378): this job
+# keeps that merge request red until a later Renovate run refreshes the digest. AMD64_ONLY_IMAGES lists the images
+# that are amd64 only on purpose; they run under emulation on the Mac.
+Lint · CI images arm64:
+  tags: [ light ]
+  image: docker:28.5.2-cli@sha256:625d9431a9f54c5a2bc90f24f0e1c3d55b1349fd857dd85035f98c2c9acbdd4d
+  stage: lint
+  needs: []
+  cache: {}
+  timeout: 5m
+  variables:
+    AMD64_ONLY_IMAGES: "registry.gitlab.com/gitlab-org/release-cli selenoid/chrome selenoid/firefox"
+  script:
+    - sh bin/check-ci-images-arm64.sh
+  rules:
+    - if: '$CI_MERGE_REQUEST_IID'
+      changes:
+        - .gitlab-ci.yml
+        - bin/check-ci-images-arm64.sh
+
 # The template job keeps its exact name, which is the only way to modify it, but it is switched off: "Security · Secrets"
 # below extends it and carries the settings, so the pipeline shows a readable job title.
 secret_detection:
@@ -511,14 +532,15 @@ Security · Secrets:
   allow_failure: false
   script:
     - /analyzer run
-    # Checked with grep, not jq: the secret analyzer image (Alpine) has no jq. Every finding of the report, and nothing
-    # else in it, carries this category.
+    # Checked with grep, not jq: the secret analyzer image (Alpine) has no jq. A finding is any entry of the vulnerabilities
+    # array (whitespace removed first, so the layout of the JSON does not matter); vulnerabilities[].category is not used
+    # because security report schema 15 removed it, and the check would then pass whatever the scan finds (#1003).
     - |
       if [ ! -s gl-secret-detection-report.json ]; then
         echo "gl-secret-detection-report.json is missing or empty: the scan gave no result"
         exit 1
       fi
-      if grep -q '"category"[[:space:]]*:[[:space:]]*"secret_detection"' gl-secret-detection-report.json; then
+      if tr -d '[:space:]' < gl-secret-detection-report.json | grep -q '"vulnerabilities":\[{'; then
         echo "Secrets found in the scanned commits, in these files (the values are not printed):"
         grep -o '"file"[[:space:]]*:[[:space:]]*"[^"]*"' gl-secret-detection-report.json | sort -u
         echo "Revoke the secret first: it is already in a public repository. Then remove it from the commits and push again."

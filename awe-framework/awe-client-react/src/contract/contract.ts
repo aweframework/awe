@@ -276,6 +276,8 @@ export interface Column extends AbstractCriteria {
     frozen?: boolean;
     hidden?: boolean;
     iconField?: string;
+    initialHidden?: boolean;
+    locked?: boolean;
     maxChips?: number;
     maxLines?: number;
     minWidth?: number;
@@ -499,6 +501,8 @@ export interface Info extends AbstractButton {
     children?: number;
     dropdownStyle?: string;
     text?: string;
+    unitDisplay?: string;
+    unitLabel?: string;
 }
 
 export interface InfoButton extends AbstractButton {

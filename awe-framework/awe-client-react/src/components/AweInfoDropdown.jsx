@@ -17,6 +17,9 @@ import PropTypes from "prop-types";
 import AweWindow from "./AweWindow";
 import { TestIds, testHook } from "../utilities/testIds";
 
+// Above this count the unit shows as 99+
+const MAX_COUNT = 99;
+
 function AweInfoDropdown(props) {
   const { id, elementList = [] } = props;
   const { address, model = { values: [] }, attributes = {}, actions = [] } = useComponentState(id);
@@ -41,11 +44,21 @@ function AweInfoDropdown(props) {
   }, [container]);
 
   const { values = [] } = model;
-  const { style, dropdownStyle, icon, disabled, label, size, unit, visible } = attributes;
+  const { style, dropdownStyle, icon, disabled, label, title, size, unit, unitDisplay, unitLabel, visible } = attributes;
   const classes = classNames("p-button-rounded", "p-button-text", "p-button-secondary", { [`p-button-${size}`]: size }, style, { "hidden": !visible });
 
   const computedLabel = values.length ? values[0].label : label;
-  const computedUnit = unit && <Badge value={unit} severity="info" />;
+  // The unit over the icon: a count (99+ above 99) or, with unit-display="dot", a dot; nothing while it is 0 or empty
+  const unitText = unit === undefined || unit === null ? "" : String(unit);
+  const hasUnit = unitText !== "" && unitText !== "0";
+  const countText = Number(unitText) > MAX_COUNT ? `${MAX_COUNT}+` : unitText;
+  const computedUnit = hasUnit && (unitDisplay === "dot"
+    ? <Badge severity="danger" />
+    : <Badge value={countText} severity="info" />);
+
+  // Accessible name: its title (or label) and the unit with what it counts ("Notifications, 3 unread")
+  const name = translateLabel(title || computedLabel, t);
+  const ariaLabel = name && hasUnit ? `${name}, ${unitText}${unitLabel ? ` ${translateLabel(unitLabel, t)}` : ""}` : name;
 
   const onClick = useCallback((e) => {
     if ((elementList || []).length > 0) {
@@ -65,6 +78,8 @@ function AweInfoDropdown(props) {
         icon={getIconCode(icon, "p-button-icon p-c p-button-icon-left")}
         disabled={disabled}
         label={translateLabel(computedLabel, t)}
+        aria-label={ariaLabel || undefined}
+        title={title ? name : undefined}
         iconPos={"left"}
         onClick={onClick}
         {...testHook(TestIds.infoDropdown)}

@@ -38,7 +38,7 @@
       <variable id="acronym" type="STRING" name="subscription-acronym"/>
       <variable id="name" type="STRING" name="subscription-name"/>
       <variable id="description" type="STRING" name="subscription-description"/>
-      <variable id="active" type="INTEGER" name="subscription-active"/>
+      <variable id="active" type="INTEGER" name="activeSort"/>
     </delete>
   </target>
 
@@ -143,6 +143,11 @@
       <variable id="notification" type="INTEGER" name="id"/>
       <variable id="unread" type="INTEGER" name="buttonValue"/>
     </insert>
+  </target>
+
+  <!-- Mark as read every unread notification of the current user -->
+  <target name="mark-all-notifications-read" permission="self.update">
+    <serve service="mark-all-notifications-read"/>
   </target>
 
   <target name="toggle-web-subscription" permission="self.update">
