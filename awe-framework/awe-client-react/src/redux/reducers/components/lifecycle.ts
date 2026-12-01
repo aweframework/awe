@@ -22,7 +22,8 @@ import {ComponentAddressType, getAddressType, getComponentId, warnMalformedCompo
 import type {ComponentsState} from '../../types';
 import {updateComponentFooters} from './gridFooter';
 import {updateComponentData} from './model';
-import type {ActionHandlers, ReducerSettings} from './stateHelpers';
+import {withRequiredSelection} from './stateHelpers';
+import type {ActionHandlers, ReducerSettings, StateComponent} from './stateHelpers';
 
 /** Actions the lifecycle handlers take */
 export type LifecycleAction = ReturnType<
@@ -52,6 +53,23 @@ export function unregisterComponents(state: ComponentsState, ids: string[] = [])
   const removed = new Set(ids);
   removed.forEach(id => ComponentRegistry.unregister(id));
   return Object.fromEntries(Object.entries(state).filter(([id]) => !removed.has(id)));
+}
+
+/**
+ * Select the first option of a non-optional select without value in its model and its stored model.
+ * @param {Object} component Component state
+ * @returns {Object} The component, with its first option selected when it applies
+ */
+function withStoredRequiredSelection(component: StateComponent): StateComponent {
+  const model = withRequiredSelection(component?.attributes, component?.model);
+  if (model === component?.model) {
+    return component;
+  }
+  return {
+    ...component,
+    model,
+    ...(component.storedModel ? {storedModel: withRequiredSelection(component.attributes, component.storedModel)} : {})
+  };
 }
 
 /**
@@ -87,7 +105,11 @@ export function addComponents(
   });
 
   // Registrar componentes en el Registry y calcular deltas para Redux
-  const deltas = Object.entries(updatedData).reduce<ComponentsState>((acc, [id, component]) => {
+  const deltas = Object.entries(updatedData).reduce<ComponentsState>((acc, [id, loaded]) => {
+    // A non-optional select gets its first option whether it is mounted or not, also as its stored value, as the
+    // AngularJS fixRequiredValue does with its initial selection (#1024)
+    const component = withStoredRequiredSelection(loaded as StateComponent);
+
     // Registrar en Registry (estado base)
     ComponentRegistry.register(id, component);
 
