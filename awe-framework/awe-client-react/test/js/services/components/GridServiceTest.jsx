@@ -534,7 +534,7 @@ describe('awe-react-client/test/js/services/components/GridServiceTest.jsx', fun
         grid: {
           ...preloadedState.components.grid,
           attributes: {multioperation: true},
-          model: {values: [{id: "1", tutu: "lala"}]}
+          model: {values: [], records: 0}
         }
       }
     });
@@ -1229,7 +1229,7 @@ describe('awe-react-client/test/js/services/components/GridServiceTest.jsx', fun
 
      describe.each([
        ["check-records-saved", [{id: "1", col1: "a"}], [{id: "1", col1: "a", $row: {editing: true}}]],
-       ["check-records-generated", [{id: "1", col1: "a", $row: {operation: "INSERT"}}], [{id: "1", col1: "a"}]],
+       ["check-records-generated", [{id: "1", col1: "a"}], []],
        ["check-one-selected", [{id: "1", col1: "a", selected: true}], [{id: "1", col1: "a"}]],
        ["check-some-selected", [{id: "1", col1: "a", selected: true}], [{id: "1", col1: "a"}]]
      ])('%s', (name, passing, failing) => {

@@ -506,9 +506,10 @@ export const checkRecordsGeneratedGridAction = (action: ClientAction, t: Transla
     dispatch(raiseEventOnDependencies(address, "check-records-generated"));
     const components = getAllComponents(getState());
     const component = getGrid(components, address);
-    const { values } = component.model;
+    const { values, records } = component.model;
 
-    if (values.filter(row => row.$row?.operation).length > 0) {
+    // Like AngularJS, the check passes when the grid has records, whether they were loaded or edited
+    if (values.length > 0 || Number(records) > 0) {
       // Accept action
       dispatch(acceptAction(action));
     } else {
