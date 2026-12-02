@@ -16,11 +16,14 @@ function AweSelect(props) {
     useSelect({id, multiple: false});
 
   const {required, readonly, optional, size, error} = attributes;
+  // A non optional select with no selected row selects its first one, as the AngularJS select: it checks the rows and
+  // not the selected value, which is also null when the first row has no value, so it would select it forever (#1035)
+  const hasSelection = model?.values?.some(v => v.selected) ?? false;
   useEffect(() => {
-    if (optional === false && selected == null && model?.values?.length) {
+    if (optional === false && !hasSelection && model?.values?.length) {
       onChange({ value: model.values[0].value });
     }
-  }, [optional, selected, model?.values, onChange]);
+  }, [optional, hasSelection, model?.values, onChange]);
 
   // If the criterion is not registered yet, return skeleton
   if (!address?.component) {

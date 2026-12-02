@@ -134,12 +134,13 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
 
   // --- onChange ---
   const onChange = useCallback((e) => {
-    const value = e.value ?? e.target?.value;
     if (multiple) {
-      const selectedCodes = value.map(v => v.code);
-      const values = model.values.map(v => ({ ...v, selected: selectedCodes.includes(v.value) }));
+      const selectedCodes = new Set((e.value ?? e.target.value).map(v => v.code));
+      const values = model.values.map(v => ({ ...v, selected: selectedCodes.has(v.value) }));
       dispatch(updateModelWithDependencies(address, { values }));
     } else {
+      // A null value is an option without value (#1035): only a missing one (the clear button) reads the target
+      const value = e.value !== undefined ? e.value : e.target?.value;
       dispatch(updateModelWithDependencies(address, {
         values: model.values.map(v => ({
           ...v,
