@@ -196,6 +196,8 @@ class MenuServiceTest {
         .addElement(new Option().setScreen("screen").setName("option-13")));
     when(context.getBean(AweElements.class)).thenReturn(aweElements);
     when(aweElements.getMenu(anyString())).thenReturn(menu);
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private");
 
     // Act
     ServiceData serviceData = menuService.getMenuOptionTree();
@@ -231,6 +233,8 @@ class MenuServiceTest {
         .addElement(new Option().setName("option-13")));
     when(context.getBean(AweElements.class)).thenReturn(aweElements);
     when(aweElements.getMenu(anyString())).thenReturn(menu);
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private");
 
     // Act
     ServiceData serviceData = menuService.getMenuOptionTreeByModule(null, null, null);
@@ -266,6 +270,8 @@ class MenuServiceTest {
         .addElement(new Option().setName("option-13")));
     when(context.getBean(AweElements.class)).thenReturn(aweElements);
     when(aweElements.getMenu(anyString())).thenReturn(menu);
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private");
 
     // Act
     ServiceData serviceData = menuService.getMenuOptionTreeByModule(null, 1, "test");
@@ -301,6 +307,8 @@ class MenuServiceTest {
         .addElement(new Option().setName("option-13")));
     when(context.getBean(AweElements.class)).thenReturn(aweElements);
     when(aweElements.getMenu(anyString())).thenReturn(menu);
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private");
 
     // Act
     ServiceData serviceData = menuService.getMenuOptionTreeByModule(1, null, "test");

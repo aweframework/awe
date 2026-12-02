@@ -107,8 +107,11 @@ class MenuRestrictionTreeServiceTest {
     restrictParent.setOption("P");
     restrictParent.setRestrictionType(RestrictionType.R);
     when(elements.getProfile(anyString())).thenReturn(new Profile().setRestrictions(List.of(restrictParent)));
-    when(menuProvider.getMenu(AweConstants.PRIVATE_MENU)).thenAnswer(invocation -> menu(option("P", option("X"))));
-    when(menuProvider.getMenu(AweConstants.PUBLIC_MENU)).thenAnswer(invocation -> menu(option("X")));
+    // Menu files with names other than the defaults (awe.application.files.menu-private / menu-public)
+    when(menuProvider.getPrivateMenuId()).thenReturn("private-other");
+    when(menuProvider.getPublicMenuId()).thenReturn("public-other");
+    when(menuProvider.getMenu("private-other")).thenAnswer(invocation -> menu(option("P", option("X"))));
+    when(menuProvider.getMenu("public-other")).thenAnswer(invocation -> menu(option("X")));
 
     DataList restrictions = service.getScreenRestrictions("general").getDataList();
 

@@ -51,7 +51,8 @@ public class ScreenConfigurationGenerator extends ServiceConfig {
       return Optional.empty();
     }
     try {
-      if (!getBean(MenuService.class).isAvailableOption(PERSONALIZATION_OPTION, AweConstants.PRIVATE_MENU)) {
+      MenuService menuService = getBean(MenuService.class);
+      if (!menuService.isAvailableOption(PERSONALIZATION_OPTION, menuService.getPrivateMenuId())) {
         log.warn("A screen subject was requested by a caller without access to the personalization option; it is ignored");
         return Optional.empty();
       }

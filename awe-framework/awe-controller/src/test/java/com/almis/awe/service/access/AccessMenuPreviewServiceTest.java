@@ -83,7 +83,7 @@ class AccessMenuPreviewServiceTest extends AccessServiceFixture {
     Option divider = Option.builder().name("divider").separator(true).elementList(new ArrayList<>()).build();
     Option hidden = Option.builder().name("detail").screen("detail").invisible(true)
       .elementList(new ArrayList<>(List.<Element>of(option("detail-child", null, "MENU_DETAIL_CHILD")))).build();
-    when(menuProvider.getMenu("private")).thenAnswer(invocation -> menu(section,
+    when(menuProvider.getMenu("private-other")).thenAnswer(invocation -> menu(section,
       option("tools", null, "MENU_TOOLS", option("sites", null, "MENU_SITES"), hidden), divider));
 
     assertThat(previewService.getMenuPreview("profile", null, ADM, null).getDataList().getRows())
