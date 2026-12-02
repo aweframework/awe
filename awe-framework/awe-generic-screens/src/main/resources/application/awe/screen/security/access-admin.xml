@@ -317,8 +317,9 @@
               </dependency>
             </button>
             <!-- A change of the subject, of the module or of the profile or the user to compare with reloads the tree (and its
-                 counts) -->
-            <dependency type="or">
+                 counts). Initial: a user that arrives with the window (View permissions of the users screen, or kept by
+                 keep-criteria) is not a change, and loads the tree when the window opens (#1037) -->
+            <dependency type="or" initial="true">
               <dependency-element id="subject-type" />
               <dependency-element id="subject-type" condition="eq" value="" />
               <dependency-element id="IdeOpe" />
