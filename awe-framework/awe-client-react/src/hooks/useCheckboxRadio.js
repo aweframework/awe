@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useComponentState } from "./useComponentState";
 import { useTranslation } from "react-i18next";
 import { updateModelWithDependencies as updateThunk } from "../redux/thunks/components";
-import { classNames } from "../utilities/components";
+import { classNames, getModelValues } from "../utilities/components";
 import { getIconCode, translateLabel } from "../utilities";
 import useComponent from "./useComponent";
 
@@ -20,9 +20,10 @@ export default function useCheckboxRadio(id) {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { address } = useComponent(id);
-  const { model = { values: [] }, attributes = {}, validationRules = {} } = useComponentState(id);
-
-  const values = model.values || [];
+  const { model: storedModel, attributes = {}, validationRules = {} } = useComponentState(id);
+  // A component without model has no values (#1033)
+  const model = useMemo(() => ({ ...storedModel, values: getModelValues(storedModel) }), [storedModel]);
+  const values = model.values;
 
   const getChecked = useCallback(() => values.filter(v => v.selected).length > 0, [values]);
 

@@ -3,7 +3,7 @@ import {criterionPlaceholder, requiredAria} from "../utilities/labels";
 import {getIconNode} from "../utilities";
 import {TestIds, testHook} from "../utilities/testIds";
 import { AutoComplete } from "primereact/autocomplete";
-import { classNames } from "../utilities/components";
+import { classNames, getModelValues } from "../utilities/components";
 import "./AweSuggest.less";
 import { useTranslation } from "react-i18next";
 import { useComponentState } from "../hooks/useComponentState";
@@ -24,7 +24,8 @@ function AweSuggest(props) {
   const { model, attributes, validationRules } = useComponentState(id);
   const autocompleteRef = useRef(null);
   const tooltipRef = useRef(null);
-  const [suggestions, setSuggestions] = useState([...model?.values || []]);
+  const modelValues = getModelValues(model);
+  const [suggestions, setSuggestions] = useState([...modelValues]);
   // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
   // may be locale keys, translated as one key as the select does: a label from data keeps its words (#1030)
   const translate = useMemo(() => label => translateKey(label, t), [t]);
@@ -37,11 +38,11 @@ function AweSuggest(props) {
 
   // Change model values if updated
   useEffect(() => {
-    const fixedValues = (model?.values || [])
+    const fixedValues = modelValues
       .map(item => ({ ...item, label: getSuggestionLabel(item, translate), needsInit: !item?.label && item?.label !== 0 }))
       .find(item => item.selected) || {};
     setValue(fixedValues);
-  }, [model?.values, translate]);
+  }, [modelValues, translate]);
 
   // Initial suggest
   useEffect(() => {

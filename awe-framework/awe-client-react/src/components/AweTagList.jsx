@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from "react";
 import {translateLabel} from "../utilities";
-import {classNames, isVoidElement, parseValidationRules} from "../utilities/components";
+import {classNames, getModelValues, isVoidElement, parseValidationRules} from "../utilities/components";
 import {Components} from "../utilities/structure";
 import {useTranslation} from "react-i18next";
 import {updateMultipleComponentsWithDependencies} from "../redux/thunks/components";
@@ -53,16 +53,18 @@ function AweTagList(props) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { address } = useComponent(id);
-  const { model = { values: [] }, attributes = {} } = useComponentState(id);
+  const { model, attributes = {} } = useComponentState(id);
+  // A component without model has no rows: the same empty list every render, so the effect below does not loop (#1033)
+  const values = getModelValues(model);
   const { label, style, expand, visible = true } = attributes;
 
   // Initialize on mount or model changes
   useEffect(() => {
-    const fixedElements = model.values.map(row => generateTagListRow(elementList, row)).flat();
+    const fixedElements = values.map(row => generateTagListRow(elementList, row)).flat();
     const components = findComponents(address.view, fixedElements);
     dispatch(updateMultipleComponentsWithDependencies(components));
     setTagList(fixedElements);
-  }, [elementList, model.values, address]);
+  }, [elementList, values, address]);
 
   const classes = classNames({ [`expandible-${expand}`]: expand }, style, { "hidden": !visible });
   const hook = testHook(TestIds.tagList, { attributes: { "tag-list-id": id } });

@@ -5,6 +5,7 @@ import { updateModelWithDependencies as updateThunk } from "../redux/thunks/comp
 import { addActionsTop } from "../redux/actions/actions";
 import useComponent from "./useComponent";
 import { useAdvancedWindow } from "../components/AweWindowAdvanced";
+import { getModelValues } from "../utilities/components";
 
 /**
  * useText hook
@@ -14,13 +15,14 @@ import { useAdvancedWindow } from "../components/AweWindowAdvanced";
 export default function useText(id) {
   const dispatch = useDispatch();
   const { address } = useComponent(id);
-  const { model = { values: [] }, attributes = {}, validationRules = {}, context = {} } = useComponentState(id);
+  const { model: storedModel, attributes = {}, validationRules = {}, context = {} } = useComponentState(id);
+  // A component without model has no values: the same empty list every render, so the effects below do not loop (#1033)
+  const model = useMemo(() => ({ ...storedModel, values: getModelValues(storedModel) }), [storedModel]);
   const settings = useSelector(state => state.settings || {});
   const advanced = useAdvancedWindow();
 
   const getValue = useCallback(() => {
-    const values = model.values || [];
-    return values.filter(v => v.selected).map(v => v.value).join(", ");
+    return model.values.filter(v => v.selected).map(v => v.value).join(", ");
   }, [model.values]);
 
   const [value, setValue] = useState(getValue());

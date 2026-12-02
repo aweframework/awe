@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from "react";
 import {criterionPlaceholder, requiredAria} from "../utilities/labels";
 import {AutoComplete} from "primereact/autocomplete";
-import {classNames} from "../utilities/components";
+import {classNames, getModelValues} from "../utilities/components";
 import {getIconNode} from "../utilities";
 import {TestIds, testHook} from "../utilities/testIds";
 import "./AweSuggest.less";
@@ -23,12 +23,14 @@ function AweSuggestMultiple(props) {
   const { address } = useComponent(id);
   const { model, attributes, validationRules } = useComponentState(id);
   const autocompleteRef = useRef(null);
-  const [suggestions, setSuggestions] = useState([...model.values]);
+  // A criterion without model renders empty, as the suggest does (#1033)
+  const modelValues = getModelValues(model);
+  const [suggestions, setSuggestions] = useState([...modelValues]);
   // PrimeReact needs the labels as text, but the server answers numbers for a suggest over a numeric column. The labels
   // may be locale keys, translated as one key as the select does: a label from data keeps its words (#1030)
   const translate = useMemo(() => label => translateKey(label, t), [t]);
   const textSuggestions = useMemo(() => withTextLabels(suggestions, translate), [suggestions, translate]);
-  const [value, setValue] = useState(model.values.filter(item => item.selected) || []);
+  const [value, setValue] = useState(modelValues.filter(item => item.selected));
 
   const { onChange, onClear, onKeyPress, onSuggest, initialSuggest } = useSuggest(autocompleteRef, setSuggestions, value, setValue, { ...attributes, address });
 
@@ -39,8 +41,8 @@ function AweSuggestMultiple(props) {
       isFirstRender.current = false;
       return;
     }
-    setValue((model.values || []).filter(item => item.selected));
-  }, [model.values]);
+    setValue(modelValues.filter(item => item.selected));
+  }, [modelValues]);
 
   // Retrieve the labels of the values that were selected without one (a server action selects only their values)
   useEffect(() => {

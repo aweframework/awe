@@ -37,6 +37,19 @@ export interface ComponentModelData {
   [key: string]: unknown;
 }
 
+/** The values of a model that has none: one frozen list, so a component without model keeps stable dependencies */
+const NO_MODEL_VALUES: ModelOption[] = Object.freeze([]) as unknown as ModelOption[];
+
+/**
+ * Values of a component model. A component without model, or whose model has no list of values, has no values: the
+ * criterion renders empty instead of taking the screen to the error page (#1033)
+ * @param {object} model Component model
+ * @return {Array} The values of the model, or the same empty list when it has none
+ */
+export function getModelValues(model?: Partial<ComponentModelData> | null): ModelOption[] {
+  return Array.isArray(model?.values) ? model.values : NO_MODEL_VALUES;
+}
+
 /** Attributes of a component, as the criteria and the groups read them */
 interface CriterionAttributes {
   id?: string;
