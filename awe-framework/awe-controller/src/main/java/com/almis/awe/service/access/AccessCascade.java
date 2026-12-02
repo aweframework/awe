@@ -4,6 +4,7 @@ import com.almis.awe.model.entities.menu.Menu;
 import com.almis.awe.model.entities.menu.Option;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -11,10 +12,8 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * Computes the effective access of a subject (a profile or a user) to every option of a menu, with the layer that
@@ -121,25 +120,30 @@ public final class AccessCascade {
    */
   public static Result evaluate(Menu menu, String module, List<Rule> rules, Layer subjectLayer) {
     List<Rule> ordered = order(rules);
-    List<Node> nodes = new ArrayList<>();
-    collect(menu.getElementList(), null, nodes);
-    Map<Option, State> states = simulate(nodes, module, ordered);
-    List<String> contexts = getContexts(nodes, module);
+    Tree tree = new Tree(menu.getElementList());
+    States states = tree.simulate(module, ordered);
+    List<String> contexts = getContexts(tree, module);
+    Map<String, List<Rule>> ownRules = Tree.byName(ordered.stream()
+      .filter(rule -> rule.layer() == subjectLayer)
+      .toList());
+    Redundancy redundancy = new Redundancy(tree, contexts, ordered, subjectLayer);
 
     Map<String, Boolean> redundantByName = new HashMap<>();
     List<OptionAccess> options = new ArrayList<>();
-    for (Node node : nodes) {
-      State state = states.get(node.option());
-      String ownRule = ruleOf(ordered, subjectLayer, node.option().getName());
+    for (int node = 0; node < tree.size(); node++) {
+      Option option = tree.option(node);
+      int slot = tree.slot(node);
+      String ownRule = lastRule(ownRules, option.getName());
       Warning warning = null;
-      if (!state.restricted && hasDeniedAncestor(node, states)) {
+      if (!states.restricted[slot] && tree.hasDeniedAncestor(node, states)) {
         warning = Warning.PARENT_DENIED;
-      } else if (!ownRule.isEmpty() && redundantByName.computeIfAbsent(node.option().getName().toLowerCase(),
-        name -> isRedundant(nodes, contexts, ordered, subjectLayer, name))) {
+      } else if (!ownRule.isEmpty() && redundantByName.computeIfAbsent(option.getName().toLowerCase(),
+        redundancy::isRedundant)) {
         warning = Warning.REDUNDANT;
       }
-      options.add(new OptionAccess(node.option(), node.parent() == null ? null : node.parent().option(),
-        !state.restricted, state.layer, state.ruleOption, state.moduleOption, ownRule, warning));
+      int parent = tree.parent(node);
+      options.add(new OptionAccess(option, parent < 0 ? null : tree.option(parent), !states.restricted[slot],
+        states.layer[slot], states.ruleOption[slot], states.moduleOption[slot], ownRule, warning));
     }
     return new Result(List.copyOf(options), ordered);
   }
@@ -207,72 +211,49 @@ public final class AccessCascade {
     return rule;
   }
 
-  private static void collect(List<Option> options, Node parent, List<Node> nodes) {
-    for (Option option : options) {
-      Node node = new Node(option, parent);
-      nodes.add(node);
-      collect(option.getOptions(), node, nodes);
+  /**
+   * Last rule of a list of rules indexed by name that matches an option name ignoring case, as {@link #ruleOf}
+   */
+  private static String lastRule(Map<String, List<Rule>> rulesByName, String option) {
+    if (option == null) {
+      return "";
     }
-  }
-
-  private static Map<Option, State> simulate(List<Node> nodes, String module, List<Rule> rules) {
-    Map<Option, State> states = new IdentityHashMap<>();
-    nodes.forEach(node -> states.put(node.option(), new State()));
-
-    // Module restriction: options of another module, with their descendants
-    if (module != null) {
-      nodes.stream()
-        .map(Node::option)
-        .filter(option -> option.getModule() != null && !module.equalsIgnoreCase(option.getModule()))
-        .forEach(option -> apply(option, states, state -> {
-          state.restricted = true;
-          state.layer = Layer.MODULE;
-          state.ruleOption = option;
-          state.moduleOption = option;
-        }));
-    }
-
-    // Rules: the last one wins and applies to the descendants
-    for (Rule rule : rules) {
-      nodes.stream()
-        .map(Node::option)
-        .filter(option -> rule.option() != null && rule.option().equalsIgnoreCase(option.getName()))
-        .forEach(option -> apply(option, states, state -> {
-          state.restricted = rule.restricted();
-          state.layer = rule.layer();
-          state.ruleOption = option;
-        }));
-    }
-    return states;
-  }
-
-  private static void apply(Option option, Map<Option, State> states, Consumer<State> change) {
-    change.accept(states.get(option));
-    option.getOptions().forEach(child -> apply(child, states, change));
-  }
-
-  private static boolean hasDeniedAncestor(Node node, Map<Option, State> states) {
-    for (Node ancestor = node.parent(); ancestor != null; ancestor = ancestor.parent()) {
-      if (states.get(ancestor.option()).restricted) {
-        return true;
+    List<Rule> candidates = rulesByName.getOrDefault(fold(option), List.of());
+    for (int index = candidates.size() - 1; index >= 0; index--) {
+      Rule candidate = candidates.get(index);
+      if (candidate.option().equalsIgnoreCase(option)) {
+        return candidate.restricted() ? "R" : "A";
       }
     }
-    return false;
+    return "";
+  }
+
+  /**
+   * Key of a name for the indexes: two names equal ignoring case ({@link String#equalsIgnoreCase}) always have the same
+   * key, so a lookup by key followed by equalsIgnoreCase finds exactly the names a full scan would
+   */
+  private static String fold(String name) {
+    StringBuilder folded = new StringBuilder(name.length());
+    name.codePoints().forEach(codePoint -> folded.appendCodePoint(
+      Character.toLowerCase(Character.toUpperCase(codePoint))));
+    return folded.toString();
   }
 
   /**
    * Modules the real menu can be evaluated in: none, the selected one and the module of each option. A rule wins over the
    * module restriction, so a rule that changes nothing without module can show an option of another module
    */
-  private static List<String> getContexts(List<Node> nodes, String module) {
+  private static List<String> getContexts(Tree tree, String module) {
     Map<String, String> modules = new LinkedHashMap<>();
     if (module != null) {
       modules.put(module.toLowerCase(), module);
     }
-    nodes.stream()
-      .map(node -> node.option().getModule())
-      .filter(Objects::nonNull)
-      .forEach(optionModule -> modules.putIfAbsent(optionModule.toLowerCase(), optionModule));
+    for (int node = 0; node < tree.size(); node++) {
+      String optionModule = tree.option(node).getModule();
+      if (optionModule != null) {
+        modules.putIfAbsent(optionModule.toLowerCase(), optionModule);
+      }
+    }
     List<String> contexts = new ArrayList<>();
     contexts.add(null);
     contexts.addAll(modules.values());
@@ -281,31 +262,180 @@ public final class AccessCascade {
 
   /**
    * The own rules of the subject on an option are redundant when the access of every option is the same without them,
-   * without module and in every module of the menu: removing them changes nothing in any menu of the subject
+   * without module and in every module of the menu: removing them changes nothing in any menu of the subject. The
+   * access with every rule is computed once per context and reused for every option
    */
-  private static boolean isRedundant(List<Node> nodes, List<String> contexts, List<Rule> rules, Layer subjectLayer,
-                                     String optionName) {
-    List<Rule> withoutOwnRule = rules.stream()
-      .filter(rule -> rule.layer() != subjectLayer || !optionName.equalsIgnoreCase(rule.option()))
-      .toList();
-    for (String context : contexts) {
-      Map<Option, State> states = simulate(nodes, context, rules);
-      Map<Option, State> alternative = simulate(nodes, context, withoutOwnRule);
-      if (!nodes.stream()
-        .allMatch(node -> states.get(node.option()).restricted == alternative.get(node.option()).restricted)) {
-        return false;
+  private static final class Redundancy {
+    private final Tree tree;
+    private final List<String> contexts;
+    private final List<Rule> rules;
+    private final Layer subjectLayer;
+    private final Map<String, States> statesByContext = new HashMap<>();
+
+    private Redundancy(Tree tree, List<String> contexts, List<Rule> rules, Layer subjectLayer) {
+      this.tree = tree;
+      this.contexts = contexts;
+      this.rules = rules;
+      this.subjectLayer = subjectLayer;
+    }
+
+    private boolean isRedundant(String optionName) {
+      List<Rule> withoutOwnRule = rules.stream()
+        .filter(rule -> rule.layer() != subjectLayer || !optionName.equalsIgnoreCase(rule.option()))
+        .toList();
+      for (String context : contexts) {
+        States states = statesByContext.computeIfAbsent(context, module -> tree.simulate(module, rules));
+        States alternative = tree.simulate(context, withoutOwnRule);
+        if (!Arrays.equals(states.restricted, alternative.restricted)) {
+          return false;
+        }
+      }
+      return true;
+    }
+  }
+
+  /**
+   * The options of the menu, parents before their children: the descendants of an option are the nodes that follow it
+   * up to its end, so a rule applies to a range of nodes instead of walking the whole menu. Each node keeps the state
+   * of its option (an option found twice in the menu shares it, as the options are compared by identity)
+   */
+  private static final class Tree {
+    private final List<Option> options = new ArrayList<>();
+    private final List<Integer> parents = new ArrayList<>();
+    private final int[] ends;
+    private final int[] slots;
+    private final int slotCount;
+    private final Map<String, List<Integer>> nodesByName = new HashMap<>();
+
+    private Tree(List<Option> topOptions) {
+      List<Integer> endList = new ArrayList<>();
+      collect(topOptions, -1, endList);
+      ends = endList.stream().mapToInt(Integer::intValue).toArray();
+      slots = new int[options.size()];
+      Map<Option, Integer> slotByOption = new IdentityHashMap<>();
+      for (int node = 0; node < options.size(); node++) {
+        Option option = options.get(node);
+        Integer slot = slotByOption.get(option);
+        if (slot == null) {
+          slot = slotByOption.size();
+          slotByOption.put(option, slot);
+        }
+        slots[node] = slot;
+        if (option.getName() != null) {
+          nodesByName.computeIfAbsent(fold(option.getName()), key -> new ArrayList<>()).add(node);
+        }
+      }
+      slotCount = slotByOption.size();
+    }
+
+    private void collect(List<Option> children, int parent, List<Integer> endList) {
+      for (Option option : children) {
+        int node = options.size();
+        options.add(option);
+        parents.add(parent);
+        endList.add(0);
+        collect(option.getOptions(), node, endList);
+        endList.set(node, options.size());
       }
     }
-    return true;
+
+    private int size() {
+      return options.size();
+    }
+
+    private Option option(int node) {
+      return options.get(node);
+    }
+
+    private int parent(int node) {
+      return parents.get(node);
+    }
+
+    private int slot(int node) {
+      return slots[node];
+    }
+
+    /**
+     * Index some rules by the key of their option name, keeping their order
+     */
+    private static Map<String, List<Rule>> byName(List<Rule> rules) {
+      Map<String, List<Rule>> rulesByName = new HashMap<>();
+      rules.stream().filter(rule -> rule.option() != null)
+        .forEach(rule -> rulesByName.computeIfAbsent(fold(rule.option()), key -> new ArrayList<>()).add(rule));
+      return rulesByName;
+    }
+
+    private States simulate(String module, List<Rule> rules) {
+      States states = new States(slotCount);
+
+      // Module restriction: options of another module, with their descendants
+      if (module != null) {
+        for (int node = 0; node < size(); node++) {
+          Option option = option(node);
+          if (option.getModule() != null && !module.equalsIgnoreCase(option.getModule())) {
+            applyModule(states, node, option);
+          }
+        }
+      }
+
+      // Rules: the last one wins and applies to the descendants
+      for (Rule rule : rules) {
+        if (rule.option() != null) {
+          applyRule(states, rule);
+        }
+      }
+      return states;
+    }
+
+    private void applyModule(States states, int node, Option option) {
+      for (int descendant = node; descendant < ends[node]; descendant++) {
+        int slot = slots[descendant];
+        states.restricted[slot] = true;
+        states.layer[slot] = Layer.MODULE;
+        states.ruleOption[slot] = option;
+        states.moduleOption[slot] = option;
+      }
+    }
+
+    private void applyRule(States states, Rule rule) {
+      for (int node : nodesByName.getOrDefault(fold(rule.option()), List.of())) {
+        Option option = option(node);
+        if (rule.option().equalsIgnoreCase(option.getName())) {
+          for (int descendant = node; descendant < ends[node]; descendant++) {
+            int slot = slots[descendant];
+            states.restricted[slot] = rule.restricted();
+            states.layer[slot] = rule.layer();
+            states.ruleOption[slot] = option;
+          }
+        }
+      }
+    }
+
+    private boolean hasDeniedAncestor(int node, States states) {
+      for (int ancestor = parent(node); ancestor >= 0; ancestor = parent(ancestor)) {
+        if (states.restricted[slots[ancestor]]) {
+          return true;
+        }
+      }
+      return false;
+    }
   }
 
-  private record Node(Option option, Node parent) {
-  }
+  /**
+   * State of every option of a tree, by slot
+   */
+  private static final class States {
+    private final boolean[] restricted;
+    private final Layer[] layer;
+    private final Option[] ruleOption;
+    private final Option[] moduleOption;
 
-  private static final class State {
-    private boolean restricted;
-    private Layer layer = Layer.NONE;
-    private Option ruleOption;
-    private Option moduleOption;
+    private States(int size) {
+      restricted = new boolean[size];
+      layer = new Layer[size];
+      Arrays.fill(layer, Layer.NONE);
+      ruleOption = new Option[size];
+      moduleOption = new Option[size];
+    }
   }
 }
