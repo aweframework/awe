@@ -675,6 +675,31 @@ each(@card-progress-tones, {
     background-color: var(--awe-status-strip-danger);
   }
 
+  // Panel look (awe-card-panel, #1014): the card as a window of a screen, its header a semibold title in the strong text
+  // colour (the segments that are not strong, as the language of an editor, stay muted) over a divider line
+  // As a window of the screen, it keeps the gap of a window under it, so its bottom lines up with the windows beside it
+  &.awe-card-panel {
+    margin: 0 0 var(--awe-layout-gap);
+  }
+
+  &.awe-card-panel .awe-card-header {
+    padding-bottom: var(--awe-space-3);
+    border-bottom: var(--awe-border-width) solid var(--awe-color-border-subtle);
+  }
+
+  &.awe-card-panel .awe-card-title {
+    font-size: var(--awe-font-size-base);
+    font-weight: var(--awe-font-weight-semibold);
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--awe-color-text-muted);
+
+    strong {
+      font-weight: var(--awe-font-weight-semibold);
+      color: var(--awe-color-text-emphasis);
+    }
+  }
+
   // Actions of the card (awe-card-actions, #993): a row of buttons at the bottom of its body, so the actions of the
   // cards of a row (stretched to the same height) sit on the same line
   .awe-card-body > .awe-card-actions {
@@ -683,6 +708,11 @@ each(@card-progress-tones, {
     align-items: center;
     gap: var(--awe-space-2);
     margin-block-start: auto;
+  }
+
+  // At the end of the row (awe-card-actions-end): the actions at the bottom right, as the footer of a window
+  .awe-card-body > .awe-card-actions-end {
+    justify-content: flex-end;
   }
 }
 

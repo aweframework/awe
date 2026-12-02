@@ -11,6 +11,7 @@
   <locale name="BUTTON_DEVELOPER_SWITCH_LANGUAGES" value="Inverser les langues"/>
   <locale name="BUTTON_TRANSLATE" value="Traduire"/>
   <locale name="COLUMN_CODE" value="Code"/>
+  <locale name="COLUMN_LANG_CODE" value="Code"/>
   <locale name="COLUMN_LANGUAGE" value="Langue"/>
   <locale name="COLUMN_LOCAL" value="Littéral"/>
   <locale name="CONFIRM_MESSAGE_DELETE_LITERAL" value="Le littéral est supprimé de toutes les langues et les fichiers de locale sont mis à jour. Cette action est irréversible."/>
@@ -37,11 +38,13 @@
   <locale name="OK_TITLE_LOCAL_UPDATED" value="Paramètre régional mis à jour avec succès"/>
   <locale name="OK_TITLE_NEW_LOCAL" value="Nouveau paramètre régional généré"/>
   <locale name="OK_TITLE_REMOVED_LOCAL" value="Paramètre régional supprimé avec succès"/>
+  <locale name="PARAMETER_FORMAT" value="Format"/>
   <locale name="PARAMETER_NEW_PATH" value="Nouveau dossier"/>
   <locale name="PARAMETER_PATH" value="Dossier actuel"/>
   <locale name="PERMISSION_RESOURCE_DEVELOPER" value="Outils de développement"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY" value="Aucun littéral"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY_TEXT" value="Modifiez la recherche ou la langue, ou ajoutez un littéral."/>
+  <locale name="SCREEN_TEXT_EDIT_TRANSLATION" value="Modifier la traduction"/>
   <locale name="SCREEN_TEXT_LOCALE_PATH" value="Les fichiers de locale sont écrits dans"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY" value="Aucun littéral sélectionné"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" value="Sélectionnez un littéral pour voir et modifier ses traductions."/>

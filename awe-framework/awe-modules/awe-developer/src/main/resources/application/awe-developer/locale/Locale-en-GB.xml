@@ -11,6 +11,7 @@
   <locale name="BUTTON_DEVELOPER_SWITCH_LANGUAGES" value="Swap languages"/>
   <locale name="BUTTON_TRANSLATE" value="Translate"/>
   <locale name="COLUMN_CODE" value="Code"/>
+  <locale name="COLUMN_LANG_CODE" value="Lang"/>
   <locale name="COLUMN_LANGUAGE" value="Language"/>
   <locale name="COLUMN_LOCAL" value="Literal"/>
   <locale name="CONFIRM_MESSAGE_DELETE_LITERAL" value="The literal is removed from every language and the locale files are updated. This cannot be undone."/>
@@ -37,11 +38,13 @@
   <locale name="OK_TITLE_LOCAL_UPDATED" value="Locale updated successfully"/>
   <locale name="OK_TITLE_NEW_LOCAL" value="New locale generated"/>
   <locale name="OK_TITLE_REMOVED_LOCAL" value="Locale deleted successfully"/>
+  <locale name="PARAMETER_FORMAT" value="Format"/>
   <locale name="PARAMETER_NEW_PATH" value="New folder"/>
   <locale name="PARAMETER_PATH" value="Current folder"/>
   <locale name="PERMISSION_RESOURCE_DEVELOPER" value="Developer tools"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY" value="No literals"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY_TEXT" value="Change the search or the language, or add a literal."/>
+  <locale name="SCREEN_TEXT_EDIT_TRANSLATION" value="Edit translation"/>
   <locale name="SCREEN_TEXT_LOCALE_PATH" value="Locale files are written to"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY" value="No literal selected"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" value="Select a literal to see and edit its translations."/>

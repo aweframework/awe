@@ -222,6 +222,65 @@ fieldset[disabled] .form-control {
   color: var(--awe-color-field-label);
 }
 
+/* A row of fields with their actions (the selects of a language pair with a swap and a Translate button): compact and
+   left aligned, each field a fixed width and the buttons their natural one, lined up with the bottom of the fields */
+.awe-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--awe-space-2);
+  // The space the form groups of the row keep no more under their controls
+  margin-bottom: var(--awe-space-2);
+}
+
+.awe-field-row > .criterion {
+  flex: 0 1 calc(var(--awe-space-16) * 3);
+  width: auto;
+  min-width: 0;
+  padding: 0;
+}
+
+// The form group keeps no margin under its control, so the buttons of the row end on the bottom edge of the selects
+.awe-field-row > .criterion > .form-group {
+  margin-bottom: 0;
+}
+
+.awe-field-row > .awe-button-spaced,
+.awe-field-row > button {
+  flex: none;
+  margin: 0;
+}
+
+/* A criterion that expands (style="expand" in a vertical expandible, the text of an editor card): its control takes the
+   height left under the label, a textarea or the markdown editor fills it and scrolls inside. Same rule as the React
+   engine (AweCriterion.less) */
+.criterion.expand {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.criterion.expand > div,
+.criterion.expand .input {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.criterion.expand textarea {
+  flex: 1 1 0;
+  min-height: 0;
+  resize: none;
+}
+
+.criterion.expand > .md-editor {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
 // Required mark (the checkboxes and radios have no label above them)
 .criterion .form-group:has(.required:not(.px)) > .control-label:after {
   content: " *";

@@ -9,4 +9,5 @@ public class Literal {
   private String value;
   private String key;
   private String code;
+  private String isoCode;
 }

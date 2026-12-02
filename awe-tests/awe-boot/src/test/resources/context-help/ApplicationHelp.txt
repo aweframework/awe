@@ -1475,13 +1475,6 @@
     <p class="note note-warning text-justify" translate-multiple="HELP_SCREEN_TITLE_MNG_LIT"></p>
   </div>
   <div class="help-snippet padding-sm-vr no-padding-t">
-  </div><div class="help-snippet padding-sm-vr no-padding-t">
-    <h6 class="text-default text-semibold text-sm">
-      <i class="fa fa-youtube-play fa-fw"></i>
-      <span class="text-bold text-uppercase" translate-multiple="BUTTON_DEVELOPER_CHANGE"></span>
-      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
-    </h6>
-  </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-default text-semibold text-sm">
       <i class="fa fa-youtube-play fa-fw"></i>
       <span class="text-bold text-uppercase" translate-multiple="BUTTON_SCREEN_HELP"></span>
@@ -1493,6 +1486,13 @@
       <span class="text-bold text-uppercase" translate-multiple="BUTTON_DEVELOPER_NEW_LITERAL"></span>
       <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
     </h6><p class=" no-margin text-justify" translate-multiple="HELP_NEW_LITERAL_BUTTON"></p>
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
+    <h6 class="text-default text-semibold text-sm">
+      <i class="fa fa-youtube-play fa-fw"></i>
+      <span class="text-bold text-uppercase" translate-multiple="BUTTON_DEVELOPER_CHANGE"></span>
+      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
+    </h6>
   </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-primary text-semibold text-sm">
       <i><svg class="awe-icon" aria-hidden="true" focusable="false"><use href="icons/lucide-sprite.svg#table"></use></svg></i>
@@ -1549,6 +1549,10 @@
           </thead>
           <tbody>
           <tr>
+            <td><strong translate-multiple="COLUMN_LANG_CODE"></strong></td>
+            <td translate-multiple=""></td>
+            <td></td>
+          </tr><tr>
             <td><strong translate-multiple="COLUMN_LANGUAGE"></strong></td>
             <td translate-multiple=""></td>
             <td></td>
@@ -1564,13 +1568,13 @@
   </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-success text-semibold text-sm">
       <i><svg class="awe-icon" aria-hidden="true" focusable="false"><use href="icons/lucide-sprite.svg#square-pen"></use></svg></i>
-      <span class="text-bold text-uppercase" translate-multiple="PARAMETER_FROM"></span>
+      <span class="text-bold text-uppercase" translate-multiple="PARAMETER_FORMAT"></span>
       <span translate-multiple="HELP_CRITERION" class="text-xxs text-uppercase"></span>
     </h6>
   </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-success text-semibold text-sm">
       <i><svg class="awe-icon" aria-hidden="true" focusable="false"><use href="icons/lucide-sprite.svg#square-pen"></use></svg></i>
-      <span class="text-bold text-uppercase" translate-multiple="PARAMETER_TO"></span>
+      <span class="text-bold text-uppercase" translate-multiple="PARAMETER_FROM"></span>
       <span translate-multiple="HELP_CRITERION" class="text-xxs text-uppercase"></span>
     </h6>
   </div><div class="help-snippet padding-sm-vr no-padding-t">
@@ -1580,37 +1584,31 @@
       <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
     </h6><p class=" no-margin text-justify" translate-multiple="HELP_SWITCH_LANGUAGES_BUTTON"></p>
   </div><div class="help-snippet padding-sm-vr no-padding-t">
-    <h6 class="text-default text-semibold text-sm">
-      <i class="fa fa-youtube-play fa-fw"></i>
-      <span class="text-bold text-uppercase" translate-multiple="BUTTON_TRANSLATE"></span>
-      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
-    </h6><p class=" no-margin text-justify" translate-multiple="HELP_TRANSLATE_BUTTON"></p>
-  </div><div class="help-snippet padding-sm-vr no-padding-t">
-    <h6 class="text-default text-semibold text-sm">
-      <i class="fa fa-youtube-play fa-fw"></i>
-      <span class="text-bold text-uppercase" translate-multiple="BUTTON_TRANSLATE"></span>
-      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
-    </h6><p class=" no-margin text-justify" translate-multiple="HELP_TRANSLATE_BUTTON"></p>
-  </div><div class="help-snippet padding-sm-vr no-padding-t">
-    <h6 class="text-light-gray text-semibold text-sm">
-      <span class="text-bold text-uppercase text-underline" translate-multiple="ENUM_FORMAT_TEXT"></span>
+    <h6 class="text-success text-semibold text-sm">
+      <i><svg class="awe-icon" aria-hidden="true" focusable="false"><use href="icons/lucide-sprite.svg#square-pen"></use></svg></i>
+      <span class="text-bold text-uppercase" translate-multiple="PARAMETER_TO"></span>
+      <span translate-multiple="HELP_CRITERION" class="text-xxs text-uppercase"></span>
     </h6>
-  </div>
-  <div class="help-snippet padding-sm-vr no-padding-t">
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
+    <h6 class="text-default text-semibold text-sm">
+      <i class="fa fa-youtube-play fa-fw"></i>
+      <span class="text-bold text-uppercase" translate-multiple="BUTTON_TRANSLATE"></span>
+      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
+    </h6><p class=" no-margin text-justify" translate-multiple="HELP_TRANSLATE_BUTTON"></p>
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
+    <h6 class="text-default text-semibold text-sm">
+      <i class="fa fa-youtube-play fa-fw"></i>
+      <span class="text-bold text-uppercase" translate-multiple="BUTTON_TRANSLATE"></span>
+      <span translate-multiple="HELP_BUTTON" class="text-xxs text-uppercase"></span>
+    </h6><p class=" no-margin text-justify" translate-multiple="HELP_TRANSLATE_BUTTON"></p>
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-success text-semibold text-sm">
       <i><svg class="awe-icon" aria-hidden="true" focusable="false"><use href="icons/lucide-sprite.svg#square-pen"></use></svg></i>
       <span class="text-bold text-uppercase" translate-multiple="PARAMETER_TEXT"></span>
       <span translate-multiple="HELP_CRITERION" class="text-xxs text-uppercase"></span>
     </h6>
-  </div>
-  <hr/><div class="help-snippet padding-sm-vr no-padding-t">
-    <h6 class="text-light-gray text-semibold text-sm">
-      <span class="text-bold text-uppercase text-underline" translate-multiple="ENUM_FORMAT_MARKDOWN"></span>
-    </h6>
-  </div>
-  <div class="help-snippet padding-sm-vr no-padding-t">
-  </div>
-  <hr/><div class="help-snippet padding-sm-vr no-padding-t">
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
+  </div><div class="help-snippet padding-sm-vr no-padding-t">
     <h6 class="text-default text-semibold text-sm">
       <i class="fa fa-youtube-play fa-fw"></i>
       <span class="text-bold text-uppercase" translate-multiple="BUTTON_DEVELOPER_SAVE"></span>
