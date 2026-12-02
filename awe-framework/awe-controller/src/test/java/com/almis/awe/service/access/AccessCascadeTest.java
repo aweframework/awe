@@ -169,6 +169,26 @@ class AccessCascadeTest {
   }
 
   @Test
+  void aRuleAppliesToEveryOptionWithItsNameAndIsNeededWhenAModuleHidesIt() {
+    // tools (module Tools) > shared; settings (module Settings) > SHARED > detail
+    Menu menu = menu(option("tools", "Tools", option("shared", null)),
+      option("settings", "Settings", option("SHARED", null, option("detail", null))));
+
+    Result result = AccessCascade.evaluate(menu, null, List.of(allow(PROFILE, "tools"), deny(PROFILE, "Shared")),
+      PROFILE);
+
+    assertThat(access(result, "shared").ruleOption().getName()).isEqualTo("shared");
+    assertThat(access(result, "SHARED").ruleOption().getName()).isEqualTo("SHARED");
+    assertThat(access(result, "detail")).extracting(OptionAccess::allowed, OptionAccess::inherited)
+      .containsExactly(false, true);
+    // Allowed anyway without module, but the module Settings would hide it without the own rule
+    assertThat(access(result, "tools")).extracting(OptionAccess::allowed, OptionAccess::ownRule, OptionAccess::warning)
+      .containsExactly(true, "A", null);
+    assertThat(AccessCascade.evaluate(menu(option("tools", "Tools")), null, List.of(allow(PROFILE, "tools")), PROFILE)
+      .find("tools")).map(OptionAccess::warning).hasValue(Warning.REDUNDANT);
+  }
+
+  @Test
   void onlyTheOwnRulesAreCheckedForRedundancy() {
     Result result = AccessCascade.evaluate(menu(), null, List.of(allow(GLOBAL, "sites"), allow(PROFILE, "sites")),
       USER);
