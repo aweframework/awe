@@ -847,6 +847,12 @@
   border-radius: var(--awe-radius-field);
 }
 
+// The buttons of the bar keep the height of the toolbar they cover: as screen buttons they are also p-button-md, whose
+// min-height (the height of the controls) made the band taller while rows were selected and moved the grid down
+.grid-selection-bar .grid-selection-bar-actions .p-button.awe-button.p-button-sm {
+  min-height: var(--awe-size-control-sm);
+}
+
 .grid-selection-bar .p-button.p-button-text {
   color: inherit;
   background: transparent;
