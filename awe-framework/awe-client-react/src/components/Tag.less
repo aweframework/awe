@@ -102,6 +102,33 @@
   }
 }
 
+// Status line (#1014): a row of a page with a muted text, a value (a text-view with style="no-label", in the monospace
+// font) and a small button, one after the other on the left under the screen title; it wraps when narrow
+.awe-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  // The text, the path and the Change button share their text baseline, whatever the height of each box
+  align-items: baseline;
+  gap: var(--awe-space-2);
+  padding: var(--awe-space-1) var(--awe-space-2);
+
+  > .text-muted {
+    font-size: var(--awe-font-size-sm);
+    color: var(--awe-color-text-muted);
+  }
+
+  .field {
+    margin: 0;
+    padding: 0;
+  }
+
+  .text-view {
+    font-family: var(--awe-font-family-monospace);
+    font-size: var(--awe-font-size-sm);
+    color: var(--awe-color-text);
+  }
+}
+
 // Action bar (#993): a style of a div tag, <tag type="div" style="awe-action-bar">, for a row of a page with its text on
 // the left (a span tag) and its actions on the right (the last children, buttons), vertically centred on one line, so
 // the actions end on the right edge of the page as its header actions do. It wraps on narrow screens. Same class as the

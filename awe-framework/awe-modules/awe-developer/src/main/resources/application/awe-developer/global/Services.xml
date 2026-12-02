@@ -24,6 +24,12 @@
       <service-parameter name="code" type="STRING" />
     </java>
   </service>
+  <service id="GetTraTit">
+    <java classname="com.almis.awe.developer.service.LiteralsService"
+      method="getTranslationTitle">
+      <service-parameter name="language" type="STRING" />
+    </java>
+  </service>
   <service id="LitSavSer">
     <java classname="com.almis.awe.developer.service.LiteralsService"
       method="saveTranslation">

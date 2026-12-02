@@ -40,23 +40,33 @@
         <dependency-element id="GrdStrLit" attribute="selectedRows" condition="eq" value="0" />
         <dependency-action type="reset" target="GrdTraLit"/>
       </dependency>
+      <!-- Another literal: the grid of translations reloads and keeps its selected row without an event, so the selection and
+           both editors are cleared (async: after the reload) and Save cannot write the text of the previous literal -->
+      <dependency>
+        <dependency-element id="GrdStrLit" event="select-row" />
+        <dependency-action type="unselect-all-rows" target="GrdTraLit" async="true" silent="true"/>
+        <dependency-action type="reset" target="litTxt" async="true" silent="true"/>
+        <dependency-action type="reset" target="litMrk" async="true" silent="true"/>
+      </dependency>
       <dependency>
         <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
         <dependency-element id="GrdTraLit" event="select-row" />
         <dependency-action type="server" server-action="data-silent" target-action="GetSelectedLocale" silent="true"/>
       </dependency>
+      <!-- The title of the editor follows the selected translation -->
+      <dependency>
+        <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
+        <dependency-element id="GrdTraLit" event="select-row" />
+        <dependency-action type="filter" target="CrdTraLit" silent="true"/>
+      </dependency>
+      <dependency>
+        <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="0" />
+        <dependency-action type="filter" target="CrdTraLit" silent="true"/>
+      </dependency>
     </criteria>
   </tag>
 
   <tag source="buttons">
-    <!-- The folder the locale files are written to, with the button that changes it -->
-    <tag type="div" style="awe-header-status">
-      <tag type="span" style="text-muted" label="SCREEN_TEXT_LOCALE_PATH" />
-      <criteria id="CrtPth" component="text-view" style="no-label" />
-    </tag>
-    <button id="ButPthChg" label="BUTTON_DEVELOPER_CHANGE" icon="lucide:folder-open" style="btn-ghost" permission="developer.update">
-      <button-action type="dialog" target="PnlPth" />
-    </button>
     <button label="BUTTON_SCREEN_HELP" icon="lucide:circle-help" id="ButHlp" help="HELP_HELP_BUTTON" style="btn-ghost no-label">
       <button-action type="dialog" target="HlpOpt" />
     </button>
@@ -67,6 +77,14 @@
   </tag>
 
   <tag source="center">
+    <!-- The folder the locale files are written to, under the title, with the button that changes it -->
+    <tag type="div" id="PthSta" style="awe-status-line">
+      <tag type="span" style="text-muted" label="SCREEN_TEXT_LOCALE_PATH" />
+      <criteria id="CrtPth" component="text-view" style="no-label" />
+      <button id="ButPthChg" label="BUTTON_DEVELOPER_CHANGE" icon="lucide:folder-open" style="btn-ghost" permission="developer.update">
+        <button-action type="dialog" target="PnlPth" />
+      </button>
+    </tag>
     <tag type="div" expandible="horizontal" style="expand">
       <!-- Literal codes. The search and the language of the search are in the toolbar of the grid -->
       <window label="TITLE_LOCALS" style="expand" icon="lucide:list">
@@ -104,13 +122,15 @@
       </window>
 
       <tag type="div" expandible="vertical" style="expand-2x">
-        <window label="TITLE_TRANSLATIONS" style="expand" icon="lucide:globe">
-          <grid id="GrdTraLit" style="expand" pagination-disabled="true" row-numbers="false"
+        <!-- Four shares for the translations (room for three languages in both engines) and five for the editor -->
+        <window label="TITLE_TRANSLATIONS" style="expand-4x" icon="lucide:globe">
+          <grid id="GrdTraLit" style="expand" show-toolbar="false" pagination-disabled="true" row-numbers="false"
                 empty-title="SCREEN_TEXT_TRANSLATIONS_EMPTY" empty-text="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" empty-icon="lucide:languages">
             <column name="idio" sort-field="idio" hidden="true"/>
-            <column component="image" name="LanImg" sort-field="idio" align="center" charlength="5" />
+            <column name="LanTon" hidden="true"/>
+            <column label="COLUMN_LANG_CODE" name="LanCod" sort-field="idio" align="left" charlength="8" status-field="LanTon"/>
             <column label="COLUMN_LANGUAGE" name="LanTxt" sort-field="idio" align="left" charlength="12"/>
-            <column label="COLUMN_LOCAL" name="lite" sort-field="lite" align="left" charlength="80"/>
+            <column label="COLUMN_LOCAL" name="lite" sort-field="lite" align="left" charlength="40" width="*" min-width="150"/>
             <column label="COLUMN_CODE" name="code" sort-field="code" align="left" hidden="true" />
             <dependency source-type="query" target-type="input" server-action="data" target-action="GetTraSer">
               <dependency-element id="GrdStrLit" attribute="selectedRows" condition="eq" value="1" />
@@ -119,62 +139,71 @@
           </grid>
         </window>
 
-        <!-- Editor of the selected translation: one From / Swap / To / Translate bar for both formats -->
-        <window label="TITLE_TRANSLATION" style="expand" icon="lucide:languages" expandible="vertical">
-          <tag type="div" style="panel-body">
-            <criteria id="CrtLitLanFro" label="PARAMETER_FROM" style="col-xs-12 col-sm-4" component="select" initial-load="enum"
-                      target-action="Lan" session="language"/>
-            <criteria id="CrtLitLanTo" label="PARAMETER_TO" style="col-xs-12 col-sm-4" component="select" initial-load="enum"
-                      target-action="Lan" session="language">
-              <!-- The language of the selected translation -->
-              <dependency source-type="criteria-value" target-type="input" target-action="selectedLanguage">
-                <dependency-element id="GrdTraLit" column="idio" attribute="selectedRowValue" alias="selectedLanguage"/>
-                <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
-                <dependency-element id="GrdTraLit" event="select-row" />
+        <!-- Editor of the selected translation, a card: the format switch in its header, one From / Swap / To /
+             Translate row for both formats, the text of the format chosen and Save at the bottom right -->
+        <card id="CrdTraLit" initial-load="query" target-action="GetTraTit" style="expand-5x expand awe-card-panel">
+          <tag type="div" style="awe-card-header-actions">
+            <criteria id="FormatSelector" label="PARAMETER_FORMAT" component="button-radio" initial-load="enum"
+                      target-action="format-selection" value="TEXT" checked="true" style="no-label"/>
+          </tag>
+          <!-- A vertical expandible that takes the height of the card: the selects in a row (in a plain block, a row
+               directly in an expandible would take its whole height) and the text that takes the rest -->
+          <tag type="div" style="expand expandible-vertical">
+            <tag type="div">
+              <tag type="div" style="awe-field-row">
+                <criteria id="CrtLitLanFro" label="PARAMETER_FROM" component="select" initial-load="enum"
+                          target-action="Lan" session="language"/>
+                <button id="ButSwtLng" label="BUTTON_DEVELOPER_SWITCH_LANGUAGES" icon="lucide:arrow-left-right"
+                        help="HELP_SWITCH_LANGUAGES_BUTTON" style="btn-ghost no-label">
+                  <button-action type="server" server-action="data-silent" target-action="SwitchLanguages"/>
+                </button>
+                <criteria id="CrtLitLanTo" label="PARAMETER_TO" component="select" initial-load="enum"
+                          target-action="Lan" session="language">
+                  <!-- The language of the selected translation -->
+                  <dependency source-type="criteria-value" target-type="input" target-action="selectedLanguage">
+                    <dependency-element id="GrdTraLit" column="idio" attribute="selectedRowValue" alias="selectedLanguage"/>
+                    <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
+                    <dependency-element id="GrdTraLit" event="select-row" />
+                  </dependency>
+                </criteria>
+                <!-- Translate into the editor of the selected format -->
+                <button id="ButTraTxt" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
+                  <button-action type="server" server-action="value" target-action="LitTra" target="litTxt"/>
+                  <dependency target-type="show" initial="true">
+                    <dependency-element id="FormatSelector" condition="ne" value="MARKDOWN" />
+                  </dependency>
+                </button>
+                <button id="ButTraMrk" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
+                  <button-action type="server" server-action="value" target-action="LitTra" target="litMrk"/>
+                  <dependency target-type="show" initial="true">
+                    <dependency-element id="FormatSelector" condition="eq" value="MARKDOWN" />
+                  </dependency>
+                </button>
+              </tag>
+            </tag>
+            <criteria label="PARAMETER_TEXT" id="litTxt" component="textarea" style="col-xs-12 expand" area-rows="6">
+              <dependency target-type="show" initial="true">
+                <dependency-element id="FormatSelector" condition="ne" value="MARKDOWN" />
               </dependency>
             </criteria>
-            <tag type="div" style="col-xs-12 col-sm-4">
-              <button id="ButSwtLng" label="BUTTON_DEVELOPER_SWITCH_LANGUAGES" icon="lucide:arrow-left-right"
-                      help="HELP_SWITCH_LANGUAGES_BUTTON" style="btn-ghost no-label">
-                <button-action type="server" server-action="data-silent" target-action="SwitchLanguages"/>
-              </button>
-              <!-- Translate into the editor of the selected format -->
-              <button id="ButTraTxt" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
-                <button-action type="server" server-action="value" target-action="LitTra" target="litTxt"/>
-                <dependency target-type="show" initial="true">
-                  <dependency-element id="FormatSelector" condition="ne" value="MARKDOWN" />
-                </dependency>
-              </button>
-              <button id="ButTraMrk" label="BUTTON_TRANSLATE" icon="lucide:languages" help="HELP_TRANSLATE_BUTTON">
-                <button-action type="server" server-action="value" target-action="LitTra" target="litMrk"/>
-                <dependency target-type="show" initial="true">
-                  <dependency-element id="FormatSelector" condition="eq" value="MARKDOWN" />
-                </dependency>
-              </button>
-            </tag>
-            <tag type="div" style="col-xs-12">
-              <tab id="FormatSelector" initial-load="enum" target-action="format-selection" style="col-xs-12">
-                <tabcontainer id="TEXT">
-                  <criteria label="PARAMETER_TEXT" id="litTxt" component="textarea" style="col-xs-12" area-rows="8"/>
-                </tabcontainer>
-                <tabcontainer id="MARKDOWN">
-                  <criteria id="litMrk" component="markdown-editor" area-rows="8"/>
-                </tabcontainer>
-              </tab>
-            </tag>
+            <criteria id="litMrk" component="markdown-editor" style="col-xs-12 expand" area-rows="6">
+              <dependency target-type="show" initial="true">
+                <dependency-element id="FormatSelector" condition="eq" value="MARKDOWN" />
+              </dependency>
+            </criteria>
           </tag>
-          <tag type="div" style="panel-footer">
-            <tag type="div" style="pull-right">
-              <button id="ButLitSav" label="BUTTON_DEVELOPER_SAVE" icon="lucide:save" help="HELP_SAVE_TRANSLATION_BUTTON"
-                      style="btn-primary" permission="developer.update">
-                <dependency target-type="enable">
-                  <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
-                </dependency>
-                <button-action type="server" server-action="maintain-silent" target-action="LitSav" silent="true"/>
-              </button>
-            </tag>
+          <tag type="div" style="awe-card-actions awe-card-actions-end">
+            <button id="ButLitSav" label="BUTTON_DEVELOPER_SAVE" icon="lucide:save" help="HELP_SAVE_TRANSLATION_BUTTON"
+                    style="btn-primary" permission="developer.update">
+              <dependency target-type="enable">
+                <dependency-element id="GrdTraLit" attribute="selectedRows" condition="eq" value="1" />
+              </dependency>
+              <button-action type="server" server-action="maintain-silent" target-action="LitSav" silent="true"/>
+              <!-- Both formats show the saved value -->
+              <button-action type="server" server-action="data-silent" target-action="GetSelectedLocale" silent="true"/>
+            </button>
           </tag>
-        </window>
+        </card>
       </tag>
     </tag>
 

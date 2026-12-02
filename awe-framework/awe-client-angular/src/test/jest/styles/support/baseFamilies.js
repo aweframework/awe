@@ -101,7 +101,7 @@ const type = {
     {names: ["list-group-item", "active", "list-group-item-heading"], examples: [".list-group-item.active .list-group-item-heading > .small"],
       reason: "the small text of the heading of an active list group item: it belongs to the list groups (list-group.css), which serve it"},
     {names: ["panel-title"], examples: [".panel-title > .small", ".panel-title > .small > a"], reason: "the small text in a panel title: pixel-admin rules of the panels, which stay in LESS"},
-    {names: ["awe-header-status", "awe-action-bar", "awe-editor-footer"], examples: [".awe-header-status > .text-muted", ".awe-action-bar > .text-muted", ".awe-editor-footer > .text-muted"],
+    {names: ["awe-header-status", "awe-status-line", "awe-action-bar", "awe-editor-footer"], examples: [".awe-header-status > .text-muted", ".awe-status-line > .text-muted", ".awe-action-bar > .text-muted", ".awe-editor-footer > .text-muted"],
       reason: "the muted line of a header status, an action bar and the footer of an editor (#993): component rules of the AWE LESS that size it as a line of their layout"},
     THEME, ID, IE
   ]
