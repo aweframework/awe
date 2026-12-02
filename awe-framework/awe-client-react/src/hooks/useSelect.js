@@ -7,6 +7,7 @@ import { getIconNode, translateLabel } from "../utilities";
 import { translateKey } from "../utilities/labels";
 import useComponent from "./useComponent";
 import { groupSuggestions } from "../utilities/suggest";
+import { getModelValues } from "../utilities/components";
 
 // Separator between the group and the rest of a label ("Users · Read")
 const GROUP_SEPARATOR = " · ";
@@ -74,13 +75,14 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
 
   // --- Obtener datos de Redux si hay id ---
   const reduxData = id ? {
-    model: component.model ?? { values: [] },
     attributes: component.attributes ?? {},
     validationRules: component.validationRules ?? {}
   } : {};
 
   const address = propAddress || reduxAddress;
-  const model = propModel || reduxData.model || { values: [] };
+  // A component without model has no values (#1033)
+  const sourceModel = propModel || (id ? component.model : undefined);
+  const model = useMemo(() => ({ ...sourceModel, values: getModelValues(sourceModel) }), [sourceModel]);
   const attributes = propAttrs || reduxData.attributes || {};
   const validationRules = reduxData.validationRules || {};
 
@@ -102,7 +104,7 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
         ...(isDisabled(disabled) ? { disabled: true } : {})
       };
     };
-    const values = model?.values || [];
+    const values = model.values;
     const groups = groupSuggestions(values, key => translateLabel(key, t));
     return groups
       ? {

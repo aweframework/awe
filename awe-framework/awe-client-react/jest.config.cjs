@@ -80,6 +80,7 @@ module.exports = {
     '**/utilities/signinLoginModeTest.{js,jsx}',
     '**/utilities/numbersTest.{js,jsx}',
     '**/utilities/componentsTest.{js,jsx}',
+    '**/utilities/modelValuesTest.{js,jsx}',
     '**/utilities/revealTest.{js,jsx}',
     '**/utilities/sectionSpyTest.{js,jsx}',
     '**/utilities/chartRegistryTest.{js,jsx}',
