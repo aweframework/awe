@@ -178,7 +178,9 @@ class ScreenConfigurationGeneratorTest {
     when(request.getParameterAsString("subjectType")).thenReturn(type);
     lenient().when(request.getParameterAsString("subjectId")).thenReturn(id);
     lenient().when(applicationContext.getBean(MenuService.class)).thenReturn(menuService);
-    lenient().when(menuService.isAvailableOption("screen-personalization", AweConstants.PRIVATE_MENU)).thenReturn(allowed);
+    // The private menu file is configurable (awe.application.files.menu-private)
+    lenient().when(menuService.getPrivateMenuId()).thenReturn("private-other");
+    lenient().when(menuService.isAvailableOption("screen-personalization", "private-other")).thenReturn(allowed);
   }
 
   @Test

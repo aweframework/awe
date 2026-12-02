@@ -11,9 +11,11 @@ import com.almis.awe.model.dto.DataList;
 import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.dto.UserProfile;
 import com.almis.awe.model.entities.actions.ClientAction;
+import com.almis.awe.model.entities.menu.Menu;
 import com.almis.awe.model.tracker.AweClientTracker;
 import com.almis.awe.model.tracker.AweConnectionTracker;
 import com.almis.awe.service.BroadcastService;
+import com.almis.awe.service.MenuService;
 import com.almis.awe.service.QueryService;
 import com.almis.awe.service.SessionService;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +43,7 @@ import static com.almis.awe.model.constant.AweConstants.SESSION_PROFILES;
 import static com.almis.awe.model.constant.AweConstants.SESSION_RESTRICTION;
 import static com.almis.awe.model.constant.AweConstants.SESSION_RESTRICTIONS;
 import static com.almis.awe.model.constant.AweConstants.SESSION_USER_RESTRICTION;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -84,6 +87,8 @@ class AweSessionDetailsTest {
 
   @Mock
   private BroadcastService broadcastService;
+  @Mock
+  private MenuService menuService;
 
   @Mock
   private Authentication authentication;
@@ -94,7 +99,7 @@ class AweSessionDetailsTest {
   @BeforeEach
   void setUp() {
     aweSessionDetails.setApplicationContext(applicationContext);
-    when(applicationContext.getBean(AweSession.class)).thenReturn(aweSession);
+    lenient().when(applicationContext.getBean(AweSession.class)).thenReturn(aweSession);
   }
 
   @Test
@@ -171,6 +176,22 @@ class AweSessionDetailsTest {
     aweSessionDetails.onLogoutSuccess();
     verify(aweSession, times(12)).removeParameter(ArgumentMatchers.anyString());
     verify(aweSession).removeParameter(SESSION_USER_RESTRICTION);
+  }
+
+  @Test
+  void theSsoLogoutRedirectUsesTheConfiguredPublicMenu() throws Exception {
+    SecurityConfigProperties.Sso ssoConfig = mock(SecurityConfigProperties.Sso.class);
+    when(securityConfigProperties.getSso()).thenReturn(ssoConfig);
+    when(ssoConfig.isEnabled()).thenReturn(true);
+    when(ssoConfig.isAutoLaunch()).thenReturn(true);
+    // The public menu file is configurable (awe.application.files.menu-public)
+    when(menuService.getPublicMenuId()).thenReturn("public-other");
+    when(menuService.getMenu("public-other")).thenReturn(new Menu());
+
+    ClientAction action = aweSessionDetails.createLogoutRedirectAction();
+
+    assertThat(action.getTarget()).isEqualTo("logout-sso");
+    verify(menuService).getMenu("public-other");
   }
 
   @Test

@@ -120,7 +120,9 @@ abstract class AccessServiceFixture {
     reviewService = new AccessReviewService(subjects, texts, queryService, menuRestrictionTreeService);
     previewService = new AccessMenuPreviewService(subjects, texts);
     // tools (module Tools) > sites, users > user-detail; settings > security; reports (module Reports) > sales
-    when(menuProvider.getMenu("private")).thenAnswer(invocation -> menu(
+    // The private menu file is configurable (awe.application.files.menu-private): use a name other than the default
+    when(menuProvider.getPrivateMenuId()).thenReturn("private-other");
+    when(menuProvider.getMenu("private-other")).thenAnswer(invocation -> menu(
       option("tools", "Tools", "MENU_TOOLS", option("sites", null, "MENU_SITES"),
         option("users", null, "MENU_USERS", option("user-detail", null, "MENU_USER_DETAIL"))),
       option("settings", null, "MENU_SETTINGS", option("security", null, "MENU_SECURITY")),

@@ -55,6 +55,24 @@ public class MenuProvider extends ServiceConfig {
   }
 
   /**
+   * Identifier of the private menu: the file configured in awe.application.files.menu-private
+   *
+   * @return Private menu identifier
+   */
+  public String getPrivateMenuId() {
+    return baseConfigProperties.getFiles().getMenuPrivate();
+  }
+
+  /**
+   * Identifier of the public menu: the file configured in awe.application.files.menu-public
+   *
+   * @return Public menu identifier
+   */
+  public String getPublicMenuId() {
+    return baseConfigProperties.getFiles().getMenuPublic();
+  }
+
+  /**
    * Retrieve the menu for the user
    *
    * @return Retrieved menu

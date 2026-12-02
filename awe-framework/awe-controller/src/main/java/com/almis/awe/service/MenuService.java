@@ -180,6 +180,24 @@ public class MenuService extends ServiceConfig {
   }
 
   /**
+   * Identifier of the private menu: the file configured in awe.application.files.menu-private
+   *
+   * @return Private menu identifier
+   */
+  public String getPrivateMenuId() {
+    return menuProvider.getPrivateMenuId();
+  }
+
+  /**
+   * Identifier of the public menu: the file configured in awe.application.files.menu-public
+   *
+   * @return Public menu identifier
+   */
+  public String getPublicMenuId() {
+    return menuProvider.getPublicMenuId();
+  }
+
+  /**
    * Retrieve the menu default screen
    *
    * @return Default screen

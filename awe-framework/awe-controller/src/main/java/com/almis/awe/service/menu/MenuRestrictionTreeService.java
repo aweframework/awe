@@ -43,7 +43,6 @@ import static com.almis.awe.model.constant.AweConstants.JSON_STYLE_PARAMETER;
 import static com.almis.awe.model.constant.AweConstants.JSON_VALUE_PARAMETER;
 import static com.almis.awe.model.constant.AweConstants.MENU_RESTRICTIONS;
 import static com.almis.awe.model.constant.AweConstants.NEW_RESTRICTION;
-import static com.almis.awe.model.constant.AweConstants.PRIVATE_MENU;
 import static com.almis.awe.model.constant.AweConstants.UPDATE_RESTRICTION;
 
 /**
@@ -185,8 +184,8 @@ public class MenuRestrictionTreeService extends ServiceConfig {
         .filter(row -> row.getUser() == null && profile.equalsIgnoreCase(trim(row.getProfile())))
         .forEach(profileRestrictions::add);
 
-      collectAllowed(menuProvider.getMenu(PRIVATE_MENU), profileRestrictions, allowedPrivate);
-      collectAllowed(menuProvider.getMenu(AweConstants.PUBLIC_MENU), profileRestrictions, allowedPublic);
+      collectAllowed(menuProvider.getMenu(menuProvider.getPrivateMenuId()), profileRestrictions, allowedPrivate);
+      collectAllowed(menuProvider.getMenu(menuProvider.getPublicMenuId()), profileRestrictions, allowedPublic);
     }
     Map<String, Boolean> allowed = new LinkedHashMap<>(allowedPrivate);
     allowedPublic.forEach(allowed::putIfAbsent);
@@ -280,7 +279,7 @@ public class MenuRestrictionTreeService extends ServiceConfig {
    */
   public ServiceData getMenuOptionTree() throws AWException {
     // Retrieve the full menu
-    Menu menu = menuProvider.getMenu(PRIVATE_MENU);
+    Menu menu = menuProvider.getMenu(menuProvider.getPrivateMenuId());
 
     // Retrieve the number of restrictions per option and transform datalist into map
     DataList restrictionsDataList = queryService
@@ -308,7 +307,7 @@ public class MenuRestrictionTreeService extends ServiceConfig {
    */
   public ServiceData getMenuOptionTreeByModule(Integer user, Integer profile, String module) throws AWException {
     // Retrieve the full menu
-    Menu menu = menuProvider.getMenu(PRIVATE_MENU);
+    Menu menu = menuProvider.getMenu(menuProvider.getPrivateMenuId());
     new ScreenRestrictionGenerator().applyModuleRestriction(module, menu);
 
     // Retrieve the number of restrictions per option and transform datalist into map

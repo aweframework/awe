@@ -197,7 +197,7 @@ public class AweSessionDetails extends ServiceConfig {
           .addParameter(SESSION_CONNECTION_TOKEN, UUID.randomUUID());
 
       if (securityConfigProperties.getSso().isEnabled() && securityConfigProperties.getSso().isAutoLaunch()) {
-        Menu menu = menuService.getMenu(PUBLIC_MENU);
+        Menu menu = menuService.getMenu(menuService.getPublicMenuId());
         screenActionBuilder.setContext(menu.getScreenContext());
         screenActionBuilder.setTarget("logout-sso");
       } else {
