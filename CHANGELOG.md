@@ -1,3 +1,6 @@
+# Release notes for AWE 5.0.4
+*04/12/2026*
+ 
 # Release notes for AWE 5.0.3
 *04/12/2026*
  
