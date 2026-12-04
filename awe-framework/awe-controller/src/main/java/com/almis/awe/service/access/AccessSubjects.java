@@ -27,7 +27,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static com.almis.awe.model.constant.AweConstants.COMPONENT_MAX;
-import static com.almis.awe.model.constant.AweConstants.PRIVATE_MENU;
 import static com.almis.awe.service.access.AccessData.DENY;
 import static com.almis.awe.service.access.AccessData.FULL_NAME;
 import static com.almis.awe.service.access.AccessData.OPTION;
@@ -168,7 +167,7 @@ public class AccessSubjects extends ServiceConfig {
    * @throws AWException Error retrieving the menu
    */
   Menu getMenu() throws AWException {
-    return menuProvider.getMenu(PRIVATE_MENU);
+    return menuProvider.getMenu(menuProvider.getPrivateMenuId());
   }
 
   /**

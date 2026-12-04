@@ -41,6 +41,22 @@ class UserAdminPermissionsShortcutTest {
   }
 
   @Test
+  @DisplayName("The tree loads when the user arrives with the access window, not only when the subject changes")
+  void treeLoadsWithTheUserSentByAnotherScreen() throws Exception {
+    Document access = load(AWE + SCREEN);
+
+    // A user sent by another screen (or kept by keep-criteria) is a value of the screen, not a change: only an initial
+    // dependency filters the tree with it (#1037)
+    assertThat(elements(byId(access, "GrdAcc"), "dependency")).filteredOn(dependency -> elements(dependency, "dependency-action")
+        .stream().anyMatch(action -> "filter".equals(action.getAttribute("type")) && "GrdAcc".equals(action.getAttribute("target"))))
+      .singleElement()
+      .satisfies(dependency -> {
+        assertThat(dependency.getAttribute("initial")).isEqualTo("true");
+        assertThat(attributes(elements(dependency, "dependency-element"), "id")).contains("IdeOpe", "IdePro");
+      });
+  }
+
+  @Test
   @DisplayName("The row menu opens Access control › Permissions with the selected user, second after Edit")
   void rowMenu() throws Exception {
     Document users = load(AWE + USERS);

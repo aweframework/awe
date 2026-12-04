@@ -49,6 +49,8 @@ const LEFT_OUT = [
   reason: "rules of the AWE 5 design system (#885) for the sign-in screens, the required mark, the icons, the grid edition and the select2 states: they are written in the AWE LESS"},
   {names: ["window-saved-search-rename"], examples: [".window-saved-search-rename .form-control"],
     reason: "the inline rename field of the saved searches of a window (#790): an AWE component rule that sizes the input in its row"},
+  {names: ["awe-field-row"], examples: [".awe-field-row > .criterion > .form-group"],
+    reason: "the compact row of fields and buttons (#1014): an AWE layout rule that drops the margin under the form group so the buttons end on the bottom edge of the selects"},
   {match: name => /^theme-/.test(name) || name.startsWith("#"), examples: [".has-error .select2-choice"],
     reason: "theme-scoped selectors (themed values) and id-scoped selectors (the ui-grid library ships its own Bootstrap subset)"},
   {names: ["grid", "ui-grid-cell", "ui-grid-cell-contents", "component", "column-radio", "ui-grid-checkbox", "ui-grid-header-checkbox", "column-input",

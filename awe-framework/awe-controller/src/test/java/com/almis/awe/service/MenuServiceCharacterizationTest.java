@@ -564,6 +564,16 @@ class MenuServiceCharacterizationTest {
   }
 
   @Test
+  void theMenuIdsAreTheConfiguredMenuFiles() {
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private-file");
+    when(files.getMenuPublic()).thenReturn("public-file");
+
+    assertThat(menuService.getPrivateMenuId()).isEqualTo("private-file");
+    assertThat(menuService.getPublicMenuId()).isEqualTo("public-file");
+  }
+
+  @Test
   void getNameOptionListBuildsLabelsAndFiltersBySuggest() throws AWException {
     mockElements();
     mockSession(false);

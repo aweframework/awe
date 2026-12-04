@@ -19,6 +19,8 @@ import com.almis.awe.model.entities.locale.Locales;
 import com.almis.awe.model.type.AnswerType;
 import com.almis.awe.model.util.data.DataListUtil;
 import com.almis.awe.model.util.data.StringUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -100,6 +102,23 @@ public class LiteralsService extends ServiceConfig {
     }
 
     return new ServiceData().setDataList(translations.setRecords(translations.getRows().size()));
+  }
+
+  /**
+   * Title of the editor of the selected translation: the label in strong and, when a translation is selected, its language
+   *
+   * @param language Language of the selected translation (null when none is selected)
+   * @return Title, a list of segments for the card
+   */
+  public ServiceData getTranslationTitle(String language) {
+    ArrayNode segments = new ObjectMapper().createArrayNode();
+    segments.addObject().put("text", getLocale("SCREEN_TEXT_EDIT_TRANSLATION")).put("strong", true);
+    if (StringUtils.isNotBlank(language)) {
+      segments.addObject().put("text", " · " + getLocale("ENUM_LAN_" + language.toUpperCase()));
+    }
+    DataList dataList = new DataList();
+    DataListUtil.addColumnWithOneRow(dataList, "title", segments.toString());
+    return new ServiceData().setDataList(dataList.setRecords(1));
   }
 
   /**
@@ -358,6 +377,7 @@ public class LiteralsService extends ServiceConfig {
       .map(global -> new Literal()
         .setValue(StringUtil.parseLocale(global))
         .setKey(codeLang)
+        .setIsoCode(codeLang.split("-")[0].toUpperCase())
         .setCode(code))
       .collect(Collectors.toList()));
   }

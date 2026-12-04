@@ -7,6 +7,7 @@ import { getIconNode, translateLabel } from "../utilities";
 import { translateKey } from "../utilities/labels";
 import useComponent from "./useComponent";
 import { groupSuggestions } from "../utilities/suggest";
+import { getModelValues } from "../utilities/components";
 
 // Separator between the group and the rest of a label ("Users · Read")
 const GROUP_SEPARATOR = " · ";
@@ -74,13 +75,14 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
 
   // --- Obtener datos de Redux si hay id ---
   const reduxData = id ? {
-    model: component.model ?? { values: [] },
     attributes: component.attributes ?? {},
     validationRules: component.validationRules ?? {}
   } : {};
 
   const address = propAddress || reduxAddress;
-  const model = propModel || reduxData.model || { values: [] };
+  // A component without model has no values (#1033)
+  const sourceModel = propModel || (id ? component.model : undefined);
+  const model = useMemo(() => ({ ...sourceModel, values: getModelValues(sourceModel) }), [sourceModel]);
   const attributes = propAttrs || reduxData.attributes || {};
   const validationRules = reduxData.validationRules || {};
 
@@ -102,7 +104,7 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
         ...(isDisabled(disabled) ? { disabled: true } : {})
       };
     };
-    const values = model?.values || [];
+    const values = model.values;
     const groups = groupSuggestions(values, key => translateLabel(key, t));
     return groups
       ? {
@@ -134,12 +136,13 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
 
   // --- onChange ---
   const onChange = useCallback((e) => {
-    const value = e.value ?? e.target?.value;
     if (multiple) {
-      const selectedCodes = value.map(v => v.code);
-      const values = model.values.map(v => ({ ...v, selected: selectedCodes.includes(v.value) }));
+      const selectedCodes = new Set((e.value ?? e.target.value).map(v => v.code));
+      const values = model.values.map(v => ({ ...v, selected: selectedCodes.has(v.value) }));
       dispatch(updateModelWithDependencies(address, { values }));
     } else {
+      // A null value is an option without value (#1035): only a missing one (the clear button) reads the target
+      const value = e.value !== undefined ? e.value : e.target?.value;
       dispatch(updateModelWithDependencies(address, {
         values: model.values.map(v => ({
           ...v,

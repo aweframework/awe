@@ -54,3 +54,39 @@
     white-space: nowrap;
   }
 }
+
+// Status line (#1014): a row of a page with a muted text, a value (a text-view with style="no-label", in the monospace
+// font) and a small button, one after the other on the left under the screen title. Same class as the React engine (Tag.less)
+.awe-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  // The text, the path and the Change button share their text baseline, whatever the height of each box
+  align-items: baseline;
+  gap: var(--awe-space-2);
+  padding: var(--awe-space-1) var(--awe-space-2);
+
+  > .text-muted {
+    font-size: var(--awe-font-size-sm);
+    color: var(--awe-color-text-muted);
+  }
+
+  .criterion {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .criterion .input {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .text-value {
+    font-family: var(--awe-font-family-monospace);
+    font-size: var(--awe-font-size-sm);
+    color: var(--awe-color-text);
+  }
+}

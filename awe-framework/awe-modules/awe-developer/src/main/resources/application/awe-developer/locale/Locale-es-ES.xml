@@ -11,6 +11,7 @@
   <locale name="BUTTON_DEVELOPER_SWITCH_LANGUAGES" value="Intercambiar idiomas"/>
   <locale name="BUTTON_TRANSLATE" value="Traducir"/>
   <locale name="COLUMN_CODE" value="Código"/>
+  <locale name="COLUMN_LANG_CODE" value="Cód."/>
   <locale name="COLUMN_LANGUAGE" value="Idioma"/>
   <locale name="COLUMN_LOCAL" value="Literal"/>
   <locale name="CONFIRM_MESSAGE_DELETE_LITERAL" value="El literal se elimina de todos los idiomas y se actualizan los ficheros de locale. No se puede deshacer."/>
@@ -37,11 +38,13 @@
   <locale name="OK_TITLE_LOCAL_UPDATED" value="Literal actualizado correctamente"/>
   <locale name="OK_TITLE_NEW_LOCAL" value="Nuevo literal generado"/>
   <locale name="OK_TITLE_REMOVED_LOCAL" value="Literal eliminado con éxito"/>
+  <locale name="PARAMETER_FORMAT" value="Formato"/>
   <locale name="PARAMETER_NEW_PATH" value="Nueva carpeta"/>
   <locale name="PARAMETER_PATH" value="Carpeta actual"/>
   <locale name="PERMISSION_RESOURCE_DEVELOPER" value="Herramientas de desarrollo"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY" value="No hay literales"/>
   <locale name="SCREEN_TEXT_LITERALS_EMPTY_TEXT" value="Cambie la búsqueda o el idioma, o añada un literal."/>
+  <locale name="SCREEN_TEXT_EDIT_TRANSLATION" value="Editar traducción"/>
   <locale name="SCREEN_TEXT_LOCALE_PATH" value="Los ficheros de locale se escriben en"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY" value="Ningún literal seleccionado"/>
   <locale name="SCREEN_TEXT_TRANSLATIONS_EMPTY_TEXT" value="Seleccione un literal para ver y editar sus traducciones."/>

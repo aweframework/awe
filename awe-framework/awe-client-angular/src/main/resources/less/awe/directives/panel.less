@@ -51,8 +51,10 @@
   border: var(--awe-border-width) solid var(--awe-color-border);
 }
 
-// Windows side by side (a row with expandible="horizontal"): one layout gap apart, as the windows of a column
-.expandible-horizontal > .panel + .panel:not(.maximized) {
+// Windows side by side (a row with expandible="horizontal"), or a window beside a column of windows: one layout gap
+// apart, as the windows of a column
+.expandible-horizontal > .panel + .panel:not(.maximized),
+.expandible-horizontal > .panel + .expandible-vertical {
   margin-inline-start: var(--awe-layout-gap);
 }
 

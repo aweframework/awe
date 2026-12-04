@@ -77,6 +77,62 @@
   color: var(--awe-color-field-label);
 }
 
+/* A row of fields with their actions (the selects of a language pair with a swap and a Translate button): compact and
+   left aligned, each field a fixed width and the buttons their natural one, lined up with the bottom of the fields */
+.awe-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--awe-space-2);
+}
+
+.awe-field-row > .field {
+  flex: 0 1 calc(var(--awe-space-16) * 3);
+  width: auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.awe-field-row > .awe-button-spaced,
+.awe-field-row > button {
+  flex: none;
+  margin: 0;
+}
+
+/* A criterion that expands (style="expand" in a vertical expandible, the text of an editor card): its control takes the
+   height left under the label, a textarea or the markdown editor fills it and scrolls inside */
+.field.expand {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.field.expand > div:not(.block) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.field.expand > div:not(.block) > textarea {
+  flex: 1 1 0;
+  min-height: 0;
+  resize: none;
+}
+
+.field.expand > div:not(.block) > [data-pc-name="editor"] {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.field.expand .ql-container {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
 .required label:after,
 .required .p-placeholder:after {
   content: " *";
@@ -309,19 +365,23 @@
   }
 }
 
-/* Button radio and button checkbox: a segmented control whose segments wrap instead of clipping */
-.field .p-selectbutton.p-buttonset {
+/* Button radio and button checkbox: a segmented control whose segments wrap instead of clipping. PrimeReact 10 renders
+   the select button as p-button-group (p-buttonset is the class of older versions, kept by the grid column) */
+.field .p-selectbutton.p-buttonset,
+.field .p-selectbutton.p-button-group {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--awe-space-0-5);
   max-width: 100%;
   padding: var(--awe-space-0-5);
   background: var(--awe-segmented-track);
-  border: var(--awe-border-width) solid var(--awe-segmented-border);
+  // A track without a visible border, as in the design: the selected segment is told by its background and its shadow
+  border: var(--awe-border-width) solid transparent;
   border-radius: var(--awe-radius-md);
 }
 
-.field .p-selectbutton.p-buttonset .p-button {
+.field .p-selectbutton.p-buttonset .p-button,
+.field .p-selectbutton.p-button-group .p-button {
   flex: 1 0 auto;
   justify-content: center;
   height: calc(var(--awe-size-control) - 2 * (var(--awe-space-0-5) + 1px));
@@ -341,25 +401,30 @@
   gap: var(--awe-space-1-5);
 }
 
-.field .p-selectbutton.p-buttonset .p-button:not(.p-disabled):not(.p-highlight):hover {
+.field .p-selectbutton.p-buttonset .p-button:not(.p-disabled):not(.p-highlight):hover,
+.field .p-selectbutton.p-button-group .p-button:not(.p-disabled):not(.p-highlight):hover {
   color: var(--awe-segmented-hover-text);
   background: transparent;
   border-color: transparent;
 }
 
-.field .p-selectbutton.p-buttonset .p-button.p-highlight {
+.field .p-selectbutton.p-buttonset .p-button.p-highlight,
+.field .p-selectbutton.p-button-group .p-button.p-highlight {
   font-weight: var(--awe-font-weight-semibold);
   color: var(--awe-segmented-selected-text);
   background: var(--awe-segmented-selected);
-  border-color: var(--awe-segmented-selected-border);
+  // The soft border of the track and not --awe-segmented-selected-border (a dark outline), as in the design
+  border-color: var(--awe-segmented-border);
   box-shadow: var(--awe-shadow-sm);
 }
 
-.field .p-selectbutton.p-buttonset .p-button .p-button-label {
+.field .p-selectbutton.p-buttonset .p-button .p-button-label,
+.field .p-selectbutton.p-button-group .p-button .p-button-label {
   font-weight: inherit;
 }
 
-.field .p-selectbutton.p-buttonset.p-invalid {
+.field .p-selectbutton.p-buttonset.p-invalid,
+.field .p-selectbutton.p-button-group.p-invalid {
   border-color: var(--awe-color-field-border-invalid);
 }
 

@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { getIconCode, translateLabel } from "../utilities";
-import { classNames } from "../utilities/components";
+import { classNames, getModelValues } from "../utilities/components";
 import { PickList } from "primereact/picklist";
 import "./AwePicklist.less";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,9 @@ function AwePicklist(props) {
 
   const { id } = props;
   const { t } = useTranslation();
-  const { address, attributes = {}, model = { values: [] } } = useComponentState(id);
+  const { address, attributes = {}, model } = useComponentState(id);
+  // A component without model has no values (#1033)
+  const values = getModelValues(model);
   const dispatch = useDispatch();
 
   const onChange = useCallback((e) => {
@@ -56,8 +58,8 @@ function AwePicklist(props) {
   return <div className={classes} criterion-id={id}>
     <PickList
       dataKey="value"
-      source={model.values.filter(v => !v.selected)}
-      target={model.values.filter(v => v.selected)}
+      source={values.filter(v => !v.selected)}
+      target={values.filter(v => v.selected)}
       onChange={onChange}
       showSourceControls={false}
       showTargetControls={false}

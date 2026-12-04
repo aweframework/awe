@@ -113,4 +113,16 @@ describe('awe-react-client/test/js/components/AweTagListTest.jsx', () => {
     const root = container.querySelector('#tag1');
     expect(root.className).toContain('hidden');
   });
+
+  // A tag list without model renders no rows instead of looping on a new empty list every render (#1033)
+  it.each([["no model", undefined], ["a model without values", {}]])('renders with %s', (_, model) => {
+    const state = baseState();
+    const {model: _stored, ...tag} = state.components.tag1;
+    state.components = {tag1: model === undefined ? tag : {...tag, model}};
+
+    const {container} = renderWithProviders(<AweTagList id="tag1" elementList={[{type: 'div', text: 'x'}]}/>,
+      {preloadedState: state});
+
+    expect(container.querySelector('#tag1')).not.toBeNull();
+  });
 });

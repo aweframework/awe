@@ -28,12 +28,16 @@
     <field id="key" alias="idio" />
     <field id="value" alias="lite" />
     <field id="code" alias="code" />
+    <field id="isoCode" alias="LanCod" />
     <computed format="[idio]" alias="LanTxt" translate="Lan" />
-    <compound alias="LanImg">
-      <computed format="images/flags/[idio].svg" alias="image" />
-      <computed format="[LanTxt]" alias="label" />
-    </compound>
+    <computed format="neutral" alias="LanTon" />
     <variable id="code" type="STRING" name="cod.selected" />
+  </query>
+
+  <!-- Title of the editor of the selected translation -->
+  <query id="GetTraTit" permission="developer.read" service="GetTraTit" cacheable="false">
+    <field id="title" />
+    <variable id="language" type="STRING" name="idio.selected" />
   </query>
 
   <!-- Get selected local service -->

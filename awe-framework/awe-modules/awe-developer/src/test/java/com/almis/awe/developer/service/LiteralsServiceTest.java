@@ -258,7 +258,22 @@ class LiteralsServiceTest {
     ServiceData serviceData = literalsService.getTranslationList("TEXT");
     assertEquals(AnswerType.OK, serviceData.getType());
     assertEquals(3, serviceData.getDataList().getRows().size());
+    assertEquals("ES", DataListUtil.getData(serviceData.getDataList(), 0, "isoCode"));
+    assertEquals("EN", DataListUtil.getData(serviceData.getDataList(), 1, "isoCode"));
     log.info(serviceData.getDataList().toString());
+  }
+
+  /**
+   * The title of the editor: the label in strong and the language of the selected translation
+   */
+  @Test
+  void getTranslationTitle() {
+    doReturn(aweElements).when(context).getBean(AweElements.class);
+    when(aweElements.getLocaleWithLanguage(anyString(), eq(null))).thenReturn("Text");
+    String selected = DataListUtil.getData(literalsService.getTranslationTitle("fr-FR").getDataList(), 0, "title");
+    String none = DataListUtil.getData(literalsService.getTranslationTitle(null).getDataList(), 0, "title");
+    assertEquals("[{\"text\":\"Text\",\"strong\":true},{\"text\":\" · Text\"}]", selected);
+    assertEquals("[{\"text\":\"Text\",\"strong\":true}]", none);
   }
 
   /**
