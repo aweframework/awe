@@ -5,13 +5,13 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-parent</artifactId>
-    <version>5.0.4-SNAPSHOT</version>
+    <version>5.0.3-SNAPSHOT</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
   <groupId>com.almis.awe</groupId>
   <artifactId>awe-framework</artifactId>
-  <version>5.0.4-SNAPSHOT</version>
+  <version>5.0.3-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>AWE Framework (V${project.version})</name>
   <description>AWE Framework Build</description>
