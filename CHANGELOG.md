@@ -1,3 +1,15 @@
+# Release notes for AWE 5.0.3
+*04/12/2026*
+ 
+🐛 Bug fixes:
+- fix(awe-generic-screens): load the access tree when the user arrives with the access window (#1037). [MR #1412](https://gitlab.com/aweframework/awe/-/merge_requests/1412) (Pablo Vidal Otero)
+- perf(awe-controller): evaluate the access cascade without rescanning the menu for every rule (#1036). [MR #1411](https://gitlab.com/aweframework/awe/-/merge_requests/1411) (Pablo Vidal Otero)
+- fix(awe-client-react): a criterion without model renders empty instead of breaking the screen (#1033). [MR #1410](https://gitlab.com/aweframework/awe/-/merge_requests/1410) (Pablo Vidal Otero)
+- fix(awe-client-react): a non-optional select whose first option has no value no longer loops (#1035). [MR #1409](https://gitlab.com/aweframework/awe/-/merge_requests/1409) (Pablo Vidal Otero)
+- fix(awe-controller): use the configured menu files instead of the default names (#1034). [MR #1408](https://gitlab.com/aweframework/awe/-/merge_requests/1408) (Pablo Vidal Otero)
+- chore(awe-testing): check the API compatibility of awe-testing against 5.0.2. [MR #1407](https://gitlab.com/aweframework/awe/-/merge_requests/1407) (Pablo Vidal Otero)
+- fix(awe-developer): literal manager translation editor as in the design, editor sync fixes (#1014). [MR #1406](https://gitlab.com/aweframework/awe/-/merge_requests/1406) (Pablo Javier García Mora)
+
 # Release notes for AWE 5.0.2
 *01/12/2026*
  
