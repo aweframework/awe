@@ -2,6 +2,8 @@
 *04/12/2026*
  
 🐛 Bug fixes:
+- chore(release): remove the 5.0.3 CHANGELOG section of the cancelled release. [MR #1414](https://gitlab.com/aweframework/awe/-/merge_requests/1414) (Pablo Vidal Otero)
+- fix(deps): update dompurify and ws in the React client and redo 5.0.3 [security]. [MR #1413](https://gitlab.com/aweframework/awe/-/merge_requests/1413) (Pablo Vidal Otero)
 - fix(awe-generic-screens): load the access tree when the user arrives with the access window (#1037). [MR #1412](https://gitlab.com/aweframework/awe/-/merge_requests/1412) (Pablo Vidal Otero)
 - perf(awe-controller): evaluate the access cascade without rescanning the menu for every rule (#1036). [MR #1411](https://gitlab.com/aweframework/awe/-/merge_requests/1411) (Pablo Vidal Otero)
 - fix(awe-client-react): a criterion without model renders empty instead of breaking the screen (#1033). [MR #1410](https://gitlab.com/aweframework/awe/-/merge_requests/1410) (Pablo Vidal Otero)
