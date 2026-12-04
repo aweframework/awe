@@ -50,7 +50,7 @@
     "@stomp/stompjs": "7.5.0",
     "animate.css": "4.1.1",
     "classnames": "2.5.1",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.1",
     "downloadjs": "1.4.7",
     "echarts": "6.1.0",
     "font-awesome": "4.7.0",
