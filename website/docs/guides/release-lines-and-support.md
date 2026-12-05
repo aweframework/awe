@@ -41,7 +41,8 @@ from `develop`/`master`.
 | Job / area | `develop` | `master` | `support/4.x` | Merge request |
 |---|---|---|---|---|
 | Build, unit/DB/frontend tests, javadoc | yes | yes | yes | yes |
-| `Security · Dependencies` | yes | yes | yes | yes |
+| `Security · Dependencies` | yes (also in the nightly scheduled pipeline) | yes | yes | yes |
+| `Security · npm · React` | yes (also in the nightly scheduled pipeline) | yes | yes | only when it changes the React client or the accepted advisories |
 | Merge request title lint (blocking) and size warning | no | no | no | yes |
 | Playwright browser integration tests | yes (Firefox: nightly scheduled pipeline only) | yes | no | yes (Chromium only, suites of the changed engine) |
 | Selenium browser integration tests | weekly scheduled pipeline only | yes | yes | no |
@@ -70,14 +71,16 @@ fails the job, and a job is retried only when the runner fails (not on a test fa
   (`awe-framework/awe-client-react`) skips the AngularJS jobs, and one that changes only the AngularJS client skips
   the React jobs. The Firefox jobs and their browser cache job run on `master` and, on `develop`, only in the
   pipelines of the **"Nightly Firefox" pipeline schedule**, which must set the variable `FIREFOX_NIGHTLY=true`
-  (CI/CD, Schedules). That pipeline runs only `Build · Maven`, `Build · Firefox cache` and the eight
-  Firefox jobs; an ordinary push to `develop` does not run them.
+  (CI/CD, Schedules). That pipeline runs only `Build · Maven`, `Build · Firefox cache`, the eight
+  Firefox jobs and the dependency security jobs (`Security · npm · React`, `Security · Dependencies`), so a new
+  high or critical advisory fails `develop` within a day instead of in the next release pipeline; an ordinary push
+  to `develop` does not run the Firefox jobs.
 - **Selenium** (jobs named `Selenium · <engine> · Chrome · <suite>` and `Selenium · <engine> · Firefox · <suite>`,
   each one against the AngularJS and the React application) runs on
   `master`, on `support/*` and in the pipelines of the **"Weekly Check" pipeline schedule on
   `develop`**. It does not run on merge requests or on an ordinary push to `develop`. The schedule
   is a project setting in GitLab (CI/CD, Schedules), not a file of the repository; the "Renovate"
-  schedule runs only the Renovate job, and the "Nightly Firefox" schedule only the Firefox Playwright jobs.
+  schedule runs only the Renovate job, and the "Nightly Firefox" schedule only the Firefox Playwright jobs and the dependency security jobs.
 
 Each tool runs the same four suite groups twice: against the AngularJS test application
 (`awe-tests/awe-boot`) and against the React engine test application (`awe-tests/awe-boot-react`).
@@ -349,8 +352,9 @@ The same commands verify `awe-boot-react`. The SBOM attached to both images is t
 
 Scanners run at different points in the pipeline:
 
-- **Dependency scanning** (`Security · Dependencies`) runs on merge requests
-  and on `develop`/`master`/`support/*` branch pipelines, as before.
+- **Dependency scanning** (`Security · Dependencies` for Maven, `Security · npm · React` for the React client) runs on
+  merge requests and on `develop`/`master`/`support/*` branch pipelines, and every night in the "Nightly Firefox"
+  scheduled pipeline of `develop`, so an advisory published after the last push is detected within a day.
 - **Secret detection** (`Security · Secrets`) runs on every merge request and every branch
   pipeline.
 - **Container scanning** (`container_scanning`) runs on `develop`, `master` and

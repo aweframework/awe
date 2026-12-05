@@ -138,8 +138,8 @@ stages:
 ##############################
 
 # A pipeline schedule that sets RENOVATE_RUN=true runs only the "Renovate" job, and one that sets FIREFOX_NIGHTLY=true (the
-# "Nightly Firefox" schedule of develop) runs only the Playwright Firefox suites, their browser cache job and "Build · Maven",
-# whose artifacts they need (see .if-firefox-nightly). Every other job selects itself through the anchors below and excludes
+# "Nightly Firefox" schedule of develop) runs only the Playwright Firefox suites, their browser cache job, "Build · Maven",
+# whose artifacts they need, and the dependency security jobs (see .if-firefox-nightly). Every other job selects itself through the anchors below and excludes
 # both variables here, so the regular "Weekly Check" schedule (which sets neither) still runs the full pipeline.
 .if-default: &if-default
   if: '$RENOVATE_RUN != "true" && $FIREFOX_NIGHTLY != "true" && ($CI_COMMIT_REF_NAME == "master" || $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME =~ /^support\// || $CI_MERGE_REQUEST_IID)'
@@ -154,7 +154,8 @@ stages:
 .if-tag: &if-tag
   if: '$CI_COMMIT_TAG'
 # The "Nightly Firefox" pipeline schedule of develop (CI/CD > Schedules, a project setting: it must set the variable
-# FIREFOX_NIGHTLY=true). Only the Firefox Playwright suites, their browser cache job and "Build · Maven" select it
+# FIREFOX_NIGHTLY=true). Only the Firefox Playwright suites, their browser cache job, "Build · Maven" and the dependency
+# security jobs ("Security · npm · React", "Security · Dependencies") select it: a new advisory fails develop within a day
 .if-firefox-nightly: &if-firefox-nightly
   if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_NAME == "develop" && $FIREFOX_NIGHTLY == "true"'
 
@@ -280,7 +281,7 @@ stages:
 #   - Selenium (the jobs named "Selenium · <engine> · <Chrome|Firefox> · <suite>") runs on support/* only: develop and master (including
 #     the "Weekly Check" schedule of develop) run the Playwright suites alone. The "Renovate" schedule sets RENOVATE_RUN=true and runs only the Renovate job.
 # The "Nightly Firefox" schedule (CI/CD > Schedules, on develop, with the variable FIREFOX_NIGHTLY=true) runs only "Build · Maven",
-# "Build · Firefox cache" and the Firefox Playwright suites: no Sonar, no package, no deploy. Without that schedule the
+# "Build · Firefox cache", the Firefox Playwright suites and the dependency security jobs: no Sonar, no package, no deploy. Without that schedule the
 # Firefox suites run on master only.
 .rules-playwright: &rules-playwright   # "Build · Chromium cache": any code change, for Unit · Java and the suites of both engines
   - <<: *if-mr-code
@@ -611,6 +612,7 @@ Security · npm · React:
       changes:
         - .gitlab/dependency-scanning-accepted.txt
     - <<: *if-branches
+    - <<: *if-firefox-nightly
 
 ##############################
 # Build stage
@@ -1804,6 +1806,7 @@ Security · Dependencies:
   rules:
     - <<: *if-mr-code
     - <<: *if-branches
+    - <<: *if-firefox-nightly
   dependencies: ["Build · Maven"]
   needs:
     - job: Build · Maven
