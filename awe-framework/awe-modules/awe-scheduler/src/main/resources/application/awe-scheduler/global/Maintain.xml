@@ -1138,12 +1138,11 @@
       <field id="IdeTsk" variable="taskId"/>
       <field id="ExeTsk" variable="taskExecution"/>
       <field id="ExtRef" variable="externalReference"/>
-      <field id="DfrDat" variable="acceptedDate"/>
+      <constant id="DfrDat" type="SYSTEM_TIMESTAMP"/>
       <field id="DueDat" variable="dueDate"/>
       <variable id="taskId" type="INTEGER" name="taskId" />
       <variable id="taskExecution" type="INTEGER" name="taskExecution" />
       <variable id="externalReference" type="STRING" name="externalReference" />
-      <variable id="acceptedDate" type="TIMESTAMP" name="acceptedDate" />
       <variable id="dueDate" type="TIMESTAMP" name="dueDate" />
     </insert>
   </target>
@@ -1292,7 +1291,7 @@
   <target name="updateDeferredCompletion" server-only="true">
     <update>
       <table id="AweSchExeExt" />
-      <field id="CmpDat" variable="completionDate"/>
+      <constant id="CmpDat" type="SYSTEM_TIMESTAMP"/>
       <field id="CmpSrc" variable="completionSource"/>
       <where>
         <and>
@@ -1302,7 +1301,6 @@
       </where>
       <variable id="taskId" type="INTEGER" name="taskId" />
       <variable id="taskExecution" type="INTEGER" name="taskExecution" />
-      <variable id="completionDate" type="TIMESTAMP" name="completionDate" />
       <variable id="completionSource" type="STRING" name="completionSource" />
     </update>
   </target>

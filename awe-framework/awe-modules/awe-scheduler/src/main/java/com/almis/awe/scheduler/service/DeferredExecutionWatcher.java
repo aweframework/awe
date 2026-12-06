@@ -7,7 +7,6 @@ import com.almis.awe.scheduler.enums.TaskStatus;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -64,7 +63,7 @@ public class DeferredExecutionWatcher {
    */
   public void sweep() {
     try {
-      for (DeferredExecution overdue : taskDAO.getRunningDeferredExecutions(null, Instant.now())) {
+      for (DeferredExecution overdue : taskDAO.getOverdueDeferredExecutions()) {
         interrupt(overdue);
       }
     } catch (Exception exc) {

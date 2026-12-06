@@ -58,8 +58,8 @@ class DeferredExecutionRepositoryTest {
   }
 
   @Test
-  void insertStoresTheReferenceAndTheDatesOfTheExecution() throws AWException {
-    repository.insert(3, 7, "job-77", NOW, NOW.plusSeconds(60));
+  void insertStoresTheReferenceAndTheDueDateOfTheExecution() throws AWException {
+    repository.insert(3, 7, "job-77", NOW.plusSeconds(60));
 
     ArgumentCaptor<ObjectNode> captor = ArgumentCaptor.forClass(ObjectNode.class);
     verify(maintainService).launchPrivateMaintain(eq("insertDeferredExecution"), captor.capture());
@@ -67,13 +67,13 @@ class DeferredExecutionRepositoryTest {
     assertThat(parameters.get("taskId").asInt()).isEqualTo(3);
     assertThat(parameters.get("taskExecution").asInt()).isEqualTo(7);
     assertThat(parameters.get("externalReference").asText()).isEqualTo("job-77");
-    assertThat(parameters.get("acceptedDate").asText()).startsWith("13/11/2026");
+    assertThat(parameters.has("acceptedDate")).as("accepted now, in the database clock").isFalse();
     assertThat(parameters.get("dueDate").asText()).startsWith("13/11/2026");
   }
 
   @Test
-  void completeStoresTheSourceAndTheDateOfTheClose() throws AWException {
-    repository.complete(3, 7, CompletionSource.DEADLINE, NOW);
+  void completeStoresTheSourceOfTheClose() throws AWException {
+    repository.complete(3, 7, CompletionSource.DEADLINE);
 
     ArgumentCaptor<ObjectNode> captor = ArgumentCaptor.forClass(ObjectNode.class);
     verify(maintainService).launchPrivateMaintain(eq("updateDeferredCompletion"), captor.capture());
@@ -81,7 +81,7 @@ class DeferredExecutionRepositoryTest {
     assertThat(parameters.get("taskId").asInt()).isEqualTo(3);
     assertThat(parameters.get("taskExecution").asInt()).isEqualTo(7);
     assertThat(parameters.get("completionSource").asText()).isEqualTo("DEADLINE");
-    assertThat(parameters.get("completionDate").asText()).startsWith("13/11/2026");
+    assertThat(parameters.has("completionDate")).as("closed now, in the database clock").isFalse();
   }
 
   @Test
@@ -98,21 +98,29 @@ class DeferredExecutionRepositoryTest {
   }
 
   @Test
-  void findRunningFiltersByTaskAndDueDateOnlyWhenGiven() throws AWException {
+  void findRunningFiltersByTaskOnlyWhenGiven() throws AWException {
     given(queryService.launchPrivateQuery(eq("getRunningDeferredExecutions"), any(ObjectNode.class)))
       .willReturn(rows(List.of(row(3, 7))));
 
-    assertThat(repository.findRunning(3, NOW)).hasSize(1);
-    repository.findRunning(null, null);
+    assertThat(repository.findRunning(3)).hasSize(1);
+    repository.findRunning(null);
 
     ArgumentCaptor<ObjectNode> parameters = ArgumentCaptor.forClass(ObjectNode.class);
     verify(queryService, times(2)).launchPrivateQuery(eq("getRunningDeferredExecutions"), parameters.capture());
-    ObjectNode filtered = parameters.getAllValues().get(0);
-    assertThat(filtered.get("taskId").asInt()).isEqualTo(3);
-    assertThat(filtered.get("limitDate").asText()).startsWith("13/11/2026");
-    ObjectNode all = parameters.getAllValues().get(1);
-    assertThat(all.has("taskId")).isFalse();
-    assertThat(all.has("limitDate")).isFalse();
+    assertThat(parameters.getAllValues().get(0).get("taskId").asInt()).isEqualTo(3);
+    assertThat(parameters.getAllValues().get(1).has("taskId")).isFalse();
+  }
+
+  @Test
+  void findOverdueComparesTheDueDateInTheDatabaseWithoutADateOfThisJvm() throws AWException {
+    given(queryService.launchPrivateQuery(eq("getOverdueDeferredExecutions"), any(ObjectNode.class)))
+      .willReturn(rows(List.of(row(3, 7))));
+
+    assertThat(repository.findOverdue()).extracting(DeferredExecution::getExecutionId).containsExactly(7);
+
+    ArgumentCaptor<ObjectNode> parameters = ArgumentCaptor.forClass(ObjectNode.class);
+    verify(queryService).launchPrivateQuery(eq("getOverdueDeferredExecutions"), parameters.capture());
+    assertThat(parameters.getValue().has("limitDate")).isFalse();
   }
 
   private ServiceData rows(List<Map<String, CellData>> rows) {
