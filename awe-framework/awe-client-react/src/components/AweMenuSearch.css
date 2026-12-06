@@ -189,6 +189,16 @@
   width: auto;
 }
 
+/* Menu collapsed to the rail: the panel is an overlay next to the rail, at the window coordinates AweMenuSearch measures
+   from the search icon */
+.awe-menu-search-rail .awe-menu-search-panel {
+  position: fixed;
+  right: auto;
+  width: var(--awe-menu-flyout-width);
+  margin-top: 0;
+  margin-left: var(--awe-space-2);
+}
+
 /* Horizontal menu: an icon toggle at the right end of the bar */
 .awe-menu-search-horizontal {
   position: absolute;
