@@ -74,14 +74,26 @@ class QueriesXmlTest {
   }
 
   @Test
-  void runningDeferredExecutionsAreFilteredByTaskAndDueDateOnlyWhenGiven() throws IOException {
+  void runningDeferredExecutionsAreFilteredByTaskOnlyWhenGiven() throws IOException {
     String query = query(readDescriptor(), "getRunningDeferredExecutions");
 
     assertTrue(query.contains("<join type=\"INNER\">"));
     assertTrue(query.contains("<filter left-field=\"Sta\" left-table=\"Exe\" condition=\"eq\" right-variable=\"status\"/>"));
     assertTrue(query.contains("<variable id=\"status\" type=\"INTEGER\" value=\"4\"/>"));
     assertTrue(query.contains("right-variable=\"taskId\" optional=\"true\"/>"));
-    assertTrue(query.contains("<filter left-field=\"DueDat\" left-table=\"Ext\" condition=\"lt\" right-variable=\"limitDate\" optional=\"true\"/>"));
+    assertFalse(query.contains("DueDat\" left-table=\"Ext\" condition"), "the overdue ones have their own query");
+  }
+
+  @Test
+  void overdueDeferredExecutionsCompareTheDueDateWithTheDatabaseClock() throws IOException {
+    String query = query(readDescriptor(), "getOverdueDeferredExecutions");
+
+    // The due date is computed from the database clock, so "now" has to be the database clock too (#1040)
+    assertTrue(query.contains("<join type=\"INNER\">"));
+    assertTrue(query.contains("<filter left-field=\"Sta\" left-table=\"Exe\" condition=\"eq\" right-variable=\"status\"/>"));
+    assertTrue(query.contains("<variable id=\"status\" type=\"INTEGER\" value=\"4\"/>"));
+    assertTrue(query.contains("<filter left-field=\"DueDat\" left-table=\"Ext\" condition=\"lt\" right-variable=\"now\"/>"));
+    assertTrue(query.contains("<variable id=\"now\" type=\"SYSTEM_TIMESTAMP\"/>"));
   }
 
   @Test

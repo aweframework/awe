@@ -1771,7 +1771,7 @@
     <variable id="taskExecution" type="INTEGER" name="taskExecution"/>
   </query>
 
-  <!-- Deferred executions that are still running, optionally of one task and optionally past a due date -->
+  <!-- Deferred executions that are still running, optionally of one task -->
   <query id="getRunningDeferredExecutions">
     <table id="AweSchExeExt" alias="Ext"/>
     <field id="IdeTsk" alias="taskId" table="Ext"/>
@@ -1790,11 +1790,35 @@
       <and>
         <filter left-field="Sta" left-table="Exe" condition="eq" right-variable="status"/>
         <filter left-field="IdeTsk" left-table="Ext" condition="eq" right-variable="taskId" optional="true"/>
-        <filter left-field="DueDat" left-table="Ext" condition="lt" right-variable="limitDate" optional="true"/>
       </and>
     </where>
     <variable id="taskId" type="INTEGER" name="taskId"/>
-    <variable id="limitDate" type="TIMESTAMP" name="limitDate"/>
+    <variable id="status" type="INTEGER" value="4"/>
+  </query>
+
+  <!-- Deferred executions that are still running past their due date. The due date comes from the database clock
+       (start of the execution plus the timeout), so it is compared with the database clock too (#1040) -->
+  <query id="getOverdueDeferredExecutions">
+    <table id="AweSchExeExt" alias="Ext"/>
+    <field id="IdeTsk" alias="taskId" table="Ext"/>
+    <field id="ExeTsk" alias="executionId" table="Ext"/>
+    <field id="ExtRef" alias="externalReference" table="Ext"/>
+    <field id="DfrDat" alias="acceptedDate" table="Ext"/>
+    <field id="DueDat" alias="dueDate" table="Ext"/>
+    <join type="INNER">
+      <table id="AweSchExe" alias="Exe"/>
+      <and>
+        <filter left-field="IdeTsk" left-table="Ext" condition="eq" right-field="IdeTsk" right-table="Exe"/>
+        <filter left-field="ExeTsk" left-table="Ext" condition="eq" right-field="ExeTsk" right-table="Exe"/>
+      </and>
+    </join>
+    <where>
+      <and>
+        <filter left-field="Sta" left-table="Exe" condition="eq" right-variable="status"/>
+        <filter left-field="DueDat" left-table="Ext" condition="lt" right-variable="now"/>
+      </and>
+    </where>
+    <variable id="now" type="SYSTEM_TIMESTAMP"/>
     <variable id="status" type="INTEGER" value="4"/>
   </query>
 

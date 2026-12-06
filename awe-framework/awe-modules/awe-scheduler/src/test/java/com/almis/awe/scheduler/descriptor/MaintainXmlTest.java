@@ -161,7 +161,7 @@ class MaintainXmlTest {
     assertTrue(target.contains("<field id=\"IdeTsk\" variable=\"taskId\"/>"));
     assertTrue(target.contains("<field id=\"ExeTsk\" variable=\"taskExecution\"/>"));
     assertTrue(target.contains("<field id=\"ExtRef\" variable=\"externalReference\"/>"));
-    assertTrue(target.contains("<field id=\"DfrDat\" variable=\"acceptedDate\"/>"));
+    assertTrue(target.contains("<constant id=\"DfrDat\" type=\"SYSTEM_TIMESTAMP\"/>"), "database clock (#1040)");
     assertTrue(target.contains("<field id=\"DueDat\" variable=\"dueDate\"/>"));
   }
 
@@ -175,7 +175,7 @@ class MaintainXmlTest {
       assertTrue(target.contains("<filter left-field=\"IdeTsk\" condition=\"eq\" right-variable=\"taskId\"/>"));
       assertTrue(target.contains("<filter left-field=\"ExeTsk\" condition=\"eq\" right-variable=\"taskExecution\"/>"));
     }
-    assertTrue(completion.contains("<field id=\"CmpDat\" variable=\"completionDate\"/>"));
+    assertTrue(completion.contains("<constant id=\"CmpDat\" type=\"SYSTEM_TIMESTAMP\"/>"), "database clock (#1040)");
     assertTrue(completion.contains("<field id=\"CmpSrc\" variable=\"completionSource\"/>"));
     assertTrue(cancellation.contains("<field id=\"CncSta\" variable=\"cancellationStatus\"/>"));
     assertTrue(cancellation.contains("<field id=\"CncErr\" variable=\"cancellationError\"/>"));

@@ -141,11 +141,11 @@ public abstract class JobService extends ServiceConfig {
     try {
       int elapsedMs = (int) (System.currentTimeMillis() - execution.getInitialDate().getTime());
       if (result == null) {
-        log.info(getLocale(SCHEDULER_EXECUTION_LOG_COMPLETED_ABNORMALLY, TimeUtil.formatTime(elapsedMs, false)));
+        log.info(getLocale(SCHEDULER_EXECUTION_LOG_COMPLETED_ABNORMALLY, TimeUtil.formatTime(elapsedMs, elapsedMs < 1000)));
         return;
       }
       log.info(getLocale(SCHEDULER_EXECUTION_LOG_COMPLETED,
-        String.valueOf(result.getType()), TimeUtil.formatTime(elapsedMs, false),
+        String.valueOf(result.getType()), TimeUtil.formatTime(elapsedMs, elapsedMs < 1000),
         result.getMessage() == null ? "" : result.getMessage()));
     } catch (RuntimeException exc) {
       log.debug("[SCHEDULER][EXECUTION_LOG] Could not render the execution summary line", exc);
@@ -296,7 +296,7 @@ public abstract class JobService extends ServiceConfig {
     long timeout = task.getExecutionTimeout() != null ? task.getExecutionTimeout()
       : deferredDefaultTimeout.getSeconds();
     taskDAO.insertDeferredExecution(task.getTaskId(), execution.getExecutionId(),
-      SchedulerDeferred.externalReference(answer), Instant.now(), start.plusSeconds(timeout));
+      SchedulerDeferred.externalReference(answer), start.plusSeconds(timeout));
     taskDAO.changeStatus(task, execution, TaskStatus.JOB_RUNNING, SchedulerDeferred.description(answer));
     log.info("[SCHEDULER] Execution {} accepted, it finishes later", execution.getKey());
   }

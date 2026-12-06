@@ -142,7 +142,7 @@ public class TaskDAO extends ServiceConfig {
     this.configurationPresenter = new SchedulerConfigurationPresenter(queryService, queryUtil, this,
       Clock.systemDefaultZone());
     this.enginePresenter = new SchedulerEnginePresenter(queryService, queryUtil, this, Clock.systemDefaultZone(),
-      () -> deferredRepository.findRunning(null, null));
+      () -> deferredRepository.findRunning(null));
     this.parameterOverrides = new TaskParameterOverrides(this::getProperty);
     this.immediateLauncher = new TaskImmediateLauncher(taskRepository, executionRepository, parameterOverrides,
       this, flowRunRepository);
@@ -264,30 +264,28 @@ public class TaskDAO extends ServiceConfig {
   }
 
   /**
-   * Register an execution that was accepted and finishes later
+   * Register an execution that was accepted and finishes later (accepted now, in the database clock)
    *
    * @param taskId            Task id
    * @param executionId       Execution id
    * @param externalReference Opaque reference of the work in the external system (null when there is none)
-   * @param acceptedDate      Date the execution was accepted
-   * @param dueDate           Date from which the execution is overdue
+   * @param dueDate           Date from which the execution is overdue, in the database clock
    */
   public void insertDeferredExecution(Integer taskId, Integer executionId, String externalReference,
-                                      Instant acceptedDate, Instant dueDate) throws AWException {
-    deferredRepository.insert(taskId, executionId, externalReference, acceptedDate, dueDate);
+                                      Instant dueDate) throws AWException {
+    deferredRepository.insert(taskId, executionId, externalReference, dueDate);
   }
 
   /**
-   * Store who closed a deferred execution and when
+   * Store who closed a deferred execution (closed now, in the database clock)
    *
-   * @param taskId         Task id
-   * @param executionId    Execution id
-   * @param source         Who closed the execution
-   * @param completionDate Date the execution was closed
+   * @param taskId      Task id
+   * @param executionId Execution id
+   * @param source      Who closed the execution
    */
-  public void recordDeferredCompletion(Integer taskId, Integer executionId, CompletionSource source,
-                                       Instant completionDate) throws AWException {
-    deferredRepository.complete(taskId, executionId, source, completionDate);
+  public void recordDeferredCompletion(Integer taskId, Integer executionId, CompletionSource source)
+    throws AWException {
+    deferredRepository.complete(taskId, executionId, source);
   }
 
   /**
@@ -317,12 +315,20 @@ public class TaskDAO extends ServiceConfig {
   /**
    * Get the deferred executions that are still running
    *
-   * @param taskId    Task id to filter by, or null for every task
-   * @param dueBefore Only the executions whose due date is before this date, or null for all
+   * @param taskId Task id to filter by, or null for every task
    * @return Running deferred executions
    */
-  public List<DeferredExecution> getRunningDeferredExecutions(Integer taskId, Instant dueBefore) throws AWException {
-    return deferredRepository.findRunning(taskId, dueBefore);
+  public List<DeferredExecution> getRunningDeferredExecutions(Integer taskId) throws AWException {
+    return deferredRepository.findRunning(taskId);
+  }
+
+  /**
+   * Get the deferred executions that are still running past their due date, according to the database clock
+   *
+   * @return Overdue deferred executions
+   */
+  public List<DeferredExecution> getOverdueDeferredExecutions() throws AWException {
+    return deferredRepository.findOverdue();
   }
 
   /**

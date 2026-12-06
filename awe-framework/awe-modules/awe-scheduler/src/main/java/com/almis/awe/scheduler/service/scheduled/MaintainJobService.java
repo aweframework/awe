@@ -2,6 +2,7 @@ package com.almis.awe.scheduler.service.scheduled;
 
 import com.almis.awe.exception.AWException;
 import com.almis.awe.model.dto.ServiceData;
+import com.almis.awe.model.type.AnswerType;
 import com.almis.awe.model.util.data.QueryUtil;
 import com.almis.awe.rest.dto.LoginRequest;
 import com.almis.awe.rest.dto.LoginResponse;
@@ -24,7 +25,10 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -202,18 +206,54 @@ public class MaintainJobService extends JobService {
     log.info("Launching scheduler remote REST maintain call: {}/api/maintain/{}", remoteUrl, maintain);
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
-    String token = authenticateRequest();
-    if (token != null) {
-      headers.setBearerAuth(token);
-    }
-    if (execution.getTaskId() != null && execution.getExecutionId() != null) {
-      headers.set(TaskConstants.EXECUTION_KEY_HEADER, new ExecutionKey(execution.getTaskId(), execution.getExecutionId()).mdcKey());
-    }
+    try {
+      String token = authenticateRequest();
+      if (token != null) {
+        headers.setBearerAuth(token);
+      }
+      if (execution.getTaskId() != null && execution.getExecutionId() != null) {
+        headers.set(TaskConstants.EXECUTION_KEY_HEADER, new ExecutionKey(execution.getTaskId(), execution.getExecutionId()).mdcKey());
+      }
 
-    ResponseEntity<ServiceData> response = restTemplate.postForEntity(remoteUrl + "/api/maintain/{maintainId}",
-        new HttpEntity<>(requestParameter, headers), ServiceData.class, maintain);
+      ResponseEntity<ServiceData> response = restTemplate.postForEntity(remoteUrl + "/api/maintain/{maintainId}",
+          new HttpEntity<>(requestParameter, headers), ServiceData.class, maintain);
 
-    return response.getBody();
+      return response.getBody();
+    } catch (RestClientException exc) {
+      log.error("Remote maintain {} failed on {}", maintain, remoteUrl, exc);
+      throw toAWException(maintain, exc);
+    }
+  }
+
+  /**
+   * Convert an error of the remote AWE application into the error of the maintain: the answer of the remote
+   * application when it is an AWE answer, the HTTP status otherwise (#1041)
+   *
+   * @param maintain Maintain identifier
+   * @param exc      Remote call error
+   * @return Maintain error
+   */
+  private AWException toAWException(String maintain, RestClientException exc) {
+    if (!(exc instanceof HttpStatusCodeException httpError)) {
+      return new AWException(exc.getMessage(), exc);
+    }
+    String fallback = String.format("Remote maintain %s failed: %d %s", maintain, httpError.getStatusCode().value(),
+      httpError.getStatusText());
+    ServiceData answer = null;
+    try {
+      answer = mapper.readValue(httpError.getResponseBodyAsString(), ServiceData.class);
+    } catch (JacksonException parseError) {
+      log.debug("Remote maintain {} error answer is not an AWE answer", maintain, parseError);
+    }
+    if (answer == null || answer.getMessage() == null || answer.getMessage().isBlank()) {
+      return new AWException(fallback, exc);
+    }
+    AWException error = new AWException(answer.getTitle(), answer.getMessage(), exc);
+    // An HTTP error is never a successful answer: ServiceData defaults its type to OK, so keep ERROR then
+    if (answer.getType() != null && answer.getType() != AnswerType.OK) {
+      error.setType(answer.getType());
+    }
+    return error;
   }
 
   private String authenticateRequest() {

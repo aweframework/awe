@@ -300,6 +300,24 @@ class JobServiceTest {
   }
 
   @Test
+  void logExecutionSummaryRendersTheMillisecondsOfASubSecondExecution() {
+    TestJobService jobService = service();
+    TaskExecution execution = new TaskExecution().setTaskId(11).setExecutionId(24)
+      .setInitialDate(new Date(System.currentTimeMillis() - 300));
+    ServiceData result = new ServiceData().setType(AnswerType.OK).setMessage("All good");
+
+    ListAppender<ILoggingEvent> logAppender = attachListAppender();
+    try {
+      jobService.callLogExecutionSummary(execution, result);
+    } finally {
+      detachListAppender(logAppender);
+    }
+
+    String formatted = logAppender.list.get(0).getFormattedMessage();
+    assertTrue(formatted.matches(".*, \\d+ms, All good.*"), "elapsed must be rendered in ms: " + formatted);
+  }
+
+  @Test
   void logExecutionSummaryLogsOneInfoLineInsideTheMdcForAWarningOrErrorResult() {
     TestJobService jobService = service();
     TaskExecution execution = new TaskExecution().setTaskId(11).setExecutionId(23)
