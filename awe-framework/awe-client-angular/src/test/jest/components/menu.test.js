@@ -474,14 +474,19 @@ describe("components/menu.js", () => {
       expect(scope.search.open).toBe(false);
     });
 
-    it("ignores the shortcut when the vertical menu is collapsed", () => {
+    it("opens the search and focuses its input when the vertical menu is collapsed", () => {
       angular.element(document.body).addClass("mmc");
-      const {scope} = compileMenu({style: "vertical"});
+      const {element, scope} = compileMenu({style: "vertical"});
+      angular.element(document.body).append(element);
 
       const event = pressShortcut({ctrlKey: true});
+      refs.$rootScope.$digest();
 
-      expect(event.defaultPrevented).toBe(false);
-      expect(scope.search.open).toBe(false);
+      expect(scope.status.minimized).toBe(true);
+      expect(event.defaultPrevented).toBe(true);
+      expect(scope.search.open).toBe(true);
+      expect(document.activeElement).toBe(element.find(".awe-menu-search-input")[0]);
+      element.remove();
     });
 
     it("ignores the shortcut when the option search is disabled", () => {

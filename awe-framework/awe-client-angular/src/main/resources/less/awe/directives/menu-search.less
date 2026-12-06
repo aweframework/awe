@@ -306,3 +306,12 @@ awe-menu {
     display: none;
   }
 }
+
+// Vertical menu collapsed: the panel is an overlay next to the menu, at the window coordinates the menu measures from
+// the search icon
+.awe-menu-search-vertical.awe-menu-search-rail .awe-menu-search-panel {
+  position: fixed;
+  right: auto;
+  width: var(--awe-menu-flyout-width);
+  margin-left: var(--awe-space-2);
+}

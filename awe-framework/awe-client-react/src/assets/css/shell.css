@@ -531,14 +531,18 @@
 
   .layout-static-inactive .awe-menu-container-vertical .p-panelmenu-header .p-menuitem-text,
   .layout-static-inactive .awe-menu-container-vertical .p-panelmenu .p-panelmenu-header .p-panelmenu-header-link .p-submenu-icon,
-  .layout-static-inactive .awe-menu-search-toggle-label {
+  .layout-static-inactive .awe-menu-search-toggle-label,
+  .layout-static-inactive .awe-menu-search-kbd {
     display: none;
   }
 
-  /* As the prototype, the rail has no option search and its footer keeps only the button, turned to expand the menu */
-  .layout-static-inactive .awe-menu-search {
-    display: none;
+  /* The rail keeps the option search as its icon; its panel opens next to the rail (AweMenuSearch.css) */
+  .layout-static-inactive .awe-menu-search-vertical .awe-menu-search-toggle {
+    justify-content: center;
+    padding: 0;
   }
+
+  /* Its footer keeps only the button, turned to expand the menu */
 
   .layout-static-inactive .sidebar-footer {
     justify-content: center;
