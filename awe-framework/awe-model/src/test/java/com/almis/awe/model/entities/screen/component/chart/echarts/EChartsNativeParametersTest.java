@@ -137,6 +137,21 @@ class EChartsNativeParametersTest {
   }
 
   @Test
+  void aNativeMarkLineOfASeriesDrawsTheReferenceLinesOfItsAxis() {
+    ChartSerie bars = serie("c").type("column").parameterList(List.of(
+      echartsParameter("object", "markLine", null, parameter("boolean", "silent", "true"),
+        parameter("string", "symbol", "none"),
+        ChartParameter.builder().type("array").name("data").parameterList(List.of(
+          ChartParameter.builder().type("object").name("").parameterList(List.of(
+            parameter("integer", "yAxis", "0"))).build())).build()))).build();
+
+    JsonNode markLine = echarts(chart("column").serieList(List.of(bars)).build()).at("/series/0/markLine");
+
+    assertThat(markLine.at("/symbol").asString()).isEqualTo("none");
+    assertThat(markLine.at("/data/0/yAxis").asInt(-1)).isZero();
+  }
+
+  @Test
   void theReservedHintsKeyCannotBeWrittenNatively() {
     List<String> messages = new ArrayList<>();
     ChartSerie line = serie("a").parameterList(List.of(

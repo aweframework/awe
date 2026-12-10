@@ -87,6 +87,22 @@ waiting for a new translation.
   same width (`barWidth` or `barMaxWidth`) to draw one bar exactly over the other.
 - Values are plain JSON: ECharts callbacks (`formatter` functions...) cannot be written. Use the
   [format language](chart-format.md) for formats.
+- The Highcharts `plotLines` and `plotBands` of an axis are not translated. ECharts draws reference lines and shaded
+  ranges as the `markLine` and `markArea` of a series, in the coordinates of its axes:
+
+```xml
+<chart-serie id="result" type="column" x-value="cat" y-value="val" label="Result">
+  <chart-parameter engine="echarts" type="object" name="markLine">
+    <chart-parameter type="boolean" name="silent" value="true"/>
+    <chart-parameter type="string" name="symbol" value="none"/>
+    <chart-parameter type="array" name="data">
+      <chart-parameter type="object">
+        <chart-parameter type="integer" name="yAxis" value="0"/>
+      </chart-parameter>
+    </chart-parameter>
+  </chart-parameter>
+</chart-serie>
+```
 
 ## Translation table
 
