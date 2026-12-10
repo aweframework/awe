@@ -232,6 +232,9 @@ them in the calendar or click one of the quick presets.
 <criteria id="Period" component="date-range" label="PERIOD" presets="1M,3M,YTD,12M,3Y,ALL"/>
 ```
 
+The comparison rules check one end of the range: `le` and `lt` check the end date, `ge` and `gt` the start date. A
+rule like `validation="{le:{criterion:'CrtDatFit', type:'date'}}"` keeps the end of the period up to another date.
+
 The criterion sends **two parameters** to the server, named after the criterion identifier with the suffixes `.from`
 and `.to`. Both are dates in `dd/MM/yyyy` format (a `null` when the date is empty), so a criterion with identifier
 `Period` sends `Period.from` and `Period.to`, and a query reads them as any other parameter:

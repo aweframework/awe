@@ -161,8 +161,12 @@ function extractParameters(
   settings?: ReducerSettings,
   column?: ColumnContext
 ): ValidationParameters {
+  // A date range compares its end with le and lt (its value) and its start with ge and gt
+  const comparedValue = isDateRange(component) && ["ge", "gt"].includes(ruleMethod) ?
+    getSelectedValues(component)[0] : value;
+
   // Get parameters from rule
-  const parameters = getParameters(rule, value, components, settings);
+  const parameters = getParameters(rule, comparedValue, components, settings);
 
   // Format comparison values
   return formatParameters(ruleMethod, component, value, components, parameters, column);
