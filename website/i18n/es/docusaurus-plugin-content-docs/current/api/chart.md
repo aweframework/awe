@@ -894,6 +894,20 @@ datasources.put("detail", detailDataList);
 
 La primera serie (`data`) elegirá los datos definidos en la clave `main` y la segunda serie (`detail`) elegirá los datos definidos en la clave `detail`
 
+La imagen mide `600` x `400` píxeles salvo que la gráfica declare su tamaño: `exporting.sourceWidth` y
+`exporting.sourceHeight`, o si no `chart.width` y `chart.height` (ver [parámetros de gráfica](chart-parameters.md)).
+`ChartService` envía ese tamaño al servidor de gráficas como `width` y `height`:
+
+```xml
+<chart id="ReportChart" type="column">
+  <chart-parameter type="object" name="exporting">
+    <chart-parameter type="integer" name="sourceWidth" value="500"/>
+    <chart-parameter type="integer" name="sourceHeight" value="300"/>
+  </chart-parameter>
+  ...
+</chart>
+```
+
 ### Servidor de gráficos {#chart-server}
 
 Arranque el servidor de gráficos de AWE y configure su URL en la propiedad `awe.application.chart-server-url` (por defecto `http://localhost:7801`):

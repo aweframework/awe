@@ -28,6 +28,9 @@ public class ChartService extends ServiceConfig {
   private static final String MAIN_DATASOURCE = "main";
   private static final String DATASOURCE_PARAMETER = "datasource";
   private static final String AWE_HINTS = "awe";
+  // Model hints with the size of the image (see the chart translation table)
+  private static final String IMAGE_WIDTH = "imageWidth";
+  private static final String IMAGE_HEIGHT = "imageHeight";
 
   // Autowired parameters
   private final ObjectMapper mapper;
@@ -148,7 +151,29 @@ public class ChartService extends ServiceConfig {
     chartData.put("values", getRows(datasourceMap, MAIN_DATASOURCE));
     chartData.put("language", language);
     chartData.put("translations", translations);
+    addImageSize(model, chartData);
     return chartData;
+  }
+
+  /**
+   * Move the size of the image that the chart declares ({@code exporting.sourceWidth}/{@code sourceHeight}, or
+   * {@code chart.width}/{@code height}) from the model hints to the request. Without it the chart server uses its
+   * default size
+   *
+   * @param model     ECharts model
+   * @param chartData Chart request
+   */
+  private void addImageSize(Map<String, Object> model, Map<String, Object> chartData) {
+    if (model.get(AWE_HINTS) instanceof Map<?, ?> hints) {
+      Object width = hints.remove(IMAGE_WIDTH);
+      Object height = hints.remove(IMAGE_HEIGHT);
+      if (width != null) {
+        chartData.put("width", width);
+      }
+      if (height != null) {
+        chartData.put("height", height);
+      }
+    }
   }
 
   /**

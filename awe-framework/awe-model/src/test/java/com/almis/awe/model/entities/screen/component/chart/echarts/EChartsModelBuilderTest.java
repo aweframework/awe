@@ -390,6 +390,35 @@ class EChartsModelBuilderTest {
   }
 
   @Test
+  void imageSizeIsAHintForTheChartServerWithTheExportSizeFirst() {
+    List<String> messages = new ArrayList<>();
+    UnsupportedOptionReporter reporter = new UnsupportedOptionReporter(messages::add);
+    ChartParameter exporting = parameter("object", "exporting", null, parameter("integer", "sourceWidth", "500"),
+      parameter("integer", "sourceHeight", "300"), parameter("integer", "width", "510"));
+    ChartParameter size = parameter("object", "chart", null, parameter("integer", "width", "400"),
+      parameter("integer", "height", "250"));
+    Chart chart = chart("column").parameterList(List.of(size, exporting)).serieList(List.of(serie("a").build())).build();
+
+    JsonNode model = echarts(chart, reporter);
+
+    assertThat(model.at("/awe/imageWidth").asInt()).isEqualTo(500);
+    assertThat(model.at("/awe/imageHeight").asInt()).isEqualTo(300);
+    assertThat(messages).containsExactly("Highcharts chart-parameter 'exporting.width' has no ECharts translation yet "
+      + "(scope: chart); it is ignored by the ECharts model");
+  }
+
+  @Test
+  void chartSizeIsTheImageSizeWhenThereIsNoExportSize() {
+    ChartParameter size = parameter("object", "chart", null, parameter("string", "width", "400px"),
+      parameter("string", "height", "-5"));
+    JsonNode model = echarts(chart("column").parameterList(List.of(size)).serieList(List.of(serie("a").build())).build());
+
+    assertThat(model.at("/awe/imageWidth").asInt()).isEqualTo(400);
+    // Only positive sizes are kept
+    assertThat(model.at("/awe/imageHeight").isMissingNode()).isTrue();
+  }
+
+  @Test
   void unknownParametersOfEachScopeAreReportedWithTheirScope() {
     List<String> messages = new ArrayList<>();
     UnsupportedOptionReporter reporter = new UnsupportedOptionReporter(messages::add);

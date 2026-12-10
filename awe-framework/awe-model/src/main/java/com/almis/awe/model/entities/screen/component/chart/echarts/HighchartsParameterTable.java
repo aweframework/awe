@@ -39,6 +39,12 @@ import static com.almis.awe.model.entities.screen.component.chart.echarts.Parame
  */
 final class HighchartsParameterTable {
 
+  /**
+   * Model hints with the size of the image, read by the chart service
+   */
+  static final String IMAGE_WIDTH = "imageWidth";
+  static final String IMAGE_HEIGHT = "imageHeight";
+
   private static final List<ParameterRule> RULES = buildRules();
 
   private HighchartsParameterTable() {
@@ -96,6 +102,39 @@ final class HighchartsParameterTable {
     }));
     // No effect in Highcharts either: the ticks are set in the axes
     rules.add(new ParameterRule(CHART, "tickAmount", (target, captures, value) -> noEffect()));
+
+    // Size of the image, which is not an ECharts option: ChartService sends it to the chart server. The export size
+    // wins over the size of the chart, whatever the order of the parameters
+    rules.add(new ParameterRule(CHART, "exporting.sourceWidth",
+      (target, captures, value) -> imageSize(target, IMAGE_WIDTH, value, true)));
+    rules.add(new ParameterRule(CHART, "exporting.sourceHeight",
+      (target, captures, value) -> imageSize(target, IMAGE_HEIGHT, value, true)));
+    rules.add(new ParameterRule(CHART, "chart.width",
+      (target, captures, value) -> imageSize(target, IMAGE_WIDTH, value, false)));
+    rules.add(new ParameterRule(CHART, "chart.height",
+      (target, captures, value) -> imageSize(target, IMAGE_HEIGHT, value, false)));
+  }
+
+  /**
+   * Keep a positive image size (a number or its text, with or without {@code px}) as a model hint
+   *
+   * @param target Target of the parameter
+   * @param key    Hint key
+   * @param value  Size
+   * @param export The size is the export one, which replaces the size of the chart
+   */
+  private static void imageSize(ParameterTarget target, String key, Object value, boolean export) {
+    String text = String.valueOf(value).trim();
+    Number size = number(text.endsWith("px") ? text.substring(0, text.length() - 2) : text);
+    if (size == null || size.doubleValue() < 1) {
+      return;
+    }
+    Map<String, Object> hints = hints(target.options());
+    if (export) {
+      hints.put(key, (int) Math.round(size.doubleValue()));
+    } else {
+      hints.putIfAbsent(key, (int) Math.round(size.doubleValue()));
+    }
   }
 
   /**

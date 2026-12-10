@@ -77,6 +77,8 @@ Las tablas usan estas marcas:
 | `chart.alignTicks`                       | Traducida       | Las marcas de los ejes de valores secundarios se alinean con las del primer eje               |
 | `chart.alignThresholds`                  | Aproximada      | Aproximada mediante marcas alineadas (`alignTicks`)                                           |
 | `tickAmount` (raíz de la gráfica)        | Ignorada        | Se descarta sin aviso: tampoco tiene efecto en Highcharts. Defínela en el eje                 |
+| `exporting.sourceWidth`, `exporting.sourceHeight` | Traducida | Tamaño en píxeles de la imagen que `ChartService` genera en el servidor. Admite el sufijo `px` |
+| `chart.width`, `chart.height`            | Traducida       | Tamaño de la imagen del servidor cuando no se definen `exporting.sourceWidth`/`sourceHeight`  |
 
 ### Ámbito de serie y `plotOptions` {#series-scope-and-plotoptions}
 
