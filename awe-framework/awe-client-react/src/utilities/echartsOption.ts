@@ -1,5 +1,5 @@
 import {translateLabel} from "./labels";
-import {ChartLocale, FORMATTERS, formatTemplate, toEChartsTimeFormat} from "./chartFormat";
+import {ChartLocale, FORMATTERS, formatNumber, formatTemplate, toEChartsTimeFormat} from "./chartFormat";
 import {
   AWE,
   AweHints,
@@ -11,6 +11,7 @@ import {
   PointParams,
   SERIES_INFO,
   SeriesInfo,
+  SeriesLabel,
   Size,
   asArray,
   hintsOf,
@@ -406,6 +407,57 @@ function defaultRadius(serie: ModelSeries): number | undefined {
 }
 
 /**
+ * Check if the default label of a series is its y value: lines, bars and points (a bubble labels its size and a range
+ * its two values)
+ * @param {object} serie Series of the model
+ * @param {object} hints Hints of the series
+ * @param {object} info Information of the series
+ * @returns {boolean} The default label is the y value
+ */
+function labelsTheValue(serie: ModelSeries, hints: AweHints, info: SeriesInfo): boolean {
+  return ["line", "bar", "scatter"].includes(serie.type as string) && hints.type !== "bubble" && !info.range;
+}
+
+/**
+ * Write a number with the separators of the language, keeping its decimals; a text is written as it is
+ * @param {*} value Value
+ * @param {object} [locale] Decimal point and thousands separator
+ * @returns {string} Text, empty when the value is neither a number nor a text
+ */
+function numberText(value: unknown, locale?: ChartLocale): string {
+  if (typeof value === "number") {
+    return formatNumber(value, undefined, locale);
+  }
+  return typeof value === "string" ? value : "";
+}
+
+/**
+ * Build the data labels of a series: its label format, or the y value with the separators of the language like the
+ * default data labels of Highcharts
+ * @param {object} serie Series of the model
+ * @param {object} hints Hints of the series
+ * @param {object} info Information of the series
+ * @param {object} environment Environment (inverted, locale)
+ * @returns {object|undefined} Labels, undefined when the series keeps its own
+ */
+function seriesLabel(serie: ModelSeries, hints: AweHints, info: SeriesInfo, environment: Environment): SeriesLabel | undefined {
+  const {inverted, locale} = environment;
+  if (!serie.label) {
+    return undefined;
+  }
+  if (hints.labelFormat) {
+    return {
+      ...serie.label,
+      formatter: (params: PointParams) => formatTemplate(hints.labelFormat as string, pointContext(params, inverted, info), {locale, stripHtml: true})
+    };
+  }
+  if (serie.label.formatter === undefined && labelsTheValue(serie, hints, info)) {
+    return {...serie.label, formatter: (params: PointParams) => numberText(pointContext(params, inverted, info).y, locale)};
+  }
+  return undefined;
+}
+
+/**
  * Build a series of the option
  * @param {object} serie Series of the model
  * @param {object} environment Environment (values, inverted, t, locale, hasTitle)
@@ -429,11 +481,9 @@ function buildSeries(serie: ModelSeries, environment: Environment, index: number
     userOptions: hints.userOptions, silent: Boolean(serie.silent), valueSuffix: hints.valueSuffix,
     borderRadius: hints.borderRadius ?? defaultRadius(serie), range: hints.range
   };
-  if (hints.labelFormat && serie.label) {
-    built.label = {
-      ...serie.label,
-      formatter: (params: PointParams) => formatTemplate(hints.labelFormat as string, pointContext(params, inverted, info), {locale, stripHtml: true})
-    };
+  const label = seriesLabel(serie, hints, info, environment);
+  if (label) {
+    built.label = label;
   }
   if (!isByData(serie) && serie.colorBy !== "data") {
     // The colors are assigned here because the stacks are reversed later, which would swap them
@@ -668,11 +718,12 @@ function fitsData(users: BuiltSeries[]): boolean {
 
 /**
  * Build the label formatter of an axis
- * @param {object} hints Hints of the axis
+ * @param {object} axis Axis of the model
  * @param {object} environment Environment
  * @returns {function|object|undefined} Formatter
  */
-function axisFormatter(hints: AweHints, environment: Environment): ((value: unknown) => string) | Record<string, string> | undefined {
+function axisFormatter(axis: ModelAxis, environment: Environment): ((value: unknown) => string) | Record<string, string> | undefined {
+  const hints = hintsOf(axis);
   if (FORMATTERS[hints.formatter as string]) {
     return FORMATTERS[hints.formatter as string] as (value: unknown) => string;
   }
@@ -681,7 +732,14 @@ function axisFormatter(hints: AweHints, environment: Environment): ((value: unkn
   }
   const levels = hints.dateTimeLabelFormats || {};
   const formats = TIME_LEVELS.filter(level => levels[level]).map(level => [level, toEChartsTimeFormat(levels[level])]);
-  return formats.length > 0 ? Object.fromEntries(formats) : undefined;
+  if (formats.length > 0) {
+    return Object.fromEntries(formats);
+  }
+  // The numbers of a value axis with the separators of the language, which ECharts writes in English
+  // Without the separators of the language (a language that the client does not know) ECharts writes the numbers
+  const numeric = (axis.type === "value" || axis.type === "log") && axis.axisLabel?.formatter === undefined &&
+    environment.locale?.decimalPoint !== undefined;
+  return numeric ? (value: unknown) => numberText(value, environment.locale) : undefined;
 }
 
 const pointOf = (data: Point | DataPoint): Point | undefined => Array.isArray(data) ? data : data?.value as Point | undefined;
@@ -836,7 +894,7 @@ function hasWholeDays(users: BuiltSeries[], key: AxisKey): boolean {
  */
 function buildAxisLabel(axis: ModelAxis, key: AxisKey, users: BuiltSeries[], environment: Environment, layout: Layout): ModelNode {
   const axisLabel = {...axis.axisLabel};
-  const formatter = axisFormatter(hintsOf(axis), environment);
+  const formatter = axisFormatter(axis, environment);
   if (formatter) {
     axisLabel.formatter = formatter;
   }
