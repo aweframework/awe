@@ -208,8 +208,6 @@ final class SeriesParameterRules {
   private static void colors(List<ParameterRule> rules) {
     both(rules, COLOR, (series, value, target) -> child(series, ITEM_STYLE).put(COLOR, value));
     both(rules, "borderColor", (series, value, target) -> child(series, ITEM_STYLE).put("borderColor", value));
-    both(rules, "borderWidth",
-      (series, value, target) -> putIfPresent(child(series, ITEM_STYLE), "borderWidth", number(value)));
     // Column of the row with the color of each point, applied by the client
     both(rules, "colorKey", (series, value, target) -> hints(series).put("colorKey", String.valueOf(value)));
     both(rules, "colorByPoint",

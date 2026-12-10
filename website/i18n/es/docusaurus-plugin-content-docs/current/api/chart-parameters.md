@@ -188,9 +188,7 @@ Cada una de estas opciones es válida en un `chart-serie` y en `plotOptions.seri
 | `borderRadius`                          | Traducida    | Píxeles o porcentaje. Se redondea el extremo de la barra que está más lejos de cero, solo en la serie más externa de un apilado |
 | `color`                                 | Traducida    | Color de la serie                                                                           |
 | `borderColor`                           | Traducida    |                                                                                             |
-| `borderWidth`                           | Traducida    | Ancho del borde de los puntos, como las porciones de un pie                                 |
 | `colorKey`                              | Traducida    | Pies: nombre de la columna de la fila con el color de cada porción. Las filas sin color mantienen el de la paleta |
-| `size`, `innerSize`                     | Traducida    | Pies, solo en `chart-serie`: tamaños de esa serie, como `plotOptions.pie.size` e `innerSize`, que completan el que falte |
 | `colorByPoint`                          | Traducida    | Cada punto toma un color de la paleta                                                       |
 | `allowPointSelect`                      | Traducida    | Los puntos se pueden seleccionar con un clic                                                |
 | `lineWidth`                             | Traducida    |                                                                                             |
