@@ -471,6 +471,17 @@ class EChartsModelBuilderTest {
     assertThat(nanInner).extracting(JsonNode::asString).containsExactly("NaN%", "75%");
   }
 
+  @Test
+  void percentInnerSizeIsRelativeToAPixelSize() {
+    JsonNode numberOuter = radiusOf("pie", parameter("integer", "size", "260"),
+      parameter("string", "innerSize", "50%"));
+    JsonNode pixelOuter = radiusOf("pie", parameter("string", "size", "260px"),
+      parameter("string", "innerSize", "25%"));
+
+    assertThat(numberOuter).extracting(JsonNode::asDouble).containsExactly(130.0, 260.0);
+    assertThat(pixelOuter.get(0).asDouble()).isEqualTo(65.0);
+  }
+
   private static JsonNode radiusOf(String chartType, ChartParameter... pieParameters) {
     ChartParameter plotOptions = parameter("object", "plotOptions", null,
       parameter("object", "pie", null, pieParameters));

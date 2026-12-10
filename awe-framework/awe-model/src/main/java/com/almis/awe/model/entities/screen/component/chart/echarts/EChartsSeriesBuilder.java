@@ -202,10 +202,35 @@ final class EChartsSeriesBuilder {
   private static Object relativeToOuter(Object inner, Object outer) {
     Double innerPercent = percent(inner);
     Double outerPercent = percent(outer);
-    if (innerPercent == null || outerPercent == null) {
-      return inner;
+    Double outerPixels = pixels(outer);
+    if (innerPercent != null && outerPercent != null) {
+      return BigDecimal.valueOf(innerPercent * outerPercent / 100).stripTrailingZeros().toPlainString() + "%";
     }
-    return BigDecimal.valueOf(innerPercent * outerPercent / 100).stripTrailingZeros().toPlainString() + "%";
+    if (innerPercent != null && outerPixels != null) {
+      double innerPixels = innerPercent * outerPixels / 100;
+      return innerPixels == Math.rint(innerPixels) ? (Object) (long) innerPixels : innerPixels;
+    }
+    return inner;
+  }
+
+  /**
+   * Size in pixels of a number or of a "260" / "260px" text, null for any other value
+   */
+  private static Double pixels(Object value) {
+    if (value instanceof Number number) {
+      return Double.isFinite(number.doubleValue()) ? number.doubleValue() : null;
+    }
+    if (value instanceof String text) {
+      String trimmed = text.trim();
+      String digits = trimmed.endsWith("px") ? trimmed.substring(0, trimmed.length() - 2) : trimmed;
+      try {
+        double parsed = Double.parseDouble(digits);
+        return Double.isFinite(parsed) ? parsed : null;
+      } catch (NumberFormatException exc) {
+        return null;
+      }
+    }
+    return null;
   }
 
   private static Double percent(Object value) {
