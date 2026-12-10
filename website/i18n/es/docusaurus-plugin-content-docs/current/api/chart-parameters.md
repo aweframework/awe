@@ -89,6 +89,41 @@ traducción nueva.
 - Los valores son JSON plano: no se pueden escribir callbacks de ECharts (funciones `formatter`...). Usa el
   [lenguaje de formatos](chart-format.md) para los formatos.
 
+### Equivalentes nativos de opciones de Highcharts {#native-equivalents}
+
+Estas opciones de Highcharts no se traducen. Escribe su opción nativa de ECharts en el elemento de la segunda columna:
+
+| Opción de Highcharts                                | Elemento               | Opción nativa de ECharts                                    |
+|-----------------------------------------------------|------------------------|-------------------------------------------------------------|
+| `labels.style.fontFamily`, `labels.style.fontSize`  | `x-axis`, `y-axis`     | `axisLabel.fontFamily`, `axisLabel.fontSize`                |
+| `title.style.fontSize` (eje)                        | `x-axis`, `y-axis`     | `nameTextStyle.fontSize`                                    |
+| `min`, `max`                                        | `x-axis`, `y-axis`     | `min`, `max`                                                |
+| `lineWidth`, `lineColor`                            | `x-axis`, `y-axis`     | `axisLine.show`, `axisLine.lineStyle.width`, `axisLine.lineStyle.color` |
+| `tickWidth`, `tickLength`                           | `x-axis`, `y-axis`     | `axisTick.show`, `axisTick.lineStyle.width`, `axisTick.length` |
+| `gridLineColor`, `gridLineDashStyle`                | `x-axis`, `y-axis`     | `splitLine.lineStyle.color`, `splitLine.lineStyle.type` (`solid`, `dashed`, `dotted`) |
+| `dataLabels.style.fontFamily`                       | `chart-serie`          | `label.fontFamily`                                          |
+| `size`, `innerSize` (tarta)                         | `chart-serie`          | `radius`: un array con el radio interior y el exterior      |
+| `borderWidth` (tarta, barras)                       | `chart-serie`          | `itemStyle.borderWidth`                                     |
+| `title.style.*`, `subtitle.style.*`                 | `chart`                | `title.textStyle.*`, `title.subtextStyle.*`                 |
+| `itemStyle.*` (leyenda)                             | `chart-legend`         | `textStyle.*`                                               |
+
+Los porcentajes de un `radius` nativo son relativos al tamaño del gráfico, mientras que el `innerSize` de Highcharts es
+relativo a `size`: una tarta de `size` 60% con un `innerSize` del 50% es un `radius` de `["30%", "60%"]`.
+
+```xml
+<y-axis type="value">
+  <chart-parameter engine="echarts" type="integer" name="max" value="100"/>
+  <chart-parameter engine="echarts" type="object" name="splitLine">
+    <chart-parameter type="object" name="lineStyle">
+      <chart-parameter type="string" name="type" value="dotted"/>
+    </chart-parameter>
+  </chart-parameter>
+  <chart-parameter engine="echarts" type="object" name="axisLabel">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+  </chart-parameter>
+</y-axis>
+```
+
 ## Tabla de traducción {#translation-table}
 
 Las tablas usan estas marcas:
