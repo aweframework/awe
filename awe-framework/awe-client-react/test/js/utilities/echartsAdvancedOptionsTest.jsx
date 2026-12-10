@@ -639,4 +639,34 @@ describe('awe-react-client/test/js/utilities/echartsAdvancedOptionsTest.jsx', ()
       expect(totals(donut({donutTotal: false}))).toEqual([]);
     });
   });
+
+  describe('plot area', () => {
+    const columns = (tweak) => build("AdvColumns", allRows, {}, tweak);
+
+    it('should keep the sides of an explicit grid as the edges of the plot and compute the others', () => {
+      const plain = columns().grid;
+      const grid = columns(model => {
+        model.grid = {left: 150, show: true, backgroundColor: "#dddddd"};
+      }).grid;
+
+      expect(grid).toMatchObject({left: 150, top: plain.top, right: plain.right, bottom: plain.bottom,
+        show: true, backgroundColor: "#dddddd", outerBoundsMode: "auto"});
+      expect(grid.outerBounds).toEqual({left: 0, top: plain.top, right: plain.right, bottom: plain.bottom});
+    });
+
+    it('should draw the plot from the left margin of the model', () => {
+      const option = columns(model => {
+        model.grid = {left: 150};
+      });
+
+      expect(renderSvg(option, {width: 900, height: 500})).toMatch(/d="M150 [0-9.]+L/);
+    });
+
+    it('should paint the background of the model, transparent by default', () => {
+      expect(columns().backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(columns(model => {
+        model.backgroundColor = "#eeeeee";
+      }).backgroundColor).toBe("#eeeeee");
+    });
+  });
 });

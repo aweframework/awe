@@ -997,7 +997,9 @@ function pieArea(model: ChartModel, {width, height}: {width: number; height: num
 }
 
 /**
- * Margins of the plot area. The server does not send the grid, but the title, the legend and the slider need room
+ * Margins of the plot area. The title, the legend and the slider need room. The sides that the model sets (a native
+ * ECharts grid) are the edges of the plot: the labels of the axes go outside them, so the outer bounds of those sides
+ * are the edges of the chart
  * @param {object} model ECharts model
  * @param {string} legendPlace Side of the legend
  * @param {boolean} hasLegendTitle The legend has a title
@@ -1019,7 +1021,16 @@ function buildGrid(model: ChartModel, legendPlace: string, hasLegendTitle: boole
     margin.bottom += layout.slider;
   }
   margin.bottom += extraBottom;
-  return {...margin, outerBoundsMode: "same"};
+  const explicit = (model.grid ?? {}) as ModelNode;
+  const fixed = (Object.keys(margin) as Array<keyof Margin>).filter(side => Number.isFinite(explicit[side]));
+  if (fixed.length === 0) {
+    return {...explicit, ...margin, outerBoundsMode: "same"};
+  }
+  const outerBounds = {...margin};
+  fixed.forEach(side => {
+    outerBounds[side] = 0;
+  });
+  return {...margin, ...explicit, outerBoundsMode: "auto", outerBounds};
 }
 
 /**
@@ -1313,7 +1324,7 @@ function buildOption(model: ChartModel | null | undefined, values: Array<Record<
   const series = withRangeBases(stacked, environment);
   const layout = {bottom: 0};
   const option: ChartOption = {
-    backgroundColor: TRANSPARENT, color: environment.palette, aria: {enabled: true}, series,
+    backgroundColor: (model.backgroundColor as string | undefined) ?? TRANSPARENT, color: environment.palette, aria: {enabled: true}, series,
     ...buildAxesOptions(model, series, environment, layout)
   };
   // A horizontal visual map goes below the labels of the axes, so its room adds to theirs

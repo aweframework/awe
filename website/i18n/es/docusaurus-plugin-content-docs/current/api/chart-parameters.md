@@ -88,6 +88,11 @@ traducción nueva.
   superpuestas el mismo ancho (`barWidth` o `barMaxWidth`) para dibujar una barra justo encima de la otra.
 - Los valores son JSON plano: no se pueden escribir callbacks de ECharts (funciones `formatter`...). Usa el
   [lenguaje de formatos](chart-format.md) para los formatos.
+- Los márgenes y fondos de Highcharts del gráfico (`chart.marginLeft`, `chart.plotBackgroundColor`,
+  `chart.backgroundColor`...) no se traducen. Escribe el `grid` y el `backgroundColor` nativos en `chart`: cada lado del
+  `grid` (`top`, `right`, `bottom`, `left`) es el borde del área del gráfico, con las etiquetas de los ejes por fuera, y
+  los lados que no define mantienen el espacio del título, la leyenda y las etiquetas. `grid.show` dibuja su
+  `borderWidth`, `borderColor` y `backgroundColor`. El gráfico es transparente salvo que defina `backgroundColor`.
 - Los `plotLines` y `plotBands` de Highcharts de un eje no se traducen. ECharts dibuja las líneas de referencia y los
   rangos sombreados como el `markLine` y el `markArea` de una serie, en las coordenadas de sus ejes:
 
