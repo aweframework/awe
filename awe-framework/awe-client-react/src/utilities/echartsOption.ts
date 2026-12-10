@@ -1273,7 +1273,7 @@ function buildOption(model: ChartModel | null | undefined, values: Array<Record<
     option.tooltip = buildTooltip(model.tooltip, tooltipEnvironment(model, environment, series));
   }
   if (model.legend) {
-    option.legend = buildLegends(model.legend, modelSeries, cartesian, t, smallLegend(environment));
+    option.legend = buildLegends(model.legend, modelSeries, cartesian, t, smallLegend(environment), built);
   }
 
   const legendPlace = legendSide(model.legend);
