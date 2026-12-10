@@ -568,6 +568,11 @@
     <order-by field="l1_nom" type="ASC"/>
   </query>
 
+  <!-- Available days of the date range test screen: Mondays, Wednesdays and Fridays of this month and the next one -->
+  <query id="DatRngAvaDays" service="getDateRangeAvailableDays">
+    <field id="value" alias="value"/>
+  </query>
+
   <query id="TransformDateService" service="getDateList">
     <field id="date1" alias="date1" transform="DATE"/>
     <field id="date2" alias="date2" transform="DATE_MS"/>

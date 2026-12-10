@@ -112,6 +112,7 @@ To keep the less frequent criteria of a search at hand, place them in the `<adva
 | date-view-mode         | [Date](#date-criterion)                                           | String  | Select 'days', 'months' or 'years' to set the minimum magnitude to be shown    | Default value is `days`                                                                                                                              |
 | time-format | [Time](#time-criterion) | String | Format of the time you want to show | `HH:mm`, `HH:mm:ss`, `hh:mm a` or `hh:mm:ss a`. Default value is `HH:mm:ss`. React engine only |
 | presets                | [Date range](#date-range-criterion)                               | String  | Quick presets shown under the range, separated by commas or spaces             | `TODAY`, `YTD`, `ALL` or a period back from today (`7D`, `2W`, `1M`, `3M`, `12M`, `3Y`...). By default no preset is shown                            |
+| default-to             | [Date range](#date-range-criterion)                               | String  | Value an empty end takes when the user chooses the start                       | `today`. By default the end stays empty                                                                                                              |
 
 ## Components
 
@@ -255,8 +256,28 @@ The **[value](#general-attributes)** attribute is a list of the two default date
 one of the preset codes below (`value="YTD"`): the server resolves it into its two dates from the server date, and the
 criterion opens with that preset shown as active. Reset and restore go back to that range.
 
+The `default-to` attribute sets the value an empty end takes when the user chooses the start. With
+`default-to="today"` the end is filled with the current date, so the user sees the whole period and the query gets
+both dates; the user can still change or clear the end, and it is filled again the next time the start is chosen with
+the end empty. A start after today leaves the end empty. By default the end stays empty (an open range).
+
+```xml
+<criteria id="Period" component="date-range" label="PERIOD" default-to="today"/>
+```
+
 A value initial load (`initial-load="value"`) fills the range from the `value` column of the first two rows of its
 target: the first row is the start date and the second one the end date.
+
+A query initial load (`initial-load="query"` with a `target-action`) gives the days the user can choose, as the
+[filtered date criterion](#filtered-date-criterion) does: the `value` column of each row of the target is an available
+day, and both calendars (start and end) disable every other day, from before the first one to after the last one. A
+date typed by hand outside the list is ignored (it is not stored and no validation error is shown). The range keeps
+its own dates apart (its `value` attribute still sets the default ones). With available days, `default-to` is
+ignored: today may not be one of them.
+
+```xml
+<criteria id="Period" component="date-range" label="PERIOD" initial-load="query" target-action="AvailableDays"/>
+```
 
 The **[presets](#specific-attributes)** attribute defines the quick presets. Each code is shown as a button which fills
 both dates from the current date, and the active preset is cleared as soon as one of the dates is edited:

@@ -32,6 +32,7 @@ export interface AbstractCriteria extends Component {
     checkTarget?: string;
     dateFormat?: string;
     dateViewMode?: string;
+    defaultTo?: string;
     destination?: string;
     display?: string;
     dropZone?: boolean;
@@ -334,6 +335,7 @@ export interface ComponentAddress {
 }
 
 export interface ComponentModel {
+    availableDates?: { [index: string]: (string | number | boolean | null) }[];
     defaultValues?: (string | number | boolean | null)[];
     page?: number;
     records?: number;
