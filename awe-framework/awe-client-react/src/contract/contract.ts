@@ -206,7 +206,6 @@ export interface ChartLegend extends AbstractChart {
     enabled?: boolean;
     floating?: boolean;
     layout?: string;
-    legendParameterList?: (string | number | boolean | null)[];
     model?: { [index: string]: any };
     verticalAlign?: string;
 }

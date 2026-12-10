@@ -188,8 +188,18 @@ These options are valid only in a `chart-serie`:
 
 ### Legend scope
 
-The options of a `chart-parameter` inside `chart-legend` are all **ignored**. Use the attributes of
-[`chart-legend`](chart.md#legend-element).
+No Highcharts option inside `chart-legend` is translated: the server reports them like any other option without
+translation. Use the attributes of [`chart-legend`](chart.md#legend-element) or a
+[native ECharts option](#native-echarts-options), for example the font of the legend items:
+
+```xml
+<chart-legend enabled="true">
+  <chart-parameter engine="echarts" type="object" name="textStyle">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+    <chart-parameter type="string" name="fontFamily" value="Poppins"/>
+  </chart-parameter>
+</chart-legend>
+```
 
 ### Everything else
 
