@@ -495,8 +495,12 @@ public class ScreenModelGenerator extends ServiceConfig {
         model.setSelected(initialSelectedData);
       }
 
-      // Set values, page, total and records
-      model.setValues(componentData.getRows());
+      // Set values (the available days of a date range, which keeps its dates in the values), page, total and records
+      if (isQueryDateRange(component.getController())) {
+        model.setAvailableDates(componentData.getRows());
+      } else {
+        model.setValues(componentData.getRows());
+      }
       model.setPage(componentData.getPage());
       model.setTotal(componentData.getTotal());
       model.setRecords(componentData.getRecords());
@@ -762,6 +766,18 @@ public class ScreenModelGenerator extends ServiceConfig {
       return Long.MAX_VALUE;
     }
     return isSpecificComponent(List.of(DATE_RANGE), criteria.getComponentType()) ? 2 : 1;
+  }
+
+  /**
+   * Check whether a component is a date range whose query initial load gives the days it can select
+   *
+   * @param component Component controller
+   * @return The component is a date range with a query initial load
+   */
+  private boolean isQueryDateRange(Component component) {
+    return component instanceof AbstractCriteria criteria
+      && LoadType.QUERY.toString().equalsIgnoreCase(criteria.getInitialLoad())
+      && isSpecificComponent(List.of(DATE_RANGE), criteria.getComponentType());
   }
 
   /**

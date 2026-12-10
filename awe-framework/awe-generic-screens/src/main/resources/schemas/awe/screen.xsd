@@ -1008,6 +1008,18 @@
           active preset is cleared when the dates are edited. Only used by date-range criteria.</xs:documentation>
       </xs:annotation>
     </xs:attribute>
+    <xs:attribute name="default-to">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">Value an empty end of a date-range criterion takes when the user chooses the start:
+          today fills it with the current date, unless the start is after today. The user can change or clear the end.
+          Only used by date-range criteria.</xs:documentation>
+      </xs:annotation>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="today"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
     <xs:attribute name="help" type="xs:string">
       <xs:annotation>
         <xs:documentation xml:lang="en">Help text shown in a tooltip next to the label. It is a localization key that is translated.</xs:documentation>

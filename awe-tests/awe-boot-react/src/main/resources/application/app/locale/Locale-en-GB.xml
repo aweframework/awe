@@ -264,6 +264,8 @@
   <locale name="PARAMETER_DATE_RANGE_REQUIRED" value="Period (required, with default)"/>
   <locale name="PARAMETER_DATE_RANGE_READONLY" value="Period (read)"/>
   <locale name="PARAMETER_DATE_RANGE_NO_PRESETS" value="Period without presets"/>
+  <locale name="PARAMETER_DATE_RANGE_DEFAULT_TO" value="Period ending today by default"/>
+  <locale name="PARAMETER_DATE_RANGE_AVAILABLE" value="Period of the available days"/>
   <locale name="COLUMN_DATE_RANGE_FROM" value="From"/>
   <locale name="COLUMN_DATE_RANGE_TO" value="To"/>
   <locale name="COLUMN_DATE_RANGE_REQUIRED_FROM" value="Required from"/>

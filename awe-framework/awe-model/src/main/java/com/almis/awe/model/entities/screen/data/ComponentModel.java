@@ -1,6 +1,7 @@
 package com.almis.awe.model.entities.screen.data;
 
 import com.almis.awe.model.dto.CellData;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -23,6 +24,10 @@ public class ComponentModel {
 
   // Selection values
   private List<Map<String, CellData>> values = new ArrayList<>();
+
+  // Days a date range with a query initial load can select (its rows); null and not sent for other components
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  private List<Map<String, CellData>> availableDates;
 
   // Page
   private Long page = 1L;

@@ -13,10 +13,11 @@ import com.almis.awe.model.entities.screen.component.criteria.Criteria;
 public class DateRangeCriteriaBuilder extends AbstractCriteriaBuilder<DateRangeCriteriaBuilder, AbstractCriteria> {
 
   private String presets;
+  private String defaultTo;
 
   @Override
   public AbstractCriteria build() {
-    AbstractCriteria criterion = new Criteria().setPresets(presets);
+    AbstractCriteria criterion = new Criteria().setPresets(presets).setDefaultTo(defaultTo);
 
     return (AbstractCriteria) super.build(criterion)
       .setComponentType(Component.DATE_RANGE.toString());
@@ -30,6 +31,17 @@ public class DateRangeCriteriaBuilder extends AbstractCriteriaBuilder<DateRangeC
    */
   public DateRangeCriteriaBuilder setPresets(String presets) {
     this.presets = presets;
+    return this;
+  }
+
+  /**
+   * Set the value an empty end takes when the start is chosen (today)
+   *
+   * @param defaultTo default end
+   * @return This
+   */
+  public DateRangeCriteriaBuilder setDefaultTo(String defaultTo) {
+    this.defaultTo = defaultTo;
     return this;
   }
 }

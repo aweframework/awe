@@ -199,6 +199,21 @@ describe('awe-react-client/test/js/redux/thunks/deferredThunkTest.js', () => {
         expect(model.values.some(row => row.selected)).toBe(false);
       });
 
+    it('applies the available days of a date range apart from its dates', () => {
+      const dates = [{value: '05/10/2026', label: '05/10/2026', selected: true}, {value: '', label: '', selected: true}];
+      registerScreen({deferred: true}, {values: dates});
+      const availableDates = [{value: '05/10/2026', label: '05/10/2026'}, {value: '07/10/2026', label: '07/10/2026'}];
+
+      store.dispatch(initialModelAction(initialModel({
+        datalist: {rows: [], page: 1, total: 1, records: 2},
+        availableDates
+      })));
+
+      const {model} = current(options);
+      expect(model.availableDates).toEqual(availableDates);
+      expect(model.values.map(row => row.value)).toEqual(['05/10/2026', '']);
+    });
+
     it('keeps the loaded model as the stored and the default one, like the screen load does', () => {
       registerScreen();
 
