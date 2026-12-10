@@ -97,6 +97,7 @@ module.exports = {
     '**/utilities/echartsModernStyleTest.{js,jsx}',
     '**/utilities/echartsHelpersTest.{js,jsx}',
     '**/utilities/echartsLoaderTest.{js,jsx}',
+    '**/utilities/echartsNativeOptionsTest.{js,jsx}',
     '**/utilities/aweIconTest.{js,jsx}',
     '**/utilities/iconResolverTest.{js,jsx}',
     '**/utilities/iconEquivalencesTest.{js,jsx}',

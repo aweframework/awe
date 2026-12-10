@@ -90,6 +90,7 @@ final class EChartsAxisBuilder {
     }
 
     translator.apply(axis, ParameterScope.AXIS, new ParameterTarget(options));
+    translator.applyEcharts(axis, options);
     dropEmptyHints(options);
     return options;
   }

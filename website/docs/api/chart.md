@@ -263,6 +263,7 @@ It is used for overwrite values in chart elements. It has the following attribut
 | type | **Required** | String | Type of chart parameter | Can be one of `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` or `null`. |
 | name | **Required** | String | Name of chart parameter |  |
 | value | Optional | String | Value of chart parameter |  |
+| engine | Optional | String | Engine of the option. Without it, `name` is a Highcharts option that the server translates | `echarts` writes a [native ECharts option](chart-parameters.md#native-echarts-options) as it is |
 
 The chart element, the axes, the legend, the tooltip and the series accept `chart-parameter` children. See
 [chart parameters](chart-parameters.md) for the options that are applied.

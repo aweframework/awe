@@ -229,6 +229,7 @@ Se utiliza para sobrescribir valores en los elementos del gráfico. Tiene los si
 | type     | **Obligatorio** | String | Tipo de parámetro de gráfico | Puede ser uno de `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` o `null`. |
 | name     | **Obligatorio** | String | Nombre del parámetro gráfico |                                                                                                       |
 | value    | Opcional        | String | Valor del parámetro gráfico  |                                                                                                       |
+| engine   | Opcional        | String | Motor de la opción. Sin él, `name` es una opción de Highcharts que el servidor traduce | `echarts` escribe una [opción nativa de ECharts](chart-parameters.md#native-echarts-options) tal cual |
 
 El elemento chart, los ejes, la leyenda, el tooltip y las series admiten hijos `chart-parameter`. Véase [parámetros de gráficos](chart-parameters.md) para las opciones que se aplican.
 

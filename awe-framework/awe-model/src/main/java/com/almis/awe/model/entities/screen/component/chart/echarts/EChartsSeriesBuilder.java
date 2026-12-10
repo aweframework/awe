@@ -101,6 +101,7 @@ final class EChartsSeriesBuilder {
     } else {
       options.remove(RADIUS);
     }
+    translator.applyEcharts(serie, options);
     dropEmptyHints(options);
     return options;
   }

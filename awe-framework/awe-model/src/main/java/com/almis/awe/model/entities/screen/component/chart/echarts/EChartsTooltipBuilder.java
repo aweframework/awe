@@ -50,6 +50,7 @@ final class EChartsTooltipBuilder {
     putIfPresent(hints, "dateFormat", tooltip.getDateFormat());
 
     translator.apply(tooltip, ParameterScope.TOOLTIP, new ParameterTarget(options));
+    translator.applyEcharts(tooltip, options);
     dropEmptyHints(options);
     return options;
   }

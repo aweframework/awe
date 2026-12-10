@@ -23,6 +23,7 @@ deriva de la tabla de traducción del servidor (`HighchartsParameterTable` y `Se
 | type      | **Obligatorio** | String | `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` o `null`               |
 | name      | **Obligatorio** | String | Nombre de la opción de Highcharts. Usa un nombre vacío para los elementos de un `array`             |
 | value     | Opcional     | String | Valor de la opción. Los parámetros `object` y `array` contienen elementos `chart-parameter` anidados en su lugar |
+| engine    | Opcional     | String | `echarts` la convierte en una [opción nativa de ECharts](#native-echarts-options), que se escribe tal cual. Sin él, el nombre es una opción de Highcharts |
 
 Los parámetros `object` anidados construyen la ruta de una opción: la opción `dataLabels.style.fontSize` se escribe como tres
 parámetros anidados.
@@ -54,6 +55,39 @@ Las opciones de la serie prevalecen sobre las de `plotOptions.<type>`, que preva
 
 Las opciones sin tratar de cada serie también están disponibles para el [lenguaje de formato](chart-format.md) como
 `series.userOptions.<name>`, incluidos nombres personalizados como `fullname`.
+
+## Opciones nativas de ECharts {#native-echarts-options}
+
+Con `engine="echarts"` el parámetro es una opción de la [API de Apache ECharts](https://echarts.apache.org/en/option.html),
+no de Highcharts. El servidor no la traduce: la escribe tal cual en el `echartsModel`, en el elemento que la contiene,
+después de construir el modelo. Así gana a las opciones traducidas, a los atributos del XML y a los valores por defecto
+del servidor. Úsala para cualquier opción de ECharts que la tabla de traducción no cubra, en lugar de esperar una
+traducción nueva.
+
+```xml
+<chart-serie id="target" type="column" x-value="cat" y-value="val" label="Target">
+  <chart-parameter engine="echarts" type="string" name="barGap" value="-100%"/>
+  <chart-parameter engine="echarts" type="integer" name="barMinHeight" value="3"/>
+  <chart-parameter engine="echarts" type="object" name="label">
+    <chart-parameter type="string" name="position" value="insideTop"/>
+  </chart-parameter>
+</chart-serie>
+```
+
+- Los hijos de un `object` o un `array` nativo también son nativos: escribe `engine` solo en el parámetro exterior.
+- El elemento que contiene el parámetro es la raíz de la opción, igual que con las opciones de Highcharts: una opción de
+  serie va en `chart-serie`, una de eje en `x-axis` o `y-axis`, una de leyenda en `chart-legend`, una de tooltip en
+  `chart-tooltip`, y las opciones raíz del gráfico (`grid`, `dataZoom`, `toolbox`, `color`...) en `chart`.
+- Los objetos se fusionan con lo que construyó el servidor (un `label` nativo conserva el `show` de
+  `dataLabels.enabled`); cualquier otro valor, incluidas las listas, lo sustituye.
+- Las opciones nativas no se notifican como no traducidas y no forman parte de `series.userOptions` del lenguaje de
+  formatos.
+- La clave `awe` contiene las indicaciones de AWE para los clientes y no se puede escribir de forma nativa: se ignora
+  con un aviso.
+- ECharts superpone las barras (`barGap: "-100%"`) desde el inicio del hueco de cada categoría: da a las series
+  superpuestas el mismo ancho (`barWidth` o `barMaxWidth`) para dibujar una barra justo encima de la otra.
+- Los valores son JSON plano: no se pueden escribir callbacks de ECharts (funciones `formatter`...). Usa el
+  [lenguaje de formatos](chart-format.md) para los formatos.
 
 ## Tabla de traducción {#translation-table}
 
