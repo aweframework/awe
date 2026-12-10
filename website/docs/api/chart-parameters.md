@@ -136,9 +136,7 @@ Each of these options is valid in a `chart-serie` and in `plotOptions.series` an
 | `borderRadius`                          | Translated   | Pixels or percentage. The end of the bar that is away from zero is rounded, only in the outermost series of a stack |
 | `color`                                 | Translated   | Color of the series                                                                         |
 | `borderColor`                           | Translated   |                                                                                             |
-| `borderWidth`                           | Translated   | Width of the border of the points, such as the slices of a pie                              |
 | `colorKey`                              | Translated   | Pies: name of the column of the row with the color of each slice. Rows without one keep the palette color |
-| `size`, `innerSize`                     | Translated   | Pies, only in `chart-serie`: sizes of that series, like `plotOptions.pie.size` and `innerSize`, which fill the missing one |
 | `colorByPoint`                          | Translated   | Each point takes a color of the palette                                                     |
 | `allowPointSelect`                      | Translated   | Points can be selected with a click                                                         |
 | `lineWidth`                             | Translated   |                                                                                             |
