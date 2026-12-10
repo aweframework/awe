@@ -1011,6 +1011,20 @@ datasources.put("main", mainDataList);
 datasources.put("detail", detailDataList);
 ```
 
+The image is `600` x `400` pixels unless the chart declares its size: `exporting.sourceWidth` and
+`exporting.sourceHeight`, or else `chart.width` and `chart.height` (see [chart parameters](chart-parameters.md)).
+`ChartService` sends that size to the chart server as `width` and `height`:
+
+```xml
+<chart id="ReportChart" type="column">
+  <chart-parameter type="object" name="exporting">
+    <chart-parameter type="integer" name="sourceWidth" value="500"/>
+    <chart-parameter type="integer" name="sourceHeight" value="300"/>
+  </chart-parameter>
+  ...
+</chart>
+```
+
 The first serie (`data`) will pick the data defined on `main` key 
 and the second serie (`detail`) will pick the data defined on `detail` key
 

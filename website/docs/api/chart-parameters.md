@@ -110,6 +110,8 @@ The tables use these marks:
 | `chart.alignTicks`                       | Translated      | The ticks of the secondary value axes are aligned with the ones of the first axis             |
 | `chart.alignThresholds`                  | Approximated    | Approximated by aligned ticks (`alignTicks`)                                                  |
 | `tickAmount` (chart root)                | Ignored         | Dropped without a warning: it has no effect in Highcharts either. Set it in the axis          |
+| `exporting.sourceWidth`, `exporting.sourceHeight` | Translated | Size in pixels of the image that `ChartService` renders on the server. A `px` suffix is accepted |
+| `chart.width`, `chart.height`            | Translated      | Size of the server image when `exporting.sourceWidth`/`sourceHeight` are not set              |
 
 ### Series scope and `plotOptions`
 

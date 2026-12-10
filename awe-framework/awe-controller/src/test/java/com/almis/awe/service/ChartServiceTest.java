@@ -297,6 +297,40 @@ class ChartServiceTest {
     assertThat(values.get(2).path("serie3").asInt()).isEqualTo(10);
     // Series of the main datasource do not carry their own rows
     infile.path("series").forEach(serie -> assertThat(serie.path("awe").has("values")).isFalse());
+    // Without a declared size the chart server uses its default one
+    assertThat(body.has("width")).isFalse();
+    assertThat(body.has("height")).isFalse();
+  }
+
+  @Test
+  void renderChartSendsTheImageSizeOfTheChart() throws AWException {
+    AtomicReference<JsonNode> request = new AtomicReference<>();
+    mockServer.expect(requestTo(CHART_SERVER_URL))
+      .andExpect(method(HttpMethod.POST))
+      .andExpect(captureBody(request))
+      .andRespond(withSuccess("<svg/>", MediaType.valueOf("image/svg+xml")));
+    Chart chart = new Chart();
+    chart.setSerieList(Collections.singletonList((ChartSerie) new ChartSerie().setXValue("category")
+      .setYValue("serie1").setType("column").setId("s1")));
+    chart.setParameterList(Collections.singletonList(
+      (ChartParameter) ((ChartParameter) new ChartParameter().setName("exporting").setType("object"))
+        .setParameterList(Arrays.asList(
+          (ChartParameter) new ChartParameter().setName("sourceWidth").setValue("500").setType("integer"),
+          (ChartParameter) new ChartParameter().setName("sourceHeight").setValue("300").setType("integer")))));
+    chart.setId("SizedChart");
+    chart.setType("column");
+
+    given(aweElements.getScreen(anyString())).willReturn((Screen) new Screen().addElement(chart));
+
+    assertEquals("<svg/>", chartService.renderChart("Sized", "SizedChart", dataList(row("category", "a", "serie1", 3))));
+    mockServer.verify();
+
+    JsonNode body = request.get();
+    assertThat(body.path("width").asInt()).isEqualTo(500);
+    assertThat(body.path("height").asInt()).isEqualTo(300);
+    // The size is a property of the image, not of the ECharts option
+    assertThat(body.path("infile").path("awe").has("imageWidth")).isFalse();
+    assertThat(body.path("infile").path("awe").has("imageHeight")).isFalse();
   }
 
   @Test
