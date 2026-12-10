@@ -891,7 +891,7 @@ A chart has no theme of its own: its look comes from the theme of the applicatio
 * **Modern default style (React engine).** Without any parameter the charts are drawn with gradient areas, rounded
   bars, 2 px lines whose points only show on hover, a dashed grid, a rounded tooltip with a shadow and an axis pointer,
   gaps between the slices of a pie, the total in the hole of a donut and round legend icons. Every chart parameter and
-  color of the XML overrides these defaults.
+  color of the XML overrides these defaults. The `donutTotal` chart parameter set to `false` hides the total of a donut.
 * **Anything else.** Fonts, title, axes, grid lines, data labels, markers, gradient fills... are set with
   [`chart-parameter`](chart-parameters.md) elements. Only the translated options are applied.
 

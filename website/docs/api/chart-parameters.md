@@ -107,6 +107,7 @@ The tables use these marks:
 | `colors`                                 | Translated      | Palette of the chart. Replaces the default palette                                            |
 | `plotOptions.pie.size`                   | Translated      | Outer radius of the pie (percentage or pixels)                                                |
 | `plotOptions.pie.innerSize`              | Translated      | Inner radius of a donut. It is relative to `size`, like in Highcharts                         |
+| `donutTotal`                             | Translated      | AWE option, not a Highcharts one: `false` hides the total written in the hole of a donut      |
 | `chart.alignTicks`                       | Translated      | The ticks of the secondary value axes are aligned with the ones of the first axis             |
 | `chart.alignThresholds`                  | Approximated    | Approximated by aligned ticks (`alignTicks`)                                                  |
 | `tickAmount` (chart root)                | Ignored         | Dropped without a warning: it has no effect in Highcharts either. Set it in the axis          |
@@ -135,6 +136,9 @@ Each of these options is valid in a `chart-serie` and in `plotOptions.series` an
 | `borderRadius`                          | Translated   | Pixels or percentage. The end of the bar that is away from zero is rounded, only in the outermost series of a stack |
 | `color`                                 | Translated   | Color of the series                                                                         |
 | `borderColor`                           | Translated   |                                                                                             |
+| `borderWidth`                           | Translated   | Width of the border of the points, such as the slices of a pie                              |
+| `colorKey`                              | Translated   | Pies: name of the column of the row with the color of each slice. Rows without one keep the palette color |
+| `size`, `innerSize`                     | Translated   | Pies, only in `chart-serie`: sizes of that series, like `plotOptions.pie.size` and `innerSize`, which fill the missing one |
 | `colorByPoint`                          | Translated   | Each point takes a color of the palette                                                     |
 | `allowPointSelect`                      | Translated   | Points can be selected with a click                                                         |
 | `lineWidth`                             | Translated   |                                                                                             |

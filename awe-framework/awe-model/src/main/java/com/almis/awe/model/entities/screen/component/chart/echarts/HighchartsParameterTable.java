@@ -11,6 +11,7 @@ import static com.almis.awe.model.entities.screen.component.chart.echarts.EChart
 import static com.almis.awe.model.entities.screen.component.chart.echarts.EChartsMaps.hints;
 import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterScope.AXIS;
 import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterScope.CHART;
+import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterScope.SERIES;
 import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterScope.TOOLTIP;
 import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterValues.bool;
 import static com.almis.awe.model.entities.screen.component.chart.echarts.ParameterValues.fontSize;
@@ -91,6 +92,12 @@ final class HighchartsParameterTable {
       (target, captures, value) -> radius(target.seriesDefaults("pie"), 1, value)));
     rules.add(new ParameterRule(CHART, "plotOptions.pie.innerSize",
       (target, captures, value) -> radius(target.seriesDefaults("pie"), 0, value)));
+    // Sizes of one pie series: the missing ones are taken from plotOptions.pie by the series builder
+    rules.add(new ParameterRule(SERIES, "size", (target, captures, value) -> radius(target.options(), 1, value)));
+    rules.add(new ParameterRule(SERIES, "innerSize", (target, captures, value) -> radius(target.options(), 0, value)));
+    // AWE option, not a Highcharts one: false hides the total that the client writes in the hole of a donut
+    rules.add(new ParameterRule(CHART, "donutTotal",
+      (target, captures, value) -> hints(target.options()).put("donutTotal", bool(value))));
 
     // ECharts aligns the ticks of the secondary value axes with the first one, which is what Highcharts does when
     // the ticks or the thresholds are aligned. The axes are built after the parameters, so this is a model hint

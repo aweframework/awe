@@ -108,6 +108,7 @@ Las tablas usan estas marcas:
 | `colors`                                 | Traducida       | Paleta de la gráfica. Sustituye a la paleta por defecto                                       |
 | `plotOptions.pie.size`                   | Traducida       | Radio exterior del gráfico circular (porcentaje o píxeles)                                    |
 | `plotOptions.pie.innerSize`              | Traducida       | Radio interior de un donut. Es relativo a `size`, como en Highcharts                          |
+| `donutTotal`                             | Traducida       | Opción de AWE, no de Highcharts: `false` oculta el total escrito en el hueco de un donut      |
 | `chart.alignTicks`                       | Traducida       | Las marcas de los ejes de valores secundarios se alinean con las del primer eje               |
 | `chart.alignThresholds`                  | Aproximada      | Aproximada mediante marcas alineadas (`alignTicks`)                                           |
 | `tickAmount` (raíz de la gráfica)        | Ignorada        | Se descarta sin aviso: tampoco tiene efecto en Highcharts. Defínela en el eje                 |
@@ -136,6 +137,9 @@ Cada una de estas opciones es válida en un `chart-serie` y en `plotOptions.seri
 | `borderRadius`                          | Traducida    | Píxeles o porcentaje. Se redondea el extremo de la barra que está más lejos de cero, solo en la serie más externa de un apilado |
 | `color`                                 | Traducida    | Color de la serie                                                                           |
 | `borderColor`                           | Traducida    |                                                                                             |
+| `borderWidth`                           | Traducida    | Ancho del borde de los puntos, como las porciones de un pie                                 |
+| `colorKey`                              | Traducida    | Pies: nombre de la columna de la fila con el color de cada porción. Las filas sin color mantienen el de la paleta |
+| `size`, `innerSize`                     | Traducida    | Pies, solo en `chart-serie`: tamaños de esa serie, como `plotOptions.pie.size` e `innerSize`, que completan el que falte |
 | `colorByPoint`                          | Traducida    | Cada punto toma un color de la paleta                                                       |
 | `allowPointSelect`                      | Traducida    | Los puntos se pueden seleccionar con un clic                                                |
 | `lineWidth`                             | Traducida    |                                                                                             |

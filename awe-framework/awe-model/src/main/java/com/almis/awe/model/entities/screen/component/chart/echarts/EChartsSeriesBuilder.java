@@ -91,6 +91,7 @@ final class EChartsSeriesBuilder {
     putHints(options, serie, type);
 
     translator.apply(serie, ParameterScope.SERIES, new ParameterTarget(options));
+    inheritPieSizes(options, chartParameters.existingSeriesDefaults(type.highchartsName()));
     // plotOptions of the series type take precedence over the ones of all series
     EChartsMaps.mergeDefaults(options, chartParameters.existingSeriesDefaults(type.highchartsName()));
     EChartsMaps.mergeDefaults(options, chartParameters.existingSeriesDefaults(SERIES_DEFAULTS));
@@ -168,6 +169,21 @@ final class EChartsSeriesBuilder {
       options.put("startAngle", 180);
       options.put("endAngle", 360);
       options.put("center", List.of("50%", "75%"));
+    }
+  }
+
+  /**
+   * A series that sets only one of its pie sizes takes the other one from {@code plotOptions.pie}
+   */
+  @SuppressWarnings("unchecked")
+  private static void inheritPieSizes(Map<String, Object> options, Map<String, Object> defaults) {
+    if (options.get(RADIUS) instanceof List<?> own && defaults.get(RADIUS) instanceof List<?> inherited) {
+      List<Object> sizes = (List<Object>) own;
+      for (int index = 0; index < sizes.size(); index++) {
+        if (sizes.get(index) == null) {
+          sizes.set(index, inherited.get(index));
+        }
+      }
     }
   }
 

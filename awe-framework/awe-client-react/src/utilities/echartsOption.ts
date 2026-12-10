@@ -308,11 +308,15 @@ export function findDrilldownId(model: ChartModel | null | undefined, seriesId: 
  * @returns {Array} Points
  */
 function bindData(serie: ModelSeries, values: Array<Record<string, unknown>>, inverted: boolean): Array<Point | DataPoint> {
-  const {xValue, yValue, zValue, values: ownValues} = hintsOf(serie);
+  const {xValue, yValue, zValue, colorKey, values: ownValues} = hintsOf(serie);
   const hasZ = Boolean(zValue);
   const rows = asArray<Record<string, unknown>>(ownValues ?? values);
   if (isByData(serie)) {
-    return rows.map(row => ({name: row[xValue as string], value: row[yValue as string] ?? null}));
+    return rows.map(row => {
+      const color = colorKey ? row[colorKey] : null;
+      const point = {name: row[xValue as string], value: row[yValue as string] ?? null};
+      return typeof color === "string" && color !== "" ? {...point, itemStyle: {color}} : point;
+    });
   }
   return rows.map(row => {
     const x = row[xValue as string] ?? null;
@@ -1252,19 +1256,20 @@ function smallLegend(environment: Environment): ModelNode {
 }
 
 /**
- * Graphic that depends on the data: the no data text when every series is empty, else the total of a donut. An empty
- * donut shows the no data text, not a total of nothing on top of it
+ * Graphic that depends on the data: the no data text when every series is empty, else the total of a donut, unless
+ * the model turns it off. An empty donut shows the no data text, not a total of nothing on top of it
+ * @param {object} model Model of the chart
  * @param {object[]} built Built series
  * @param {object[]} series Series of the option
  * @param {Environment} environment Environment
  * @param {function} noData Builds the no data text
  * @returns {object[]} Graphic elements
  */
-function dataGraphic(built: BuiltSeries[], series: BuiltSeries[], environment: Environment, noData: () => ModelNode): ModelNode[] {
+function dataGraphic(model: ChartModel, built: BuiltSeries[], series: BuiltSeries[], environment: Environment, noData: () => ModelNode): ModelNode[] {
   if (built.every(serie => serie.data.length === 0)) {
     return [noData()];
   }
-  const total = donutTotal(series, environment);
+  const total = hintsOf(model).donutTotal === false ? null : donutTotal(series, environment);
   return total ? [total] : [];
 }
 
@@ -1347,7 +1352,7 @@ function buildOption(model: ChartModel | null | undefined, values: Array<Record<
   if (drill) {
     graphic.push(drillBackControl(model, drill, environment));
   }
-  graphic.push(...dataGraphic(built, series, environment, noData));
+  graphic.push(...dataGraphic(model, built, series, environment, noData));
   if (graphic.length > 0) {
     option.graphic = graphic;
   }
