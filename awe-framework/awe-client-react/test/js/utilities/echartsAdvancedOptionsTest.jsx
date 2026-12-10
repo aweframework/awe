@@ -397,6 +397,17 @@ describe('awe-react-client/test/js/utilities/echartsAdvancedOptionsTest.jsx', ()
       expect(build("AdvPie3d", []).legend.data).toBeUndefined();
     });
 
+    it('should leave the slices of a pie series with showInLegend false out of the legend', () => {
+      const pie = (id, extra = {}) => ({id, name: id, type: "pie", awe: {type: "pie", xValue: "name", yValue: "y", ...extra}});
+      const model = {
+        legend: {show: true}, awe: {chartType: "pie"},
+        series: [pie("Inner"), pie("Outer", {showInLegend: false, values: [{name: "Europa", y: 20}, {name: "Bonos", y: 35}]})]
+      };
+      const rows = [{name: "Renta variable", y: 40}, {name: "Liquidez", y: 25}];
+
+      expect(buildEChartsOption(model, rows, context()).legend.data).toEqual(["Renta variable", "Liquidez"]);
+    });
+
     it('should translate the names of the legend', () => {
       const option = build("AdvColumns", [], {t: (text) => `T(${text})`});
 
