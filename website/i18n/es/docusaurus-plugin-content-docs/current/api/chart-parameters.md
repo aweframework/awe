@@ -88,6 +88,22 @@ traducción nueva.
   superpuestas el mismo ancho (`barWidth` o `barMaxWidth`) para dibujar una barra justo encima de la otra.
 - Los valores son JSON plano: no se pueden escribir callbacks de ECharts (funciones `formatter`...). Usa el
   [lenguaje de formatos](chart-format.md) para los formatos.
+- Los `plotLines` y `plotBands` de Highcharts de un eje no se traducen. ECharts dibuja las líneas de referencia y los
+  rangos sombreados como el `markLine` y el `markArea` de una serie, en las coordenadas de sus ejes:
+
+```xml
+<chart-serie id="result" type="column" x-value="cat" y-value="val" label="Result">
+  <chart-parameter engine="echarts" type="object" name="markLine">
+    <chart-parameter type="boolean" name="silent" value="true"/>
+    <chart-parameter type="string" name="symbol" value="none"/>
+    <chart-parameter type="array" name="data">
+      <chart-parameter type="object">
+        <chart-parameter type="integer" name="yAxis" value="0"/>
+      </chart-parameter>
+    </chart-parameter>
+  </chart-parameter>
+</chart-serie>
+```
 
 ## Tabla de traducción {#translation-table}
 

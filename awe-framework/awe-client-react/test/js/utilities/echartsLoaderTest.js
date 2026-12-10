@@ -9,15 +9,18 @@ describe('echartsLoader', () => {
     return loader.loadEcharts;
   };
 
-  it('loads ECharts with the AWE charts, SVG renderer and locales registered, once', async () => {
+  it('loads ECharts with the AWE charts, components, SVG renderer and locales registered, once', async () => {
     const loadEcharts = load();
 
     const first = await loadEcharts();
 
     expect(await loadEcharts()).toBe(first);
-    const svg = first.renderSvg({xAxis: {type: "category", data: ["a"]}, yAxis: {}, series: [{type: "radar", data: []}, {type: "bar", data: [1]}]},
+    const svg = first.renderSvg({xAxis: {type: "category", data: ["a"]}, yAxis: {}, series: [{type: "radar", data: []}, {type: "bar", data: [1],
+      markLine: {symbol: "none", data: [{yAxis: 1, lineStyle: {color: "#ff0000"}}]}}]},
       {width: 100, height: 50}, "es-ES");
     expect(svg).toContain("<svg");
+    // The reference lines of the axes (plotLines) are drawn
+    expect(svg).toContain("#ff0000");
     const chart = first.echarts.init(null, null, {renderer: "svg", ssr: true, width: 10, height: 10, locale: "FR"});
     expect(chart).toBeDefined();
     chart.dispose();

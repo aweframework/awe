@@ -33,7 +33,7 @@ export function loadEcharts(): Promise<LoadedEcharts> {
       charts.GaugeChart, charts.FunnelChart,
       components.GridComponent, components.RadarComponent, components.VisualMapComponent, components.TitleComponent,
       components.LegendComponent, components.TooltipComponent, components.DataZoomComponent, components.GraphicComponent,
-      components.AriaComponent,
+      components.AriaComponent, components.MarkLineComponent, components.MarkAreaComponent,
       renderers.SVGRenderer
     ]);
     // The locale modules are namespaces without prototype, and ECharts needs plain objects
