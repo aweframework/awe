@@ -189,8 +189,18 @@ Estas opciones solo son válidas en un `chart-serie`:
 
 ### Ámbito de leyenda {#legend-scope}
 
-Todas las opciones de un `chart-parameter` dentro de `chart-legend` se **ignoran**. Usa los atributos de
-[`chart-legend`](chart.md#legend-element).
+Ninguna opción de Highcharts dentro de `chart-legend` se traduce: el servidor las notifica como cualquier otra opción
+sin traducción. Usa los atributos de [`chart-legend`](chart.md#legend-element) o una
+[opción nativa de ECharts](#native-echarts-options), por ejemplo la fuente de los elementos de la leyenda:
+
+```xml
+<chart-legend enabled="true">
+  <chart-parameter engine="echarts" type="object" name="textStyle">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+    <chart-parameter type="string" name="fontFamily" value="Poppins"/>
+  </chart-parameter>
+</chart-legend>
+```
 
 ### Todo lo demás {#everything-else}
 
