@@ -616,4 +616,27 @@ describe('awe-react-client/test/js/utilities/echartsAdvancedOptionsTest.jsx', ()
       expect(JSON.stringify(option, (key, value) => typeof value === "function" ? "fn" : value)).not.toContain("\"awe\"");
     });
   });
+
+  describe('pie options', () => {
+    const slices = [{asset: "A", amount: 10, colorValue: "#123456"}, {asset: "B", amount: 20, colorValue: "#abcdef"},
+      {asset: "C", amount: 30}];
+    const donut = (hints = {}) => build("AdvPieLabels", slices, {}, model => {
+      model.awe = {...model.awe, ...hints};
+      model.series[0].radius = ["50%", "75%"];
+    });
+    const totals = (option) => (option.graphic ?? []).map(item => item.style?.text);
+
+    it('should fill each slice with the color of its row, and keep the palette for the rows without one', () => {
+      const option = build("AdvPieLabels", slices, {}, model => {
+        model.series[0].awe.colorKey = "colorValue";
+      });
+
+      expect(option.series[0].data.map(point => point.itemStyle?.color)).toEqual(["#123456", "#abcdef", undefined]);
+    });
+
+    it('should leave out the total in the hole of a donut when donutTotal is false', () => {
+      expect(totals(donut())).toHaveLength(1);
+      expect(totals(donut({donutTotal: false}))).toEqual([]);
+    });
+  });
 });

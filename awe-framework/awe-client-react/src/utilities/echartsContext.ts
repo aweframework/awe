@@ -18,6 +18,10 @@ export interface AweHints {
   xValue?: string;
   yValue?: string;
   zValue?: string;
+  /** Row key with the color of each point of a pie */
+  colorKey?: string;
+  /** False hides the total in the hole of a donut */
+  donutTotal?: boolean;
   /** Rows of the series, when it does not read the values of the component */
   values?: Array<Record<string, unknown>>;
   /** Type of the series in the screen (bubble...), or of the axis (x, y) in `axis` */
