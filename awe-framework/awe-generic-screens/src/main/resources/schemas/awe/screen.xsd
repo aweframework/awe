@@ -788,7 +788,19 @@
     <xs:attribute name="type" use="required" type="chartParameterTypeEnum" />
     <xs:attribute name="name" use="required" type="nameEnum" />
     <xs:attribute name="value" type="xs:string" />
+    <xs:attribute name="engine" type="chartParameterEngineEnum">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">Engine of the option. Without it, name is a Highcharts option that the server translates to ECharts. echarts writes the option as it is into the ECharts model of the element that holds it, after the model is built, so it wins over the translated options. The children of a native object or array are native too.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
   </xs:attributeGroup>
+
+  <!-- Engine of a chart parameter: echarts writes it as a native Apache ECharts option -->
+  <xs:simpleType name="chartParameterEngineEnum">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="echarts" />
+    </xs:restriction>
+  </xs:simpleType>
 
   <!-- Tag Attributes -->
   <xs:attributeGroup name="tagAttr">

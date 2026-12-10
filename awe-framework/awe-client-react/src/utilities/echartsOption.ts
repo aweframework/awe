@@ -595,12 +595,13 @@ function barLabelPosition(negative: boolean, inverted: boolean): string {
 
 /**
  * The data labels of the bars go outside the end of the bar, away from zero, like in Highcharts (inside when the bars are
- * stacked or form a pyramid). ECharts positions the label of a series as a whole, so the position goes in each point
+ * stacked or form a pyramid). ECharts positions the label of a series as a whole, so the position goes in each point.
+ * A position set by the model wins
  * @param {object[]} series Built series
  * @param {boolean} inverted The chart is inverted
  */
 function placeBarLabels(series: BuiltSeries[], inverted: boolean): void {
-  const bars = series.filter(serie => serie.type === "bar" && serie.label?.show);
+  const bars = series.filter(serie => serie.type === "bar" && serie.label?.show && serie.label.position === undefined);
   const pyramid = inverted && isPyramid(bars);
   bars.forEach(serie => {
     if (pyramid) {

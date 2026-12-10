@@ -23,6 +23,7 @@ derived from the translation table of the server (`HighchartsParameterTable` and
 | type      | **Required** | String | `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` or `null`                 |
 | name      | **Required** | String | Name of the Highcharts option. Use an empty name for the items of an `array`                           |
 | value     | Optional     | String | Value of the option. `object` and `array` parameters hold nested `chart-parameter` elements instead   |
+| engine    | Optional     | String | `echarts` makes it a [native ECharts option](#native-echarts-options), written as it is. Without it, the name is a Highcharts option |
 
 Nested `object` parameters build the path of an option: the option `dataLabels.style.fontSize` is written as three
 nested parameters.
@@ -54,6 +55,38 @@ The options of the series override those of `plotOptions.<type>`, which override
 
 The raw options of every series are also available to the [format language](chart-format.md) as
 `series.userOptions.<name>`, including custom names such as `fullname`.
+
+## Native ECharts options
+
+With `engine="echarts"` the parameter is an option of the [Apache ECharts API](https://echarts.apache.org/en/option.html),
+not a Highcharts one. The server does not translate it: it writes it as it is into the `echartsModel`, on the element
+that holds it, after building the model. So it wins over the translated options, over the attributes of the XML and
+over the defaults of the server. Use it for any ECharts option that the translation table does not cover, instead of
+waiting for a new translation.
+
+```xml
+<chart-serie id="target" type="column" x-value="cat" y-value="val" label="Target">
+  <chart-parameter engine="echarts" type="string" name="barGap" value="-100%"/>
+  <chart-parameter engine="echarts" type="integer" name="barMinHeight" value="3"/>
+  <chart-parameter engine="echarts" type="object" name="label">
+    <chart-parameter type="string" name="position" value="insideTop"/>
+  </chart-parameter>
+</chart-serie>
+```
+
+- The children of a native `object` or `array` are native too: write `engine` only on the outer parameter.
+- The element that holds the parameter is the root of the option, like with Highcharts options: a series option goes
+  in `chart-serie`, an axis option in `x-axis` or `y-axis`, a legend option in `chart-legend`, a tooltip option in
+  `chart-tooltip`, and the root options of the chart (`grid`, `dataZoom`, `toolbox`, `color`...) in `chart`.
+- Objects are merged with what the server built (a native `label` keeps the `show` of `dataLabels.enabled`); any other
+  value, arrays included, replaces it.
+- Native options are not reported as untranslated, and they are not part of `series.userOptions` of the format
+  language.
+- The key `awe` holds the hints of AWE for the clients and cannot be written natively: it is ignored with a warning.
+- ECharts overlaps bars (`barGap: "-100%"`) from the start of the slot of each category: give the overlapped series the
+  same width (`barWidth` or `barMaxWidth`) to draw one bar exactly over the other.
+- Values are plain JSON: ECharts callbacks (`formatter` functions...) cannot be written. Use the
+  [format language](chart-format.md) for formats.
 
 ## Translation table
 

@@ -147,14 +147,15 @@ function styleLine(built: BuiltSeries, model: ModelNode, color: unknown, line: {
 
 /**
  * Fill of the area of a line: a range band is evenly filled, any other area has a gradient, and an area whose color
- * cannot be read keeps a flat opacity. A color set by the model wins
+ * cannot be read keeps a flat opacity. A color or an opacity set by the model wins: with an opacity, ECharts fills the
+ * area with the color of the series
  * @param {object} areaStyle Area style of the built series
  * @param {object} model Series of the model
  * @param {*} color Color of the series
  * @returns {object} Area style
  */
 function lineArea(areaStyle: NonNullable<BuiltSeries["areaStyle"]>, model: ModelNode, color: unknown): NonNullable<BuiltSeries["areaStyle"]> {
-  if (areaStyle.color !== undefined) {
+  if (areaStyle.color !== undefined || areaStyle.opacity !== undefined) {
     return areaStyle;
   }
   const band = Boolean((model.awe as {range?: boolean} | undefined)?.range);
