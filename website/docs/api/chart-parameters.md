@@ -87,6 +87,11 @@ waiting for a new translation.
   same width (`barWidth` or `barMaxWidth`) to draw one bar exactly over the other.
 - Values are plain JSON: ECharts callbacks (`formatter` functions...) cannot be written. Use the
   [format language](chart-format.md) for formats.
+- The Highcharts margins and backgrounds of the chart (`chart.marginLeft`, `chart.plotBackgroundColor`,
+  `chart.backgroundColor`...) are not translated. Write the native `grid` and `backgroundColor` in `chart`: each side
+  of the `grid` (`top`, `right`, `bottom`, `left`) is the edge of the plot, with the labels of the axes outside it,
+  and the sides that it does not set keep the room for the title, the legend and the labels. `grid.show` draws its
+  `borderWidth`, `borderColor` and `backgroundColor`. The chart is transparent unless it sets `backgroundColor`.
 - The Highcharts `plotLines` and `plotBands` of an axis are not translated. ECharts draws reference lines and shaded
   ranges as the `markLine` and `markArea` of a series, in the coordinates of its axes:
 
