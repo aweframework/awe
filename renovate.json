@@ -13,6 +13,7 @@
     "support/4.x"
   ],
   "timezone": "Europe/Madrid",
+  "npmrc": "allow-remote=all",
   "dependencyDashboard": {
     "enabled": true,
     "title": "Dependency Dashboard",
