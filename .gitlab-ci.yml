@@ -2072,8 +2072,8 @@ Package · Docker images:
     # Sign the image once by digest (every floating tag pushed below shares it) and attest the
     # SBOM built by "Build · Maven" against the same digest.
     - GITLAB_IMAGE_DIGEST_REF="registry.gitlab.com/aweframework/awe/awe-boot@${digest}"
-    - cosign sign "$GITLAB_IMAGE_DIGEST_REF"
-    - cosign attest --type cyclonedx --predicate target/awe-sbom.json "$GITLAB_IMAGE_DIGEST_REF"
+    - cosign --verbose sign "$GITLAB_IMAGE_DIGEST_REF"
+    - cosign --verbose attest --type cyclonedx --predicate target/awe-sbom.json "$GITLAB_IMAGE_DIGEST_REF"
     # Docker Hub container
     - docker login -u $DOCKER_HUB_USER -p $DOCKER_HUB_TOKEN
     - docker build --platform $IMAGE_PLATFORM -t aweframework/awe-boot:$PROJECT_VERSION ./awe-tests/awe-boot
@@ -2082,7 +2082,7 @@ Package · Docker images:
     # RepoDigests lists one entry per registry the image was pushed to; pick the Docker Hub one explicitly.
     - DOCKERHUB_IMAGE_DIGEST_REF=$(docker inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' aweframework/awe-boot:$PROJECT_VERSION | grep '^aweframework/awe-boot@' | head -n1)
     - test -n "$DOCKERHUB_IMAGE_DIGEST_REF" || { echo "Docker Hub digest not found for aweframework/awe-boot:$PROJECT_VERSION"; exit 1; }
-    - cosign sign "$DOCKERHUB_IMAGE_DIGEST_REF"
+    - cosign --verbose sign "$DOCKERHUB_IMAGE_DIGEST_REF"
     # React test application image (awe-boot-react), built, signed and attested like awe-boot. .k8s_deploy deploys it by PACKAGE_REACT_DIGEST.
     # The digest is read from RepoDigests of the pushed image, so it is exactly the one that was pushed.
     - docker build --platform $IMAGE_PLATFORM -t registry.gitlab.com/aweframework/awe/awe-boot-react:$PROJECT_VERSION ./awe-tests/awe-boot-react
@@ -2091,14 +2091,14 @@ Package · Docker images:
     - GITLAB_REACT_IMAGE_DIGEST_REF=$(docker inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' registry.gitlab.com/aweframework/awe/awe-boot-react:$PROJECT_VERSION | grep '^registry.gitlab.com/aweframework/awe/awe-boot-react@' | head -n1)
     - test -n "$GITLAB_REACT_IMAGE_DIGEST_REF" || { echo "GitLab registry digest not found for awe-boot-react:$PROJECT_VERSION"; exit 1; }
     - echo "PACKAGE_REACT_DIGEST=${GITLAB_REACT_IMAGE_DIGEST_REF#*@}" >> build.env
-    - cosign sign "$GITLAB_REACT_IMAGE_DIGEST_REF"
-    - cosign attest --type cyclonedx --predicate target/awe-sbom.json "$GITLAB_REACT_IMAGE_DIGEST_REF"
+    - cosign --verbose sign "$GITLAB_REACT_IMAGE_DIGEST_REF"
+    - cosign --verbose attest --type cyclonedx --predicate target/awe-sbom.json "$GITLAB_REACT_IMAGE_DIGEST_REF"
     # Docker Hub: the same image (no second build), pushed and signed by digest (both registries are logged in above).
     - docker tag registry.gitlab.com/aweframework/awe/awe-boot-react:$PROJECT_VERSION aweframework/awe-boot-react:$PROJECT_VERSION
     - docker push aweframework/awe-boot-react:$PROJECT_VERSION
     - DOCKERHUB_REACT_IMAGE_DIGEST_REF=$(docker inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' aweframework/awe-boot-react:$PROJECT_VERSION | grep '^aweframework/awe-boot-react@' | head -n1)
     - test -n "$DOCKERHUB_REACT_IMAGE_DIGEST_REF" || { echo "Docker Hub digest not found for aweframework/awe-boot-react:$PROJECT_VERSION"; exit 1; }
-    - cosign sign "$DOCKERHUB_REACT_IMAGE_DIGEST_REF"
+    - cosign --verbose sign "$DOCKERHUB_REACT_IMAGE_DIGEST_REF"
     # Support branches (maintenance lines) also get floating major and major.minor tags, never "latest".
     - |
       if [[ "$CI_COMMIT_REF_NAME" == support/* ]]; then
