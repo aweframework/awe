@@ -25,7 +25,7 @@
     "@babel/plugin-transform-object-assign": "^7.8.3",
     "@babel/preset-env": "^7.8.4",
     "@stomp/stompjs": "^6.1.0",
-    "@tailwindcss/postcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.5",
     "angular": "1.5.8",
     "angular-animate": "1.5.11",
     "angular-base64": "^2.0.5",
@@ -73,7 +73,7 @@
     "postcss-loader": "8.2.1",
     "Select2": "^3.5.7",
     "spin.js": "^2.3.2",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "webpack": "^5.72.1",
     "webpack-cli": "^5.1.4"
   },
