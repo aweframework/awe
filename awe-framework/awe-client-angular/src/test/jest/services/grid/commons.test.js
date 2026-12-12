@@ -394,6 +394,25 @@ describe('awe-framework/awe-client-angular/src/test/jest/services/grid/commons.j
     expect(value1).toBe("footerValue");
   });
 
+  // Totals
+  it('summarizes each column of the footer as its summary type, leaving out the cells which are not numbers', function () {
+    // Mock
+    let component = getDefaultComponent();
+    component.controller.showTotals = true;
+    component.scope.$broadcast = () => null;
+    component.controller.columnModel = ["sum", "avg", "max", "min"].map(type => ({name: type, summaryType: type, component: "numeric"}));
+    component.model.values = [{id: 1, sum: "10", avg: "10", max: -5, min: -5}, {id: 2, sum: "", avg: "", max: "", min: ""},
+      {id: 3, sum: {value: 4}, avg: {value: 4}, max: {value: -2}, min: {value: -2}}];
+    let commons = new GridCommons(component);
+    commons.init();
+
+    // Launch
+    component.calculateTotals();
+
+    // Assert
+    expect(component.model.footer).toEqual({sum: 14, avg: 7, max: -2, min: -5});
+  });
+
   // Current row
   it('should retrieve current row', function () {
     // Mock

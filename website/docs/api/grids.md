@@ -1687,7 +1687,8 @@ buttons at its end; `show-toolbar="false"` hides the grouping controls with the 
 | `group-subtotals` | `groupSubtotals` | `true`  | Each expanded group ends with a subtotal row. `false` hides it                                                |
 
 The aggregates reuse the `summary-type` of the columns (`sum`, `avg`, `max` or `min`) and their `number-format`; the
-columns without it show nothing in the group and subtotal rows.
+columns without it show nothing in the group and subtotal rows. As in the footer, empty and non-numeric cells are left
+out: `avg` divides the sum by how many numbers there are, and `max` and `min` are the largest and smallest of them.
 
 **Loading and pagination.** A grid with `group-by` or `group-selector="true"` loads **every row** of its query, as if it
 had `load-all="true"`, whatever its `load-all`: server pagination is not used. While the rows are grouped the grid does
