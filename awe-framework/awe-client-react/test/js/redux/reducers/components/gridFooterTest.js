@@ -43,6 +43,16 @@ describe('awe-react-client/test/js/redux/reducers/components/gridFooterTest.js',
 
       expect(footer.amount.value).toBe(0);
     });
+
+    it('leaves empty and non numeric cells out of the summary', () => {
+      const footer = generateFooter({
+        attributes: {columnModel: [{name: 'amount', summaryType: 'sum'}]},
+        model: {values: [{id: 1, amount: '10'}, {id: 2, amount: ''}, {id: 3, amount: 'abc'}, {id: 4, amount: null}]}
+      });
+
+      expect(footer.amount.value).toBe(10);
+      expect(footer.amount.label).not.toContain('NaN');
+    });
   });
 
   describe('generateGridFooter', () => {
