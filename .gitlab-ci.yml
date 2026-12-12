@@ -1212,14 +1212,22 @@ Unit · React:
   image: registry.gitlab.com/aweframework/docker-tools/browsers-jdk21-node-maven:2.1.0@sha256:cef4060b202e8f2491015b9fb9c570820ec391d79af025decbb0dd06a4dc20c4
   needs: [ ]
   # Jest's transform cache (jest.config.cjs puts it in .jest-cache in CI): without it every run transforms the big
-  # dependencies again (quill for the editor), which can take longer than a test's timeout on a busy runner
+  # dependencies again (quill for the editor), which can take longer than a test's timeout on a busy runner.
+  # The key follows the files that invalidate every entry when they change: jest.config.cjs (babel-jest hashes the Jest
+  # configuration into each one) and package-lock.json (the versions of babel-jest and Jest). babel.config.js does it
+  # too, but a key takes two files and that one hardly changes. A change of either starts an empty cache. One key per
+  # branch kept every stale generation, about 4,000 files each, and the job restored and uploaded 145,000 of them (#1056)
   cache:
-    key: frontend-react-jest-${CI_COMMIT_REF_SLUG}
-    fallback_keys:
-      - frontend-react-jest-develop
+    key:
+      prefix: frontend-react-jest
+      files:
+        - awe-framework/awe-client-react/package-lock.json
+        - awe-framework/awe-client-react/jest.config.cjs
     paths:
       - awe-framework/awe-client-react/.jest-cache/
-  timeout: 15m
+  # About 4 minutes on the fast runner. The slowest medium runner needs 13 with a warm cache, and Jest was about 40%
+  # slower without cache on a development machine (#1056)
+  timeout: 25m
   variables:
     BABEL_ENV: test
     NODE_ENV: test
