@@ -744,7 +744,7 @@ export function calculateFooterValue(
   values: readonly GridRow[]
 ): {value: number | null; label: string} {
   const {summaryType, numberFormat, name} = column;
-  const extractCellValues = (list: readonly GridRow[]) => list.map(row => parseFloat(String(extractCellValue(row[name])))).filter(isNumber);
+  const extractCellValues = (list: readonly GridRow[]) => list.map(row => parseFloat(String(extractCellValue(row[name])))).filter(Number.isFinite);
   const result: {value: number | null; label: string} = {value: null, label: ""};
 
   switch (summaryType) {
