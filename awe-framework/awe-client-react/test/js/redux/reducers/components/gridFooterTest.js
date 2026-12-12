@@ -53,6 +53,24 @@ describe('awe-react-client/test/js/redux/reducers/components/gridFooterTest.js',
       expect(footer.amount.value).toBe(10);
       expect(footer.amount.label).not.toContain('NaN');
     });
+
+    it('averages only the numeric cells', () => {
+      const footer = generateFooter({
+        attributes: {columnModel: [{name: 'amount', summaryType: 'avg'}]},
+        model: {values: [{id: 1, amount: '10'}, {id: 2, amount: ''}, {id: 3, amount: '4'}]}
+      });
+
+      expect(footer.amount.value).toBe(7);
+    });
+
+    it('takes the maximum of the numeric cells when all of them are negative', () => {
+      const footer = generateFooter({
+        attributes: {columnModel: [{name: 'amount', summaryType: 'max'}]},
+        model: {values: [{id: 1, amount: -5}, {id: 2, amount: -2}, {id: 3, amount: ''}]}
+      });
+
+      expect(footer.amount.value).toBe(-2);
+    });
   });
 
   describe('generateGridFooter', () => {

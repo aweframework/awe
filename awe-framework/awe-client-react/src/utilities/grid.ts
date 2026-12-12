@@ -744,23 +744,23 @@ export function calculateFooterValue(
   values: readonly GridRow[]
 ): {value: number | null; label: string} {
   const {summaryType, numberFormat, name} = column;
-  const extractCellValues = (list: readonly GridRow[]) => list.map(row => parseFloat(String(extractCellValue(row[name])))).filter(Number.isFinite);
+  // Empty and non numeric cells are left out of every summary
+  const numbers = values.map(row => parseFloat(String(extractCellValue(row[name])))).filter(Number.isFinite);
+  const sum = () => numbers.reduce((prev, current) => current + prev, 0);
   const result: {value: number | null; label: string} = {value: null, label: ""};
 
   switch (summaryType) {
     case "sum":
-      result.value = extractCellValues(values).reduce((prev, current) => current + prev, 0);
+      result.value = sum();
       break;
     case "avg":
-      result.value = values.length > 0 ? extractCellValues(values).reduce((prev, current) => current + prev, 0) / values.length : null;
+      result.value = numbers.length > 0 ? sum() / numbers.length : null;
       break;
     case "max":
-      result.value = extractCellValues(values).reduce<number | null>(
-        // The first comparison is made against null, which Math.max reads as 0, as it always did
-        (prev, current) => Math.max(prev as number, current), null);
+      result.value = numbers.length > 0 ? Math.max(...numbers) : null;
       break;
     case "min":
-      result.value = extractCellValues(values).reduce<number | null>((prev, current) => prev === null ? current : Math.min(prev, current), null);
+      result.value = numbers.length > 0 ? Math.min(...numbers) : null;
       break;
     default:
       return result;
