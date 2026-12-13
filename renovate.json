@@ -187,7 +187,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "Major updates of Maven dependencies and plugins wait for approval on the Dependency Dashboard: they usually need code or build changes (GraalVM 25, ModelMapper 3), and with one Renovate run a week and at most 8 open merge requests they would take the slots of the patch and minor updates. The Spring Cloud train is left out: Renovate sees the train of every Boot minor as a major (calendar versions), and the spring platform group must not wait for approval. Vulnerability alerts bypass this rule.",
+      "description": "Major updates of Maven dependencies and plugins wait for approval on the Dependency Dashboard: they usually need code or build changes (GraalVM 25), and with one Renovate run a week and at most 8 open merge requests they would take the slots of the patch and minor updates. The Spring Cloud train is left out: Renovate sees the train of every Boot minor as a major (calendar versions), and the spring platform group must not wait for approval. Vulnerability alerts bypass this rule.",
       "matchManagers": [
         "maven"
       ],
