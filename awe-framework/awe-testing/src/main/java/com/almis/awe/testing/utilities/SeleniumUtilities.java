@@ -67,6 +67,11 @@ public class SeleniumUtilities implements IAweInstructions {
   private static final int EDIT_ROW_ATTEMPTS = 3;
   private static final Duration EDIT_ROW_WAIT = Duration.ofSeconds(2);
   private static final int CLOSE_COLUMNS_ATTEMPTS = 3;
+  // A click on a select that is being drawn again (a dependency of another criterion reloads it) can be lost: the select
+  // is clicked again when its list is not open after a short wait. Opening the list changes no data, so it is not a retry
+  // of the test. The last click waits for the whole timeout, as a single click always did
+  private static final int SELECT_OPEN_CLICKS = 3;
+  private static final Duration SELECT_OPEN_WAIT = Duration.ofSeconds(2);
   private static final String TEXT_VALUE = " text: '";
   // Property of a text field that holds its current text
   private static final String VALUE_PROPERTY = "value";
@@ -1170,18 +1175,38 @@ public class SeleniumUtilities implements IAweInstructions {
   private void selectClick(String parentSelector) {
     By selector = frontEndInstructions.getSelectChoice(parentSelector);
     By loaderSelector = frontEndInstructions.getSelectLoader(parentSelector);
+    BrowserCondition open = toBePresent(frontEndInstructions.getSelectDropdownList());
+    Duration wait = properties.getTimeout().compareTo(SELECT_OPEN_WAIT) < 0 ? properties.getTimeout() : SELECT_OPEN_WAIT;
 
-    // Wait for loader
-    waitUntil(toBeInvisible(loaderSelector));
+    for (int clicks = 1; clicks <= SELECT_OPEN_CLICKS; clicks++) {
+      // Wait for loader: a reload that started after the last click has to end before the next one
+      waitUntil(toBeInvisible(loaderSelector));
 
-    // Wait for element present
-    waitUntil(toBePresent(selector));
+      // A list that opened late must not be closed by a new click
+      if (clicks > 1 && open.isMet(getBrowser())) {
+        return;
+      }
 
-    // Click selector
-    click(selector);
+      // Wait for element present
+      waitUntil(toBePresent(selector));
 
-    // Wait for element present
-    waitUntil(toBePresent(frontEndInstructions.getSelectDropdownList()));
+      // Click selector
+      click(selector);
+
+      // Wait for the list to open
+      if (clicks < SELECT_OPEN_CLICKS) {
+        if (isMetWithin(open, wait)) {
+          return;
+        }
+        log.warn("The select {} did not open after click {} of {}, clicking it again", parentSelector, clicks, SELECT_OPEN_CLICKS);
+      } else {
+        try {
+          poll(open, properties.getTimeout());
+        } catch (Exception exc) {
+          assertWithScreenshot(open + " after " + clicks + " clicks on the select " + parentSelector, false, exc);
+        }
+      }
+    }
   }
 
   /**
