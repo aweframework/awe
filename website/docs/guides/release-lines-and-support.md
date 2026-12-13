@@ -409,11 +409,11 @@ checks the Boot version at startup) and the merge request is closed by hand. At 
 (security fixes are exempt from that limit). Every merge request carries the `update-dependencies` label (plus `security` for
 vulnerability fixes) and a Conventional Commit message, `fix(deps)` for runtime
 dependencies and `chore(deps)` otherwise. A "Dependency Dashboard" issue lists pending,
-open and blocked updates; major updates of the legacy AngularJS client
-(`awe-client-angular`, `awe-tools` and the `awe-tests` applications) are only opened after
-someone ticks them there, since that client is being replaced in AWE 5. Major updates of the
-React client (`awe-client-react`) also wait for that approval: they need code changes, and with
-one run a week they would otherwise take the slots of the patch and minor updates. Major updates of
+open and blocked updates. Major updates of the legacy AngularJS client
+(`awe-client-angular`, `awe-tools` and the `awe-tests` applications) are not proposed at all, not
+even there, since that client is being replaced in AWE 5; vulnerability fixes still are. Major updates of the
+React client (`awe-client-react`) wait for approval on the dashboard: someone ticks them there first,
+since they need code changes, and with one run a week they would otherwise take the slots of the patch and minor updates. Major updates of
 Maven dependencies and plugins wait for the same approval (they usually need code or build changes), except the Spring
 Cloud train, which travels with the Spring platform. The React test application (`awe-tests/awe-boot-react`) installs
 the dependencies of the React client from its own lock file, which Renovate cannot regenerate without building the

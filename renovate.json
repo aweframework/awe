@@ -158,7 +158,7 @@
       "allowedVersions": "<=5.104.1"
     },
     {
-      "description": "Major updates of the legacy AngularJS client and its test applications wait for approval on the Dependency Dashboard; the client is being replaced in AWE 5. The React client has its own rule below. Vulnerability alerts bypass this rule (Renovate forces the fixed version): a security fix that needs a new major of a legacy library (Bootstrap 4, jQuery 3, Highcharts 9, marked 4 on support/4.x) would break the client, so its merge request is closed by hand, which makes Renovate ignore that major. Accepted risk until AWE 5 replaces them (#755 Bootstrap, #772 jQuery-based components, #775 Highcharts).",
+      "description": "Major updates of the legacy AngularJS client and its test applications are not proposed, not even on the Dependency Dashboard: the client is being replaced in AWE 5 and its majors rewrite the API (angular-ui-router 1, autoNumeric 4, css-loader 7), so they only filled the dashboard. The React client has its own rule below. Vulnerability alerts bypass this rule (Renovate forces the fixed version): a security fix that needs a new major of a legacy library (Bootstrap 4, jQuery 3, Highcharts 9, marked 4 on support/4.x) would break the client, so its merge request is closed by hand, which makes Renovate ignore that major. Accepted risk until AWE 5 replaces them (#755 Bootstrap, #772 jQuery-based components, #775 Highcharts).",
       "matchManagers": [
         "npm"
       ],
@@ -171,7 +171,7 @@
       "matchUpdateTypes": [
         "major"
       ],
-      "dependencyDashboardApproval": true
+      "enabled": false
     },
     {
       "description": "Major updates of the React client wait for approval on the Dependency Dashboard: they need code changes, and with one Renovate run a week and at most 8 open merge requests they would take the slots of the patch and minor updates (Spring included). Vulnerability alerts bypass this rule.",
