@@ -8,7 +8,6 @@ import com.almis.awe.service.MaintainService;
 import com.almis.awe.service.QueryService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.modelmapper.ModelMapper;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.webmvc.core.configuration.MultipleOpenApiSupportConfiguration;
@@ -165,7 +164,7 @@ class OpenApiSnapshotTest {
     @Bean
     AweRestController aweRestController(ObjectMapper objectMapper) {
       return new AweRestController(mock(QueryService.class), mock(MaintainService.class), mock(AweRequest.class),
-        mock(JWTTokenService.class), new ModelMapper(), objectMapper);
+        mock(JWTTokenService.class), objectMapper);
     }
   }
 }

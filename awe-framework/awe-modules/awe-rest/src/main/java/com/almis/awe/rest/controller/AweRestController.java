@@ -25,7 +25,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
-import org.modelmapper.internal.util.Assert;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -53,7 +53,6 @@ public class AweRestController {
   private final MaintainService maintainService;
   private final AweRequest request;
   private final JWTTokenService jwtTokenService;
-  private final ModelMapper modelMapper;
   private final ObjectMapper objectMapper;
 
   /**
@@ -63,16 +62,34 @@ public class AweRestController {
    * @param maintainService Maintain service
    * @param request         the request
    * @param jwtTokenService JWT Token service
-   * @param modelMapper     the model mapper
+   * @param objectMapper    Object mapper
    */
+  @Autowired
   public AweRestController(QueryService queryService, MaintainService maintainService, AweRequest request,
-                           JWTTokenService jwtTokenService, ModelMapper modelMapper, ObjectMapper objectMapper) {
+                           JWTTokenService jwtTokenService, ObjectMapper objectMapper) {
     this.queryService = queryService;
     this.maintainService = maintainService;
     this.request = request;
     this.jwtTokenService = jwtTokenService;
-    this.modelMapper = modelMapper;
     this.objectMapper = objectMapper;
+  }
+
+  /**
+   * Constructor of AWE 5.0.4 and earlier. The model mapper is no longer used: the responses are built with
+   * {@link AweRestResponse#from(com.almis.awe.model.dto.ServiceData)}
+   *
+   * @param queryService    Query service
+   * @param maintainService Maintain service
+   * @param request         the request
+   * @param jwtTokenService JWT Token service
+   * @param modelMapper     Not used
+   * @param objectMapper    Object mapper
+   * @deprecated Use the constructor without {@link ModelMapper}; this one is removed in AWE 6.0
+   */
+  @Deprecated(since = "5.0.5", forRemoval = true)
+  public AweRestController(QueryService queryService, MaintainService maintainService, AweRequest request,
+                           JWTTokenService jwtTokenService, ModelMapper modelMapper, ObjectMapper objectMapper) {
+    this(queryService, maintainService, request, jwtTokenService, objectMapper);
   }
 
   /**
@@ -93,8 +110,9 @@ public class AweRestController {
     @ApiResponse(responseCode = "401", description = "Unauthorized. User not found, invalid credentials or expired password (code PASSWORD_EXPIRED: the password has to be changed in the web application)", content = @Content(schema = @Schema(implementation = AweRestResponse.class))),
     @ApiResponse(responseCode = "500", description = "Internal error")})
   public ResponseEntity<LoginResponse> authenticate(@Valid @RequestBody LoginRequest loginRequest, HttpServletResponse httpServletResponse) {
-    Assert.notNull(loginRequest.getUsername());
-    Assert.notNull(loginRequest.getPassword());
+    if (loginRequest.getUsername() == null || loginRequest.getPassword() == null) {
+      throw new IllegalArgumentException();
+    }
     // Decode http response authorization header
     String authorizationHeader = httpServletResponse.getHeader(jwtTokenService.getAuthorizationHeader());
     String token = jwtTokenService.extractToken(authorizationHeader);
@@ -320,6 +338,6 @@ public class AweRestController {
    * @return AweRestDTO
    */
   private AweRestResponse convertServiceDataToDto(ServiceData serviceData) {
-    return modelMapper.map(serviceData, AweRestResponse.class);
+    return AweRestResponse.from(serviceData);
   }
 }

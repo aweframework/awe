@@ -5,7 +5,6 @@ import com.almis.awe.model.type.AnswerType;
 import com.almis.awe.model.util.web.MessageConverterUtil;
 import com.almis.awe.rest.dto.AweRestResponse;
 import org.junit.jupiter.api.Test;
-import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpOutputMessage;
@@ -72,8 +71,7 @@ class SchedulerDeferredTest {
    */
   @Test
   void theMarkerSurvivesTheRemoteMaintainCallback() throws IOException {
-    AweRestResponse response = new ModelMapper().map(SchedulerDeferred.accepted("job-77", "Sent"),
-      AweRestResponse.class);
+    AweRestResponse response = AweRestResponse.from(SchedulerDeferred.accepted("job-77", "Sent"));
     ServiceData received = roundTrip(response);
 
     assertThat(SchedulerDeferred.isDeferred(received)).isTrue();
@@ -84,7 +82,7 @@ class SchedulerDeferredTest {
 
   @Test
   void aNormalAnswerStaysNormalThroughTheRemoteMaintainCallback() throws IOException {
-    AweRestResponse response = new ModelMapper().map(new ServiceData().setMessage("done"), AweRestResponse.class);
+    AweRestResponse response = AweRestResponse.from(new ServiceData().setMessage("done"));
     ServiceData received = roundTrip(response);
 
     assertThat(SchedulerDeferred.isDeferred(received)).isFalse();

@@ -219,6 +219,14 @@ public class RestSecurityConfiguration extends ServiceConfig {
     return restConfigProperties.getAuth().getMode() == RestAuthenticationMode.OAUTH2_RESOURCE_SERVER;
   }
 
+  /**
+   * Model mapper, kept for the applications that inject it. AWE no longer uses it
+   *
+   * @return Model mapper
+   * @deprecated AWE no longer uses ModelMapper: declare your own bean and the org.modelmapper:modelmapper dependency if
+   * your application needs it. Removed in AWE 6.0
+   */
+  @Deprecated(since = "5.0.5", forRemoval = true)
   @Bean
   ModelMapper modelMapper() {
     return new ModelMapper();
