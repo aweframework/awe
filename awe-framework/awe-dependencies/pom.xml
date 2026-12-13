@@ -35,7 +35,6 @@
     <graalvm.version>25.6.5.1</graalvm.version>
     <webdrivermanager.version>6.4.0</webdrivermanager.version>
     <playwright.version>1.63.0</playwright.version>
-    <modelmapper.version>2.4.5</modelmapper.version>
     <janino.version>3.1.12</janino.version>
     <otp-java.version>2.2.0</otp-java.version>
     <javase.version>3.5.4</javase.version>
@@ -333,13 +332,6 @@
         <groupId>com.thoughtworks.xstream</groupId>
         <artifactId>xstream</artifactId>
         <version>${xtream.version}</version>
-      </dependency>
-
-      <!-- ModelMapper -->
-      <dependency>
-        <groupId>org.modelmapper</groupId>
-        <artifactId>modelmapper</artifactId>
-        <version>${modelmapper.version}</version>
       </dependency>
 
       <!-- 2fa -->

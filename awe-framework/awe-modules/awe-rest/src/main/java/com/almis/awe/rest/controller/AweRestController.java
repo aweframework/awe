@@ -24,8 +24,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
@@ -56,7 +54,7 @@ public class AweRestController {
   private final ObjectMapper objectMapper;
 
   /**
-   * Autowired constructor
+   * Constructor
    *
    * @param queryService    Query service
    * @param maintainService Maintain service
@@ -64,7 +62,6 @@ public class AweRestController {
    * @param jwtTokenService JWT Token service
    * @param objectMapper    Object mapper
    */
-  @Autowired
   public AweRestController(QueryService queryService, MaintainService maintainService, AweRequest request,
                            JWTTokenService jwtTokenService, ObjectMapper objectMapper) {
     this.queryService = queryService;
@@ -72,24 +69,6 @@ public class AweRestController {
     this.request = request;
     this.jwtTokenService = jwtTokenService;
     this.objectMapper = objectMapper;
-  }
-
-  /**
-   * Constructor of AWE 5.0.4 and earlier. The model mapper is no longer used: the responses are built with
-   * {@link AweRestResponse#from(com.almis.awe.model.dto.ServiceData)}
-   *
-   * @param queryService    Query service
-   * @param maintainService Maintain service
-   * @param request         the request
-   * @param jwtTokenService JWT Token service
-   * @param modelMapper     Not used
-   * @param objectMapper    Object mapper
-   * @deprecated Use the constructor without {@link ModelMapper}; this one is removed in AWE 6.0
-   */
-  @Deprecated(since = "5.0.5", forRemoval = true)
-  public AweRestController(QueryService queryService, MaintainService maintainService, AweRequest request,
-                           JWTTokenService jwtTokenService, ModelMapper modelMapper, ObjectMapper objectMapper) {
-    this(queryService, maintainService, request, jwtTokenService, objectMapper);
   }
 
   /**

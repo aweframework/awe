@@ -18,7 +18,6 @@ import com.almis.awe.rest.service.JWTTokenService;
 import com.almis.awe.security.audit.SecurityAuditService;
 import com.almis.awe.security.authorization.PublicQueryMaintainAuthorization;
 import com.almis.awe.service.user.AweUserDetailService;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -217,19 +216,6 @@ public class RestSecurityConfiguration extends ServiceConfig {
 
   private boolean isOauth2ResourceServerMode() {
     return restConfigProperties.getAuth().getMode() == RestAuthenticationMode.OAUTH2_RESOURCE_SERVER;
-  }
-
-  /**
-   * Model mapper, kept for the applications that inject it. AWE no longer uses it
-   *
-   * @return Model mapper
-   * @deprecated AWE no longer uses ModelMapper: declare your own bean and the org.modelmapper:modelmapper dependency if
-   * your application needs it. Removed in AWE 6.0
-   */
-  @Deprecated(since = "5.0.5", forRemoval = true)
-  @Bean
-  ModelMapper modelMapper() {
-    return new ModelMapper();
   }
 
   /**
