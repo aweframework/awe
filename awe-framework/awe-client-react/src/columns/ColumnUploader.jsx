@@ -37,6 +37,7 @@ function ColumnUploader(props) {
 
   useEffect(() => {
     getInitialFileData(cellValue);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the file info is read once on mount; a later upload or delete sets the status itself
   }, []);
 
   const getValue = useCallback(() => {
@@ -44,17 +45,17 @@ function ColumnUploader(props) {
     return value ? `${label} (${getSizeString(size)})` : '';
   }, [data]);
 
-  const onStartUpload = useCallback((e) => uploadFile(e), []);
-  const onDelete = useCallback(() => deleteFile(cellValue), [cellValue]);
+  const onStartUpload = useCallback((e) => uploadFile(e), [uploadFile]);
+  const onDelete = useCallback(() => deleteFile(cellValue), [deleteFile, cellValue]);
   const onProgress = useCallback((e) => {
     const {loaded, total} = e.originalEvent;
     if (total) setProgress(Math.floor(loaded / total * 100));
-  }, []);
+  }, [setProgress]);
   const onError = useCallback((e) => {
     dispatch(addActionsTop([generateMessageAction("error", translateLabel('ERROR_TITLE_FILE_UPLOAD', t), JSON.parse(e.xhr.response).message)]));
     setStatus(INITIAL);
-  }, []);
-  const onUpload = useCallback(() => setStatus(UPLOADED), []);
+  }, [dispatch, setStatus, t]);
+  const onUpload = useCallback(() => setStatus(UPLOADED), [setStatus]);
   const classes = classNames("p-inputgroup", style, cellStyle, "column-editor", {"p-invalid": error}, {"hidden": !visible});
 
   return (

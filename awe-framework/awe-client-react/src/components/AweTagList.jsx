@@ -64,7 +64,7 @@ function AweTagList(props) {
     const components = findComponents(address.view, fixedElements);
     dispatch(updateMultipleComponentsWithDependencies(components));
     setTagList(fixedElements);
-  }, [elementList, values, address]);
+  }, [elementList, values, address, dispatch]);
 
   const classes = classNames({ [`expandible-${expand}`]: expand }, style, { "hidden": !visible });
   const hook = testHook(TestIds.tagList, { attributes: { "tag-list-id": id } });

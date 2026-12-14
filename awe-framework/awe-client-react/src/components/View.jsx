@@ -25,6 +25,7 @@ function View(props) {
       dispatch(updateSettings({reloadCurrentScreen: false}));
       dispatch(navigationActions.navigateTo(initialURL));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- navigates only when the reload flag is raised, not when the initial URL changes
   }, [reloadCurrentScreen]);
 
   return (

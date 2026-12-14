@@ -61,7 +61,7 @@ function AweAvatar(props) {
     } else if ((elementList || []).length > 0) {
       clickDropdown(e, { addActionsTop, dispatch, updateModelWithDependencies, address, actions }, opRef.current);
     }
-  }, [actions, address, dispatch, elementList, props]);
+  }, [actions, address, dispatch, elementList]);
 
   const dropdown = opensDropdown && (
     <OverlayPanel ref={opRef} dismissable className={"info-dropdown avatar-dropdown"} pt={{ root: testHook(TestIds.infoDropdownMenu, { owner: id }) }}>

@@ -117,7 +117,6 @@ function AweMap(props) {
     let active = true;
     Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")])
       .then(([leaflet]) => active && setL(leaflet))
-      // eslint-disable-next-line no-console
       .catch(error => console.error("[ERROR] Leaflet could not be loaded", error));
     return () => {
       active = false;

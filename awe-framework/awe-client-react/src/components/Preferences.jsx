@@ -106,6 +106,7 @@ export function useRestoredThemeMode(enabled) {
     if (stored && stored !== themeMode) {
       dispatch(updateSettings({themeMode: stored}));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the stored mode is restored once; a later change of the mode is a choice of the user
   }, [enabled]);
 }
 

@@ -245,10 +245,9 @@ El job `Lint · Frontend` ejecuta [ESLint](https://eslint.org/) en ambos motores
 alrededor de un minuto, antes de que empiecen las pruebas unitarias. Se ejecuta en las merge requests que cambian un
 cliente y en `develop`, `master` y `support/*`.
 
-Cada cliente tiene un script `lint:ci` en su `package.json` con `--max-warnings` establecido al número de avisos que
-tiene hoy. Un error de ESLint hace fallar el job, y también cualquier aviso por encima de ese número: **los avisos solo
-pueden bajar**. Una merge request que corrige avisos reduce el número en el mismo cambio; `npm run lint` imprime el
-recuento actual.
+Cada cliente tiene un script `lint:ci` en su `package.json` con `--max-warnings 0`: un error de ESLint hace fallar el
+job, y también **cualquier aviso**. Una excepción intencionada es un comentario `eslint-disable-next-line` de esa regla
+que explica el motivo.
 
 ```bash
 npm --prefix awe-framework/awe-client-angular run lint:ci

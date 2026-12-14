@@ -23,7 +23,7 @@ function AweInputEditor(props) {
     if (value !== e.htmlValue) {
       dispatch(updateModelWithDependencies(address, {values: [{value: e.htmlValue, selected: true}]}));
     }
-  }, [value]);
+  }, [value, address, dispatch]);
 
   const classes = classNames({[`p-inputtext-${size}`]: size, "p-invalid": error});
 

@@ -22,7 +22,7 @@ function ColumnCheckbox(props) {
     if (cellValue !== translatedValue) {
       dispatch(updateModelWithDependencies(address, {values: translatedValue}));
     }
-  }, [data]);
+  }, [cellValue, address, dispatch]);
 
   const checked = !!cellValue;
   const classes = classNames(style, cellStyle, {"p-invalid": error}, {"hidden": !visible});

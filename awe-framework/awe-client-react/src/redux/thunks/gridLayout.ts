@@ -51,7 +51,6 @@ const launchLayoutService = (
     // A warning or an error of the server is already shown by its own message
     return !response.some(isFailureMessage);
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error(`Error in the grid layout service ${target}:`, error);
     // The refusal of the server (an expired session, denied access) answers with its own actions: the panel on a
     // 401, the access-denied message on any other 403 and the not-found message on a 404 (#935, S6)

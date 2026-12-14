@@ -18,7 +18,8 @@ export default function useComponent(id) {
     if (autoload) {
       dispatch(addActionsTop([{ type: "filter", address }]));
     }
-  }, [autoload]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial filter only: a new address object would send the filter request again
+  }, [autoload, dispatch]);
 
   // Auto-refresh action at an interval when autorefresh > 0
   useEffect(() => {
