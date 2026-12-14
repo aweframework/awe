@@ -22,8 +22,8 @@
     <spring-boot.version>4.1.2</spring-boot.version>
     <spring-cloud.version>2025.1.4</spring-cloud.version>
     <javax.activation.version>1.2.0</javax.activation.version>
-    <node.version>v24.21.0</node.version>
-    <npm.version>12.2.0</npm.version>
+    <node.version>v24.24.0</node.version>
+    <npm.version>12.2.3</npm.version>
     <st.version>4.3.4</st.version>
     <flexmark.version>0.64.8</flexmark.version>
     <mail.version>2.1.5</mail.version>
@@ -38,8 +38,8 @@
     <janino.version>3.1.12</janino.version>
     <otp-java.version>2.2.0</otp-java.version>
     <javase.version>3.5.4</javase.version>
-    <guava.version>33.7.2-jre</guava.version>
-    <springdoc-openapi.version>3.1.1</springdoc-openapi.version>
+    <guava.version>33.8.0-jre</guava.version>
+    <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
     <sshd.version>2.20.1</sshd.version>
     <commons-net.version>3.13.0</commons-net.version>
     <mockwebserver3.version>5.5.1</mockwebserver3.version>
@@ -53,15 +53,15 @@
     <plugin-frontend.version>2.0.2</plugin-frontend.version>
     <plugin-compiler.version>3.16.0</plugin-compiler.version>
     <plugin-war.version>3.5.1</plugin-war.version>
-    <plugin-surefire.version>3.6.0</plugin-surefire.version>
-    <plugin-failsafe.version>3.6.0</plugin-failsafe.version>
+    <plugin-surefire.version>3.6.1</plugin-surefire.version>
+    <plugin-failsafe.version>3.6.1</plugin-failsafe.version>
     <plugin-xml-maven.version>1.2.2</plugin-xml-maven.version>
     <plugin-jar.version>3.5.1</plugin-jar.version>
     <plugin-ant.version>3.2.0</plugin-ant.version>
     <plugin-flatten-maven.version>1.8.0</plugin-flatten-maven.version>
     <plugin-javadoc.version>3.1.1</plugin-javadoc.version>
     <plugin-resources.version>3.5.0</plugin-resources.version>
-    <plugin-japicmp.version>0.26.5</plugin-japicmp.version>
+    <plugin-japicmp.version>0.28.0</plugin-japicmp.version>
     <plugin-maven-archetype.version>3.4.1</plugin-maven-archetype.version>
     <plugin-maven-install.version>3.2.0</plugin-maven-install.version>
     <!-- Skip configuration -->

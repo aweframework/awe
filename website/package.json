@@ -41,8 +41,8 @@
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.2",
-    "markdownlint-cli2": "0.23.3",
-    "webpack": "5.104.1",
+    "markdownlint-cli2": "0.24.2",
+    "webpack": "5.113.0",
     "webpackbar": "7.0.0"
   },
   "browserslist": {
