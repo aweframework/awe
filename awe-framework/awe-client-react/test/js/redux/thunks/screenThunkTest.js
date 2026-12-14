@@ -347,6 +347,15 @@ describe('awe-react-client/test/js/redux/thunks/screenThunkTest.js', () => {
       expect(types[0]).toBe('UPDATE_SETTINGS');
     });
 
+    it('reloads the current screen when the reload comes in the parameters, as ScreenActionBuilder sends it (#1059)', () => {
+      const action = { parameters: { screen: '/same', reload: true }, target: '/same' };
+      screenThunks.screenAction(action, '/same')(dispatch, () => ({ settings: {} }));
+      const [nav, accept] = dispatch.mock.calls.map(a => a[0]);
+      expect(nav.type).toBe('NAVIGATE_TO');
+      expect(nav.payload.target).toBe('/same');
+      expect(accept.type).toBe('ACCEPT_ACTION');
+    });
+
     it('si target es igual al pathname y reloadCurrentScreen=true, hace reload', () => {
       const action = { parameters: { screen: '/same' }, target: '/same' };
       screenThunks.screenAction(action, '/same')(dispatch, () => ({ settings: { reloadCurrentScreen: true } }));
