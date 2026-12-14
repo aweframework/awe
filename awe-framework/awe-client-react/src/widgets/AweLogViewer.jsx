@@ -92,7 +92,7 @@ function AweLogViewer(props) {
       .finally(() => {
         reading.current = false;
       });
-  }, [serverAction, targetAction]);
+  }, [serverAction, targetAction, dispatch, updateOffset]);
 
   // Autorefresh: the log is read at once when it is enabled (or its target changes), then once per period
   useEffect(() => {
@@ -113,6 +113,7 @@ function AweLogViewer(props) {
       readLog();
       dispatch(updateAttributes(address, { loading: false }));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the log is read once when the viewer enters loading; a new reader or address must not read it again
   }, [loading]);
 
   /**

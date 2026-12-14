@@ -36,6 +36,7 @@ function ColumnSuggest(props) {
       initialSuggest(value.value)
         .then(() => setValue(prev => ({...prev, needsInit: false})));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the labels are retrieved when the value changes, not again when the props or the suggest callback change
   }, [value]);
 
   return (

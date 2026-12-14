@@ -39,7 +39,7 @@ export function useColumnActions(address, actions = [], buttonType = BUTTON_NORM
     } else if (BUTTON_RESET === buttonType) {
       dispatch(addActionsTop([{type: "restore", address: {...address}}]));
     }
-  }, []);
+  }, [dispatch, address, actions, buttonType]);
 }
 
 function ColumnButton(props) {

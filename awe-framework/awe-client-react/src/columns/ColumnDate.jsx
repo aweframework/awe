@@ -27,7 +27,7 @@ function ColumnDate(props) {
     if (cellValue !== e.value) {
       dispatch(updateModelWithDependencies(address, { values: fromDate(e.value, format, language) }));
     }
-  }, [data, address, dispatch, format, language]);
+  }, [cellValue, address, dispatch, format, language]);
 
   const classes = classNames(style, cellStyle, "column-editor", { "p-invalid": error }, {"hidden": !visible});
 

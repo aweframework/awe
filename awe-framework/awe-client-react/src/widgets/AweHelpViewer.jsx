@@ -27,6 +27,7 @@ function AweHelpViewer(props) {
 
   useEffect(() => {
     dispatch(fetchHelpAction(setHelp, view.option));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the help of the option open on mount is fetched once
   }, []);
 
   const skeletonTemplate = (key) => (

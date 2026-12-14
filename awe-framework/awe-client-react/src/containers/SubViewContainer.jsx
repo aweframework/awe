@@ -37,6 +37,7 @@ function SubViewContainer() {
     return () => {
       ViewRegistry.clearView(VIEW);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the sub screen is loaded when it or its reload token changes; a language or navigation state change must not refetch it
   }, [dispatch, subScreenId, screenReloadToken]);
 
   return view.loading ? <AweScreenSkeleton /> : (

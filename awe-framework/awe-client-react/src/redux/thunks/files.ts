@@ -125,7 +125,6 @@ export function fetchFileContentAction(
       } as Record<string, string> // A missing token or cookie is sent as it is
     }).then(response => response.status === 201 ? response.text() : null)
       .then(content => !isEmpty(content) && setContent(content as string))
-      // eslint-disable-next-line no-console
       .catch((reason) => console.error("Error reading file:", reason));
   };
 }

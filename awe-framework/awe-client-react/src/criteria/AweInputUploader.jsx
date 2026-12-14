@@ -46,6 +46,7 @@ function AweInputUploader(props) {
 
   useEffect(() => {
     getInitialFileData((model.values || []).filter(v => v.selected).map(v => v.value).join(""));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the file info is read once on mount; a later upload or delete sets the status itself
   }, []);
 
   const getValue = useCallback(() => {
@@ -55,7 +56,7 @@ function AweInputUploader(props) {
       .join(", ");
   }, [model.values]);
 
-  const onStartUpload = useCallback((e) => uploadFile(e), []);
+  const onStartUpload = useCallback((e) => uploadFile(e), [uploadFile]);
   const onSelect = useCallback((e) => {
     const file = (e.files || [])[0];
     setPreview(file && PREVIEWABLE_IMAGES.test(file.type) ? { url: URL.createObjectURL(file), name: file.name } : null);
@@ -83,17 +84,17 @@ function AweInputUploader(props) {
   const onDelete = useCallback(() => {
     setPreview(null);
     deleteFile((model.values || []).filter(v => v.selected).map(v => v.value).join(""));
-  }, [model.values]);
+  }, [deleteFile, model.values]);
   const onProgress = useCallback((e) => {
     const { loaded, total } = e.originalEvent || {};
     if (total) setProgress(Math.floor(loaded / total * 100));
-  }, []);
+  }, [setProgress]);
   const onError = useCallback((e) => {
     dispatch(addActionsTop([generateMessageAction("error", translateLabel('ERROR_TITLE_FILE_UPLOAD', t), JSON.parse(e.xhr.response).message)]));
     setPreview(null);
     setStatus(INITIAL);
-  }, []);
-  const onUpload = useCallback(() => setStatus(UPLOADED), []);
+  }, [dispatch, setStatus, t]);
+  const onUpload = useCallback(() => setStatus(UPLOADED), [setStatus]);
 
   const { uploadMaxSize = 0 } = settings || {};
 

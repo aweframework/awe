@@ -1047,7 +1047,6 @@ export const copySelectedRowsToClipboardGridAction = (action: ClientAction, t: T
 
     // Get selected lines values and store them into the clipboard
     navigator.clipboard.writeText(clipboardHeaders + clipboardData)
-      // eslint-disable-next-line no-console
       .catch((reason) => console.error("Error copying the selected rows to the clipboard:", reason));
   };
 };

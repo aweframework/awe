@@ -44,7 +44,6 @@ const resolveLucide = name => {
   }
   if (!warned.has(name)) {
     warned.add(name);
-    // eslint-disable-next-line no-console
     console.warn(`[AWE] Unknown Lucide icon "lucide:${name}" (lucide-static ${lucideNames.version}): it is not shown`);
   }
   return null;

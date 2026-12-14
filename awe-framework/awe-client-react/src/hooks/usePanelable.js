@@ -1,4 +1,4 @@
-import {useEffect, useMemo} from "react";
+import {useCallback, useEffect, useMemo} from "react";
 import {shallowEqual, useDispatch, useSelector} from "react-redux";
 import {createSelector} from "@reduxjs/toolkit";
 import {getAllComponents} from "../redux/selectors/componentSelectors";
@@ -22,9 +22,9 @@ export function usePanelable(model = {values: []}, address, options = {}) {
 
   const { multi = false, defaultFirst = true } = options;
   const dispatch = useDispatch();
-  const updateModelWithDependencies = (addr, payload) => dispatch(updateThunk(addr, payload));
+  const updateModelWithDependencies = useCallback((addr, payload) => dispatch(updateThunk(addr, payload)), [dispatch]);
 
-  const values = model.values || [];
+  const values = useMemo(() => model.values || [], [model.values]);
   const activeIndex = useMemo(() => {
     if (multi) {
       return values.reduce((acc, item, idx) => (item.selected ? acc.concat(idx) : acc), []);
@@ -40,7 +40,7 @@ export function usePanelable(model = {values: []}, address, options = {}) {
     }
   }, [address, activeIndex, defaultFirst, multi, updateModelWithDependencies, values]);
 
-  const selectIndex = (indexOrIndexes) => {
+  const selectIndex = useCallback((indexOrIndexes) => {
     if (multi) {
       const indexes = Array.isArray(indexOrIndexes) ? indexOrIndexes : [indexOrIndexes];
       updateModelWithDependencies(address, {
@@ -52,7 +52,7 @@ export function usePanelable(model = {values: []}, address, options = {}) {
         values: values.map((item, idx) => ({...item, selected: idx === index}))
       });
     }
-  };
+  }, [address, multi, updateModelWithDependencies, values]);
 
   return useMemo(() => ({values, activeIndex, selectIndex}),
     [values, activeIndex, selectIndex]);

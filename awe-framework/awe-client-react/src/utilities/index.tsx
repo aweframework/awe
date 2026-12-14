@@ -272,7 +272,6 @@ export function checkActions<P extends ActionsProps>(
         delayActions(settings.actionsStack, isComponentAction(type) ? () => dispatch(runActionOnTarget(a, run)) : run);
       } else {
         // An unknown action never blocks the actions that follow it
-        // eslint-disable-next-line no-console
         console.warn(`Unknown client action "${type}" skipped`, a);
         dispatch(acceptAction(a));
       }

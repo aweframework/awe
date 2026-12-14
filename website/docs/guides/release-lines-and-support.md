@@ -249,10 +249,9 @@ client (`awe-client-angular`) and the React client (`awe-client-react`), in the 
 failure shows in about a minute, before the unit tests start. It runs in the merge requests that
 change a client and on `develop`, `master` and `support/*`.
 
-Each client has a `lint:ci` script in its `package.json` with `--max-warnings` set to the number of
-warnings it has today. An ESLint error fails the job, and so does any warning above that number:
-**the warnings can only go down**. A merge request that fixes warnings lowers the number in the same
-change; `npm run lint` prints the current count.
+Each client has a `lint:ci` script in its `package.json` with `--max-warnings 0`: an ESLint error
+fails the job, and so does **any warning**. An intentional exception is an
+`eslint-disable-next-line` comment for that rule that says why.
 
 ```bash
 npm --prefix awe-framework/awe-client-angular run lint:ci

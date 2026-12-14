@@ -23,11 +23,11 @@ const useSuggest = (autocompleteRef, setSuggestions, value, setValue, props) => 
         values: [e.value].flat().map(item => ({ ...item, selected: true }))
       }));
     }
-  }, [value]);
+  }, [value, setValue, dispatch, address]);
 
   const onClear = useCallback(() => {
       dispatch(updateModelWithDependencies(address, { values: [] }));
-  }, [value]);
+  }, [dispatch, address]);
 
   // Space opens the options of an empty suggest. It is bound to the key code, whatever the modifiers
   const onKeyPress = createKeyHandler([{
@@ -66,7 +66,7 @@ const useSuggest = (autocompleteRef, setSuggestions, value, setValue, props) => 
       }
       setSuggesting(false);
     }
-  }, [dispatch, suggesting, address, serverAction, targetAction, strict]);
+  }, [dispatch, suggesting, address, serverAction, targetAction, strict, setSuggestions]);
 
   /**
    * Initial suggest

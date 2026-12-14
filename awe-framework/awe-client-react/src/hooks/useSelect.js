@@ -119,7 +119,9 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
   };
 
   // --- Valor seleccionado ---
-  const getSelectedValue = (values, multiple, t) => {
+  // Derived from the model, not copied into a state: a copy lags one render behind the store, and react-redux renders
+  // store updates made inside effects synchronously, so a select that picks its first value would dispatch again forever
+  const selected = useMemo(() => {
     if (multiple) {
       return model.values.filter(v => v.selected).map(v => ({
         code: v.value,
@@ -128,11 +130,7 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
     } else {
       return model.values.find(v => v.selected)?.value ?? null;
     }
-  };
-
-  // Derived from the model, not copied into a state: a copy lags one render behind the store, and react-redux renders
-  // store updates made inside effects synchronously, so a select that picks its first value would dispatch again forever
-  const selected = useMemo(() => getSelectedValue(model.values, multiple, t), [model?.values, multiple, t]);
+  }, [model?.values, multiple, t]);
 
   // --- onChange ---
   const onChange = useCallback((e) => {
@@ -150,7 +148,7 @@ export function useSelect({ id, model: propModel, address: propAddress, attribut
         }))
       }));
     }
-  }, [address, model, multiple]);
+  }, [address, dispatch, model, multiple]);
 
   // --- Quitar un valor (chip de un select múltiple) ---
   const removeValue = useCallback((code) => onChange({ value: selected.filter(v => v.code !== code) }),

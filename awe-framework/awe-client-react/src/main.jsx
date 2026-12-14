@@ -50,6 +50,7 @@ const AppWithStore = (props) => {
     // Thunks queue their navigations until the router is attached
     navigator.attach(navigate);
     store.dispatch(updateSettings(settings));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount: settings is the bootstrap response and the router is attached once
   }, []);
 
   return (

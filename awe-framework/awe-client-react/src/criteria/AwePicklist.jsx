@@ -26,7 +26,7 @@ function AwePicklist(props) {
         ...e.target.map(v => ({ ...v, selected: true }))
       ]
     }));
-  }, [address]);
+  }, [address, dispatch]);
 
   const itemTemplate = (item) => {
     const { t } = props;

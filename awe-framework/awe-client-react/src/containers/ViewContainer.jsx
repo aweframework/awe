@@ -53,7 +53,7 @@ function ViewContainer() {
     }
 
     prevSettings.current = {...settings};
-  }, [settings]);
+  }, [settings, changeLanguage]);
 
   const updateWindowDimensions = useCallback(() => {
     SizeRegistry.setSize({ width: window.innerWidth, height: window.innerHeight });
@@ -65,7 +65,7 @@ function ViewContainer() {
     return () => {
       window.removeEventListener('resize', updateWindowDimensions);
     };
-  }, []);
+  }, [updateWindowDimensions]);
 
   // The breadcrumb needs to know where the router is: a trail does not follow browser back or forward by itself
   useEffect(() => {
@@ -84,6 +84,7 @@ function ViewContainer() {
       }
     };
     Promise.resolve(dispatch(loadScreen(VIEW, screenId, t, location.state?.freshScreen))).then(endLoad, endInitialLoad);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the screen is loaded when it or its reload token changes; a language, sub view or navigation state change must not refetch it
   }, [dispatch, screenId, screenReloadToken]);
 
   return view.loading ? <AweScreenSkeleton /> : (

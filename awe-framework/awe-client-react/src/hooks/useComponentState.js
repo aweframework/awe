@@ -40,6 +40,7 @@ export function useAllComponents() {
 export function useMultipleComponents(componentIds) {
     const selector = useMemo(
         () => makeGetMultipleComponents(componentIds),
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the ids, not the array: callers pass a new array with the same ids on each render
         [componentIds.join(',')]
     );
     return useSelector(selector, shallowEqual);
