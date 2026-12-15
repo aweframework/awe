@@ -57,7 +57,6 @@ export const launchWindowService = (
       .map(action => ({ ...action, address: { ...address, ...(action.address || {}) } }))));
     return response;
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error(`Error in the service ${target} of the window ${address.component}:`, error);
     // The refusal of the server (an expired session, denied access) answers with its own actions: the panel on a
     // 401, the client actions of the 403 body, the access-denied message on any other 403 and the not-found

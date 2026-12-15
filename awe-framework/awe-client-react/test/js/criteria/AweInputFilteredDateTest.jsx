@@ -72,15 +72,17 @@ describe('awe-react-client/test/js/criteria/AweInputFilteredDateTest.jsx', () =>
   });
 
   it('selects a day with Enter in the calendar without submitting the screen', () => {
-    const {store, dispatchSpy} = renderWithProviders(<AweInputFilteredDate id="filteredDate"/>, {preloadedState, spyDispatch: true});
-    fireEvent.input(screen.getByRole("combobox"), {target: {value: "15/03/2026"}});
+    // The available days are 14 and 15/03/2026: the 15th is selected, so the 14th is the only other day it can select
+    const values = [{value: "14/03/2026", label: "14/03/2026"}, {value: "15/03/2026", label: "15/03/2026", selected: true}];
+    const state = {...preloadedState, components: {filteredDate: {...preloadedState.components.filteredDate, model: {values}}}};
+    const {store, dispatchSpy} = renderWithProviders(<AweInputFilteredDate id="filteredDate"/>, {preloadedState: state, spyDispatch: true});
     fireEvent.click(screen.getByRole("combobox"));
 
     const day = document.querySelector('[data-testid="datepicker-day"][data-selected="false"][data-disabled="false"][data-outside-month="false"]');
-    expect(day).not.toBeNull();
+    expect(day.textContent).toBe("14");
     fireEvent.keyDown(day.querySelector("span"), {key: "Enter", code: "Enter"});
 
-    expect(modelValue(store)).not.toEqual(["15/03/2026"]);
+    expect(modelValue(store)).toEqual(["14/03/2026"]);
     expect(submitActions(dispatchSpy)).toEqual([]);
   });
 

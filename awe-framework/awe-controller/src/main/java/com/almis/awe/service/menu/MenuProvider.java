@@ -22,6 +22,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -245,9 +246,13 @@ public class MenuProvider extends ServiceConfig {
       return newMenu;
     }
 
-    // Add favourites (if exists)
-    List<Favourite> favourites = favouriteService.getFavourites(user);
-    if (!favourites.isEmpty()) {
+    // Add favourites (if exists). A favourite of an option that is no longer in the menu is ignored
+    List<Option> favouriteOptions = favouriteService.getFavourites(user).stream()
+      .map(Favourite::getOption)
+      .map(menu::getOptionByName)
+      .filter(Objects::nonNull)
+      .toList();
+    if (!favouriteOptions.isEmpty()) {
       // Generate favourite option
       Option favourite = (Option) new Option()
         .setIcon("star")
@@ -260,9 +265,7 @@ public class MenuProvider extends ServiceConfig {
         .setName("favourites-separator");
 
       // Add favourites
-      favourite.setElementList(favourites.stream()
-        .map(Favourite::getOption)
-        .map(menu::getOptionByName)
+      favourite.setElementList(favouriteOptions.stream()
         .map(option -> option.copy()
           .setParent(favourite)
           .setElementList(Collections.emptyList())

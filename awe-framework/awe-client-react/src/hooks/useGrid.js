@@ -28,6 +28,11 @@ import AweGridColumnFilter from "../components/AweGridColumnFilter";
 // Model of a grid whose data has not arrived yet
 const EMPTY_MODEL = Object.freeze({ values: [] });
 
+// The row edit column is frozen at the right: its buttons stay in view when a wide grid scrolls horizontally. It is as
+// narrow as its edit button; the save and cancel buttons of an edited row make it grow, at the right end only
+const EDITOR_COLUMN = {frozen: true, alignFrozen: "right", headerClassName: "grid-row-editor-column",
+  bodyClassName: "grid-row-editor-column", footerClassName: "grid-row-editor-column"};
+
 /**
  * Hook providing shared grid helpers previously in AweGridCommons class.
  */
@@ -99,7 +104,7 @@ export function useGrid(id) {
 
   // Frozen props of a column. The frozen cells of the rows are not frozen by PrimeReact, which measures each one (a
   // forced layout per row, #943): they are pinned at the offset the grid measures once from its header (useFrozenOffsets)
-  const frozenProps = (frozen, frozenIndex, bodyClassName = undefined, bodyStyle = undefined) => {
+  const frozenProps = useCallback((frozen, frozenIndex, bodyClassName = undefined, bodyStyle = undefined) => {
     if (!frozen) {
       return { bodyClassName, bodyStyle };
     }
@@ -110,10 +115,10 @@ export function useGrid(id) {
       bodyClassName: [bodyClassName, "p-frozen-column"].filter(Boolean).join(" "),
       bodyStyle: { ...bodyStyle, left: `var(${frozenLeftProperty(frozenIndex)}, 0px)` }
     };
-  };
+  }, []);
 
   // A grouped grid (#833) gives the number of each row (rowNumberOf): its group and subtotal rows have none
-  const rowNumberColumnTemplate = (place, rowSpan, first, rows, rowNumbers, frozen = false, rowNumberOf = undefined, frozenIndex = undefined) => {
+  const rowNumberColumnTemplate = useCallback((place, rowSpan, first, rows, rowNumbers, frozen = false, rowNumberOf = undefined, frozenIndex = undefined) => {
     let rowNumberStyle = { fontWeight: "bold", textAlign: "center", ...getRowNumberWidthStyle(first, rows) };
     if (rowNumbers) {
       return <Column key={`row-number-${place}`} field={`row-number-${place}`} header={"#"} rowSpan={rowSpan}
@@ -126,9 +131,9 @@ export function useGrid(id) {
       />;
     }
     return null;
-  };
+  }, [frozenProps]);
 
-  const multiselectColumnTemplate = (place, rowSpan, multiselect, frozen = false, frozenIndex = undefined) => (
+  const multiselectColumnTemplate = useCallback((place, rowSpan, multiselect, frozen = false, frozenIndex = undefined) => (
     multiselect ? <Column
       key={`multiselect-${place}`}
       field={`multiselect-${place}`}
@@ -139,10 +144,10 @@ export function useGrid(id) {
       footer={null}
       style={{ textAlign: "center", ...getWidthStyle(null, null, SELECTION_COLUMN_WIDTH) }}
     /> : null
-  );
+  ), [frozenProps]);
 
   // Leading column with the grip that drags each row (grids with move-rows only). Only the grip starts the drag
-  const moveRowsColumnTemplate = (place, rowSpan, moveRows, onRowDragStart, onRowDragEnd, frozen = false, frozenIndex = undefined) => (
+  const moveRowsColumnTemplate = useCallback((place, rowSpan, moveRows, onRowDragStart, onRowDragEnd, frozen = false, frozenIndex = undefined) => (
     moveRows ? <Column
       key={`move-rows-${place}`}
       field={`move-rows-${place}`}
@@ -156,10 +161,10 @@ export function useGrid(id) {
       footer={null}
       style={{ textAlign: "center", ...getWidthStyle(null, null, SELECTION_COLUMN_WIDTH) }}
     /> : null
-  );
+  ), [frozenProps, t]);
 
   // Leading column with the button that shows or hides the detail of each row (grids with row detail only)
-  const rowDetailColumnTemplate = (place, rowSpan, rowDetail, expandedRows, onToggleRowDetail, frozen = false, frozenIndex = undefined) => (
+  const rowDetailColumnTemplate = useCallback((place, rowSpan, rowDetail, expandedRows, onToggleRowDetail, frozen = false, frozenIndex = undefined) => (
     rowDetail ? <Column
       key={`row-detail-${place}`}
       field={`row-detail-${place}`}
@@ -170,9 +175,9 @@ export function useGrid(id) {
       footer={null}
       style={{ textAlign: "center", ...getWidthStyle(null, null, SELECTION_COLUMN_WIDTH) }}
     /> : null
-  );
+  ), [frozenProps, address?.component]);
 
-  const operationColumnTemplate = (place, rowSpan, multioperation) => (
+  const operationColumnTemplate = useCallback((place, rowSpan, multioperation) => (
     multioperation ? <Column key={`operation-${place}`} field={`operation-${place}`} rowSpan={rowSpan}
       headerStyle={getWidthStyle(null, null, '32px')}
       bodyStyle={getWidthStyle(null, null, '32px')}
@@ -181,22 +186,22 @@ export function useGrid(id) {
       pt={bodyCellPassThrough("RowIco")}
       body={rowData => getIconNode(OperationIcon[rowData?.$row?.operation], {role: rowData?.$row?.operation,
         ...testHook(TestIds.columnIcon, { attributes: { [TestAttributes.icon]: OperationIconName[rowData?.$row?.operation] } })})} /> : null
-  );
+  ), []);
 
   // The header of a column is cut by its width: it shows its full text as tooltip
-  const headerLabel = (text) => text ? <span className="p-column-title-text" title={text}>{text}</span> : text;
+  const headerLabel = useCallback((text) => text ? <span className="p-column-title-text" title={text}>{text}</span> : text, []);
 
   // Sort of a column from its autofilter menu, as the click on its header: the column alone, in a direction. A tree
   // grid does not sort from its header, so its menu does not either
-  const sortColumn = (col) => (direction) => filterRow({ type: "change-sort", address, parameters: {
-    sort: [{ id: col.sortField || col.name, order: direction === "asc" ? 1 : -1, direction }] } });
+  const sortColumn = useCallback((col) => (direction) => filterRow({ type: "change-sort", address, parameters: {
+    sort: [{ id: col.sortField || col.name, order: direction === "asc" ? 1 : -1, direction }] } }), [filterRow, address]);
 
   // Funnel of a column that declares a filter (#912): it opens the autofilter menu of the column
-  const columnFilter = (col, text) => getColumnFilterType(col) ? <AweGridColumnFilter address={address} column={col} label={text}
-    onSort={col.sortable && !attributes.treegrid ? sortColumn(col) : undefined} /> : null;
+  const columnFilter = useCallback((col, text) => getColumnFilterType(col) ? <AweGridColumnFilter address={address} column={col} label={text}
+    onSort={col.sortable && !attributes.treegrid ? sortColumn(col) : undefined} /> : null, [address, attributes.treegrid, sortColumn]);
 
   // Header of a column: its label and, if it has help or help image, the help icon and tooltip, and its funnel
-  const columnHeader = (col) => {
+  const columnHeader = useCallback((col) => {
     const { name, label, help, helpImage } = col;
     const text = translateLabel(label, t);
     if (!help && !helpImage) {
@@ -211,10 +216,10 @@ export function useGrid(id) {
       </span>
       {columnFilter(col, text)}
     </>;
-  };
+  }, [t, address.component, columnFilter, headerLabel]);
 
   // A column that declares a filter has its funnel instead of the filter of enable-filters
-  const columnTemplate = (col, rowSpan, enableFilters, frozen = false) => {
+  const columnTemplate = useCallback((col, rowSpan, enableFilters, frozen = false) => {
     const { name, sortField, charlength, width, minWidth, sortable, align } = col;
     // A column with an alignment aligns its header like its cells (AWE 5 grid, #885); without one it stays centred
     return <Column key={name} field={sortField || name} header={columnHeader(col)}
@@ -222,9 +227,9 @@ export function useGrid(id) {
       style={{ textAlign: align || "center", ...getWidthStyle(charlength, width, null, minWidth) }}
       pt={headerCellPassThrough(name)}
       sortable={sortable} rowSpan={rowSpan} filter={!!enableFilters && !getColumnFilterType(col)} frozen={frozen && !!col.frozen} />;
-  };
+  }, [columnHeader]);
 
-  const headerColumnTemplate = (col) => {
+  const headerColumnTemplate = useCallback((col) => {
     const { startColumnName, label, numberOfColumns } = col;
     return <Column
       key={startColumnName}
@@ -234,13 +239,9 @@ export function useGrid(id) {
       colSpan={numberOfColumns}
       pt={{ headerCell: { ...headerCellPassThrough(startColumnName).headerCell, ...testHook(TestIds.gridGroupHeader) } }}
     />;
-  };
+  }, [t, headerLabel]);
 
-  // The row edit column is frozen at the right: its buttons stay in view when a wide grid scrolls horizontally. It is as
-  // narrow as its edit button; the save and cancel buttons of an edited row make it grow, at the right end only
-  const EDITOR_COLUMN = {frozen: true, alignFrozen: "right", headerClassName: "grid-row-editor-column",
-    bodyClassName: "grid-row-editor-column", footerClassName: "grid-row-editor-column"};
-  const editorColumnTemplate = (place, forBody, rowSpan, editable, multioperation) => {
+  const editorColumnTemplate = useCallback((place, forBody, rowSpan, editable, multioperation) => {
     if (editable || multioperation) {
       if (forBody) {
         return <Column
@@ -264,7 +265,7 @@ export function useGrid(id) {
       }
     }
     return null;
-  };
+  }, [editRow, saveRow, cancelRow]);
 
   // Columns to show: the ones of the screen in the order of the layout of the user, without the hidden ones
   const { columnModel: allColumns, headerModel: allHeaders, columnLayout } = attributes;
@@ -274,15 +275,15 @@ export function useGrid(id) {
   );
 
   // The headers are computed from the membership of the visible columns, not from their position
-  const getHeader = () => buildHeader(visibleColumns, allHeaders, allColumns);
+  const getHeader = useCallback(() => buildHeader(visibleColumns, allHeaders, allColumns), [visibleColumns, allHeaders, allColumns]);
 
-  const footerColumnTemplate = (column, frozen = false) => {
+  const footerColumnTemplate = useCallback((column, frozen = false) => {
     const { footer = {} } = model;
     const { charlength, width, minWidth, align } = column;
     return <Column key={`${column.name}-footer`} field={`${column.name}-footer`} footerClassName={"p-column-footer"} frozen={frozen && !!column.frozen}
       footerStyle={{ textAlign: align, ...getWidthStyle(charlength, width, null, minWidth) }}
       footer={(footer[column.name] ?? {}).label ?? ""} />;
-  };
+  }, [model]);
 
   // Definition of each column by name (the first one of a repeated name, as a scan of the column model gives it)
   const columnsByName = useMemo(() => {
@@ -291,7 +292,7 @@ export function useGrid(id) {
     return byName;
   }, [allColumns]);
 
-  const cellTemplate = (rowData, column, hasFrozen = false) => {
+  const cellTemplate = useCallback((rowData, column, hasFrozen = false) => {
     const gridId = getGridIdentifier(attributes);
     const definition = columnsByName.get(column);
     // A grid with frozen columns keeps its single-line rows, like in AngularJS
@@ -301,17 +302,17 @@ export function useGrid(id) {
       ...lines,
       address: { ...address, column, row: rowData[gridId] }
     }, rowData[column], rowData.$attrs?.[column], (rowData.$row || {}).editing, rowData);
-  };
+  }, [attributes, columnsByName, address]);
 
   // The selection buttons (selection="true") are in the selection bar of the grid, not in its footer
-  const buttonsTemplate = () => {
+  const buttonsTemplate = useCallback(() => {
     const { buttonModel = [] } = attributes;
     return buttonModel.filter(button => !isSelectionButton(button)).map((button, index) => React.createElement(AweButton, {
       ...button, key: button.id || `component-${index}`
     }));
-  };
+  }, [attributes]);
 
-  const preColumnTemplates = (place, rowSpan, specific) => {
+  const preColumnTemplates = useCallback((place, rowSpan, specific) => {
     // specific includes first, rows, rowNumbers, multiselect flags, the grips to move rows and the row detail with its open rows
     const frozen = specific?.frozen;
     // The cells of the rows take the position of each column among the frozen ones (see frozenProps)
@@ -323,9 +324,9 @@ export function useGrid(id) {
       multiselectColumnTemplate(place, rowSpan, specific?.multiselect, frozen, index(2)),
       rowNumberColumnTemplate(place, rowSpan, specific?.first, specific?.rows, specific?.rowNumbers, frozen, specific?.rowNumberOf, index(3))
     ].filter(e => !isEmpty(e));
-  };
+  }, [moveRowsColumnTemplate, rowDetailColumnTemplate, multiselectColumnTemplate, rowNumberColumnTemplate]);
 
-  const postColumnTemplates = (place, rowSpan, forBody = false, editable, multioperation) => {
+  const postColumnTemplates = useCallback((place, rowSpan, forBody = false, editable, multioperation) => {
     // The filler goes before the row actions: the edit column, frozen at the right, is the last one, and nothing is
     // left at its right when the grid is scrolled to its end
     return [
@@ -333,7 +334,7 @@ export function useGrid(id) {
       operationColumnTemplate(place, rowSpan, multioperation),
       editorColumnTemplate(place, forBody, rowSpan, editable, multioperation)
     ].filter(e => !isEmpty(e));
-  };
+  }, [operationColumnTemplate, editorColumnTemplate]);
 
   return useMemo(() => ({
     t,

@@ -29,6 +29,12 @@ describe('awe-react-client/test/js/utilities/chartFormatTest.jsx', () => {
       expect(formatNumber(999, 0, {thousandsSep: ","})).toBe("999");
     });
 
+    it('should keep the exponent of a number written in exponential notation', () => {
+      expect(formatNumber(1.5e-7, undefined, {decimalPoint: ",", thousandsSep: "."})).toBe("1,5e-7");
+      expect(formatNumber(1e-7, undefined, {decimalPoint: ","})).toBe("1e-7");
+      expect(formatNumber(1e21, undefined, {decimalPoint: ",", thousandsSep: "."})).toBe("1e+21");
+    });
+
     it('should return an empty text for values that are not numbers', () => {
       expect(formatNumber(null, 2)).toBe("");
       expect(formatNumber(undefined, 2)).toBe("");

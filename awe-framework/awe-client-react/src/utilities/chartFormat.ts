@@ -108,11 +108,14 @@ export function formatNumber(value: number | string | null | undefined, decimals
     return "";
   }
   const text = decimals === undefined ? String(number) : number.toFixed(decimals);
-  const [integer, fraction] = text.split(".");
+  // A very small or very big number is written with an exponent (1e-7, 1e+21), which keeps its digits as they are
+  const [mantissa, exponent] = text.split("e");
+  const [integer, fraction] = mantissa.split(".");
   const sign = integer.startsWith("-") ? "-" : "";
   const digits = sign ? integer.slice(1) : integer;
-  const grouped = locale.thousandsSep ? groupThousands(digits, locale.thousandsSep) : digits;
-  return sign + grouped + (fraction === undefined ? "" : (locale.decimalPoint || ".") + fraction);
+  const grouped = locale.thousandsSep && exponent === undefined ? groupThousands(digits, locale.thousandsSep) : digits;
+  return sign + grouped + (fraction === undefined ? "" : (locale.decimalPoint || ".") + fraction) +
+    (exponent === undefined ? "" : "e" + exponent);
 }
 
 const pad = (value: number, length = 2): string => String(value).padStart(length, "0");

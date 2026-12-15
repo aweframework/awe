@@ -15,6 +15,12 @@ global._ = lodash;
 window._ = lodash;
 window.constructor = window.constructor || global.constructor;
 
+// The jsdom environment of Jest 29 does not expose the encoding API of Node, which magic-string 1.x uses as soon as
+// it loads (the Tailwind build of the compat guards requires it)
+const {TextDecoder, TextEncoder} = require("util");
+global.TextDecoder = global.TextDecoder || TextDecoder;
+global.TextEncoder = global.TextEncoder || TextEncoder;
+
 require("angular/angular");
 global.angular = window.angular;
 

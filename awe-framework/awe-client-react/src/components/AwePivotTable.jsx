@@ -75,7 +75,6 @@ function AwePivotTable(props) {
     let active = true;
     setRendered(true);
     loadPivot().then(loaded => active && setPivot(loaded))
-      // eslint-disable-next-line no-console
       .catch(error => console.error("[ERROR] The pivot table could not be loaded", error));
     return () => {
       active = false;

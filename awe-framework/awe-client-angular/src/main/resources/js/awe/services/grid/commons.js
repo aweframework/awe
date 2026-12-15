@@ -10,6 +10,7 @@ import {getDensityRowHeight, getExplicitRowHeight, getGridRowHeight, observeDens
 import {AVATAR_TONES, getInitials, STATUS_TONES, toTone} from "./initials";
 import {getSwatchColor} from "./swatch";
 import {getIconTemplate} from "../component";
+import {calculateAggregate, GROUP_AGGREGATES} from "./grouping";
 import {getColumnFilterType} from "awe-client-react/utilities/columnFilters";
 
 // Add requirements
@@ -628,25 +629,20 @@ aweApplication.factory('GridCommons', ['GridComponents', 'GridEditable', 'GridMu
      * @param {object} footerData
      */
     function summarizeTotals(component, summarizedCols, componentData, footerData) {
-      // For each row, summarize the data
-      _.each(component.model.values, function (row, rowIndex) {
-        _.each(summarizedCols, function (column, columnId) {
-          // Summarize value
-          switch (column.type) {
-            case "sum":
-            default: {
-              let value = parseFloat(getRowValue(component.model.values, rowIndex, columnId));
-              column.value += isNaN(value) ? 0 : value;
-              break;
-            }
-          }
-          // Store as footer data
-          if (column.component) {
-            componentData[columnId] = column.value;
-          } else {
-            footerData[columnId] = column.value;
-          }
-        });
+      // A grid without rows keeps its footer empty
+      if (_.isEmpty(component.model.values)) {
+        return;
+      }
+      _.each(summarizedCols, function (column, columnId) {
+        // Summarize the column as its summary type (a type which is not an aggregate sums, as it always did)
+        const type = GROUP_AGGREGATES.includes(column.type) ? column.type : "sum";
+        column.value = calculateAggregate(type, component.model.values, columnId);
+        // Store as footer data
+        if (column.component) {
+          componentData[columnId] = column.value;
+        } else {
+          footerData[columnId] = column.value;
+        }
       });
     }
 

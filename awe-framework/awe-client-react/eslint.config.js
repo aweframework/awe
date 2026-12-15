@@ -56,16 +56,18 @@ module.exports = tseslint.config(
       'react-hooks': reactHooks
     },
     rules: {
-      // Hooks called conditionally break React at runtime; missing effect dependencies are a review signal
+      // Hooks called conditionally break React at runtime; a hook that skips a dependency on purpose disables the rule
+      // on that line and says why
       'react-hooks/rules-of-hooks': 2,
-      'react-hooks/exhaustive-deps': 1,
+      'react-hooks/exhaustive-deps': 2,
       semi: 2,
       'no-underscore-dangle': 0,
       'arrow-body-style': 0,
       'no-shadow': 0,
       'consistent-return': 0,
       'no-nested-ternary': 0,
-      'no-console': 1,
+      // Diagnostics go through console.warn and console.error; any other console call is a leftover
+      'no-console': [2, {allow: ['warn', 'error']}],
       'no-case-declarations': 0
     }
   },
@@ -85,9 +87,9 @@ module.exports = tseslint.config(
     },
     rules: {
       'react-hooks/rules-of-hooks': 2,
-      'react-hooks/exhaustive-deps': 1,
+      'react-hooks/exhaustive-deps': 2,
       semi: 2,
-      'no-console': 1
+      'no-console': [2, {allow: ['warn', 'error']}]
     }
   },
   {

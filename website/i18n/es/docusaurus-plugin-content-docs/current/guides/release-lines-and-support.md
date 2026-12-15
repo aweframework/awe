@@ -39,7 +39,8 @@ siempre procede de `support/4.x`, y una etiqueta `v5.y.z` (o posterior) siempre 
 | Job / área | `develop` | `master` | `support/4.x` | Merge request |
 |---|---|---|---|---|
 | Compilación, pruebas unitarias/de BD/de frontend, javadoc | sí | sí | sí | sí |
-| `Security · Dependencies` | sí | sí | sí | sí |
+| `Security · Dependencies` | sí (también en la pipeline programada nocturna) | sí | sí | sí |
+| `Security · npm · React` | sí (también en la pipeline programada nocturna) | sí | sí | solo si cambia el cliente React o los avisos aceptados |
 | Lint del título de la merge request (bloqueante) y aviso de tamaño | no | no | no | sí |
 | Pruebas de integración de navegador con Playwright | sí (Firefox: solo pipeline nocturna programada) | sí | no | sí (solo Chromium, suites del motor modificado) |
 | Pruebas de integración de navegador con Selenium | solo pipeline semanal programada | sí | sí | no |
@@ -69,12 +70,16 @@ espera agotado).
   de AngularJS, y una que solo cambia el cliente AngularJS omite los de React. Los jobs de Firefox y su job de caché del
   navegador se ejecutan en `master` y, en `develop`, solo en las pipelines de la **programación de pipeline «Nightly
   Firefox»**, que debe definir la variable `FIREFOX_NIGHTLY=true` (CI/CD, Schedules). Esa pipeline ejecuta solo
-  `Build · Maven`, `Build · Firefox cache` y los ocho jobs de Firefox; un push ordinario a `develop` no los ejecuta.
+  `Build · Maven`, `Build · Firefox cache`, los ocho jobs de Firefox y los jobs de seguridad de dependencias
+  (`Security · npm · React`, `Security · Dependencies`), de modo que un aviso nuevo de severidad alta o crítica hace
+  fallar `develop` en menos de un día en lugar de en la siguiente pipeline de release; un push ordinario a `develop`
+  no ejecuta los jobs de Firefox.
 - **Selenium** (jobs llamados `Selenium · <motor> · Chrome · <suite>` y `Selenium · <motor> · Firefox · <suite>`, cada uno contra la
   aplicación AngularJS y la aplicación React) se ejecuta en `master`, en `support/*` y en las pipelines de la **programación de pipeline
   «Weekly Check» en `develop`**. No se ejecuta en merge requests ni en un push ordinario a `develop`. La programación es
   un ajuste del proyecto en GitLab (CI/CD, Schedules), no un archivo del repositorio; la programación «Renovate»
-  ejecuta solo el job de Renovate, y la programación «Nightly Firefox» solo los jobs de Firefox de Playwright.
+  ejecuta solo el job de Renovate, y la programación «Nightly Firefox» solo los jobs de Firefox de Playwright y los jobs de seguridad de
+  dependencias.
 
 Cada herramienta ejecuta los mismos cuatro grupos de suites dos veces: contra la aplicación de pruebas AngularJS
 (`awe-tests/awe-boot`) y contra la aplicación de pruebas del motor React (`awe-tests/awe-boot-react`). `Analysis · Sonar`
@@ -240,10 +245,9 @@ El job `Lint · Frontend` ejecuta [ESLint](https://eslint.org/) en ambos motores
 alrededor de un minuto, antes de que empiecen las pruebas unitarias. Se ejecuta en las merge requests que cambian un
 cliente y en `develop`, `master` y `support/*`.
 
-Cada cliente tiene un script `lint:ci` en su `package.json` con `--max-warnings` establecido al número de avisos que
-tiene hoy. Un error de ESLint hace fallar el job, y también cualquier aviso por encima de ese número: **los avisos solo
-pueden bajar**. Una merge request que corrige avisos reduce el número en el mismo cambio; `npm run lint` imprime el
-recuento actual.
+Cada cliente tiene un script `lint:ci` en su `package.json` con `--max-warnings 0`: un error de ESLint hace fallar el
+job, y también **cualquier aviso**. Una excepción intencionada es un comentario `eslint-disable-next-line` de esa regla
+que explica el motivo.
 
 ```bash
 npm --prefix awe-framework/awe-client-angular run lint:ci
@@ -342,8 +346,10 @@ Los mismos comandos verifican `awe-boot-react`. El SBOM adjunto a ambas imágene
 
 Los escáneres se ejecutan en distintos puntos de la pipeline:
 
-- **El análisis de dependencias** (`Security · Dependencies`) se ejecuta en merge requests y en las
-  pipelines de rama `develop`/`master`/`support/*`, como antes.
+- **El análisis de dependencias** (`Security · Dependencies` para Maven, `Security · npm · React` para el cliente
+  React) se ejecuta en merge requests y en las pipelines de rama `develop`/`master`/`support/*`, y cada noche en la
+  pipeline programada «Nightly Firefox» de `develop`, de modo que un aviso publicado después del último push se
+  detecta en menos de un día.
 - **La detección de secretos** (`Security · Secrets`) se ejecuta en cada merge request y en cada pipeline de rama.
 - **El análisis de contenedores** (`container_scanning`) se ejecuta solo en las pipelines de rama `develop`, `master` y
   `support/*`, después de que `Package · Docker images` haya enviado la imagen; tiene `allow_failure: true` durante las primeras

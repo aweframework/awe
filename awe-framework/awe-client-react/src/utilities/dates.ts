@@ -412,13 +412,9 @@ function toDayKey(date: Date): string {
  * @memberOf Dates
  */
 export function getMaxDate(availableDates?: readonly Date[] | null): Date | null {
+  // The max date of a calendar is inclusive: the last available day is the last one it lets select
   const maxDate = _.last(availableDates);
-  if (maxDate) {
-    const nextDate = new Date(maxDate.getTime());
-    nextDate.setDate(nextDate.getDate() + 1);
-    return nextDate;
-  }
-  return null;
+  return maxDate ? new Date(maxDate.getTime()) : null;
 }
 
 /**

@@ -24,14 +24,14 @@ aweApplication.directive('aweMenu',
         replace: false,
         template:
           `<ul class="awe-menu {{::controller.style}}" data-testid="${TestIds.menu}" ng-class="{'menu-minimized': status.minimized, 'ng-hide': !isVisible()}" ng-cloak>
-            <div class="awe-menu-search awe-menu-search-{{::menuType}}" ng-class="{'open': search.open}" ng-if="searchEnabled && isVisible()" ng-cloak>
+            <div class="awe-menu-search awe-menu-search-{{::menuType}}" ng-class="{'open': search.open, 'awe-menu-search-rail': search.rail}" ng-if="searchEnabled && isVisible()" ng-cloak>
               <button type="button" class="awe-menu-search-toggle" ng-click="toggleSearch()" aria-keyshortcuts="Control+K Meta+K"
                       title="{{searchTitle| translateMultiple}}" aria-label="{{searchTitle| translateMultiple}}">
                 ${iconTemplate("search")}
                 <span class="awe-menu-search-toggle-label">{{searchTitle| translateMultiple}}</span>
                 <kbd class="awe-menu-search-kbd" aria-hidden="true">Ctrl K</kbd>
               </button>
-              <div class="awe-menu-search-panel" ng-if="search.open">
+              <div class="awe-menu-search-panel" ng-if="search.open" ng-style="search.rail">
                 <input type="text" class="awe-menu-search-input form-control" ng-model="search.query" ng-change="onSearchChange()"
                        ng-keydown="onSearchKeydown($event)" placeholder="{{searchTitle| translateMultiple}}"
                        aria-label="{{searchTitle| translateMultiple}}"/>
@@ -68,7 +68,7 @@ aweApplication.directive('aweMenu',
           scope.status = {minimized: isMinimized, animating: false, resolution: "desktop"};
           scope.options = [];
           scope.selectedOption = {name: "", opened: {}};
-          scope.search = {open: false, query: "", results: [], active: -1};
+          scope.search = {open: false, query: "", results: [], active: -1, rail: null};
           // Menu option search is enabled unless the 'menuSearchEnabled' setting is explicitly false
           scope.searchEnabled = $settings.get("menuSearchEnabled") !== false;
           // The vertical menu invites to find an option, as the AWE 5 prototype; the icon toggle of the horizontal menu
@@ -147,7 +147,7 @@ aweApplication.directive('aweMenu',
            * Open the option search panel and focus the input
            */
           scope.openSearch = function () {
-            scope.search.open = true;
+            showSearch();
             Utilities.timeout(focusSearchInput);
           };
 
@@ -162,21 +162,32 @@ aweApplication.directive('aweMenu',
           }
 
           /**
-           * Ctrl + K (or Meta + K) opens the option search from anywhere. With the vertical menu collapsed the search is
-           * hidden, so the browser keeps the key
+           * Open the option search panel. With the vertical menu collapsed the panel is an overlay next to the menu, at
+           * the window coordinates of the search icon
+           */
+          function showSearch() {
+            let toggle = $(element).find(".awe-menu-search-toggle")[0];
+            if (toggle && scope.menuType === "vertical" && scope.status.minimized) {
+              let rect = toggle.getBoundingClientRect();
+              scope.search.rail = {top: `${rect.top}px`, left: `${rect.right}px`};
+            }
+            scope.search.open = true;
+          }
+
+          /**
+           * Ctrl + K (or Meta + K) opens the option search from anywhere, also with the vertical menu collapsed
            * @param {KeyboardEvent} event Keydown event
            */
           function onSearchShortcut(event) {
             let isShortcut = (event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey) &&
               !(event.ctrlKey && event.metaKey) && !event.altKey && !event.shiftKey;
-            let isSearchShown = scope.searchEnabled && scope.isVisible() &&
-              !(scope.menuType === "vertical" && scope.status.minimized);
+            let isSearchShown = scope.searchEnabled && scope.isVisible();
             if (!isShortcut || !isSearchShown) {
               return;
             }
             event.preventDefault();
             if (!scope.search.open) {
-              scope.$apply(() => { scope.search.open = true; });
+              scope.$apply(showSearch);
             }
             focusSearchInput();
           }
@@ -186,6 +197,7 @@ aweApplication.directive('aweMenu',
            */
           scope.closeSearch = function () {
             scope.search.open = false;
+            scope.search.rail = null;
             scope.search.query = "";
             scope.search.results = [];
             scope.search.active = -1;

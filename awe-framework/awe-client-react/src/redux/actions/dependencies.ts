@@ -1455,7 +1455,6 @@ function dispatchChain(executions: Record<string, unknown[]>, state: RootState, 
     dispatchExecutions(chained, next, dispatch);
   }
   if (written.size > 0) {
-    // eslint-disable-next-line no-console
     console.warn(`[Dependency] WARNING! Dependencies still writing [${[...written].join(", ")}] after ${MAX_MODEL_ROUNDS} rounds: stopped`);
   }
 }

@@ -148,7 +148,8 @@ final class GridGrouper {
   }
 
   /**
-   * Aggregate of a column over some rows, as the clients calculate it: the average divides by the number of rows
+   * Aggregate of a column over some rows, as the clients calculate it: the values which are not numbers are skipped and
+   * the average divides the sum by how many numbers there are
    */
   private Double aggregate(String summaryType, List<List<Object>> rows, String field) {
     List<Double> numbers = rows.stream().map(row -> number(cell(row, field))).filter(java.util.Objects::nonNull).toList();
@@ -156,7 +157,7 @@ final class GridGrouper {
       case "sum":
         return numbers.stream().mapToDouble(Double::doubleValue).sum();
       case "avg":
-        return rows.isEmpty() ? null : numbers.stream().mapToDouble(Double::doubleValue).sum() / rows.size();
+        return numbers.isEmpty() ? null : numbers.stream().mapToDouble(Double::doubleValue).sum() / numbers.size();
       case "max":
         return numbers.stream().max(Double::compare).orElse(null);
       case "min":

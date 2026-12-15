@@ -49,6 +49,7 @@ function AweSuggestMultiple(props) {
     if (attributes?.checkTarget && value.some(item => !item.label)) {
       initialSuggest(value.map(item => item.value));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the labels are retrieved when the value changes, not again when the attributes or the suggest callback change
   }, [value]);
 
   const {required, readonly, timeout, size, error, display} = attributes;

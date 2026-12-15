@@ -83,6 +83,18 @@ describe('awe-react-client/test/js/utilities/echartsSvgTest.jsx', () => {
     expect(svg).toMatch(/filter="url\(#[^)]+\)"/);
   });
 
+  it('should draw the mark lines and the mark areas of a series', () => {
+    const model = JSON.parse(JSON.stringify(models.ChrLinTst));
+    model.series[0].markLine = {silent: true, symbol: "none", data: [{yAxis: 12, lineStyle: {color: "#ff0000", width: 3}}]};
+    model.series[0].markArea = {silent: true, data: [[{yAxis: 11, itemStyle: {color: "#0000ff"}}, {yAxis: 13}]]};
+    const option = buildEChartsOption(model, values, {t: (text) => text, locale, width: 800, height: 400});
+
+    const svg = renderSvg(option, {width: 800, height: 400}, "en");
+
+    expect(svg).toContain("#ff0000");
+    expect(svg).toContain("#0000ff");
+  });
+
   it('should draw the no data message', () => {
     const option = buildEChartsOption(JSON.parse(JSON.stringify(models.ChrLinTst)), [],
       {t: (text) => text, locale, width: 800, height: 400});

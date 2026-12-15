@@ -23,6 +23,7 @@ function AwePdfViewer(props) {
   useEffect(() => {
     const { targetAction } = attributes;
     dispatch(fetchPdfAction(targetAction, setPdf));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the PDF is fetched once on mount
   }, []);
 
   const getPdfTemplate = useCallback((pdf) => {

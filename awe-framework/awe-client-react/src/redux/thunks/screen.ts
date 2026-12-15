@@ -246,7 +246,9 @@ export const loadScreen = (view: string, option: string, t: Translate, fresh = f
 export function screenAction(action: ScreenClientAction, pathname: string, currentLocation: string = pathname): AppThunk {
   return (dispatch, getState) => {
     const { settings } = getState();
-    const { context, reload = false, parameters = {} } = action;
+    const { context, parameters = {} } = action;
+    // ScreenActionBuilder(option, reload) sends the reload in the parameters, as the 4.x client read it (#1059)
+    const reload = Boolean(action.reload ?? parameters.reload);
 
     if ("token" in parameters) {
       dispatch(updateSettings({ token: parameters.token as string }));

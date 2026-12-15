@@ -50,6 +50,7 @@ const AppWithStore = (props) => {
     // Thunks queue their navigations until the router is attached
     navigator.attach(navigate);
     store.dispatch(updateSettings(settings));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount: settings is the bootstrap response and the router is attached once
   }, []);
 
   return (
@@ -71,6 +72,8 @@ fetchJson("POST", "/settings", {}, DEFAULT_SETTINGS.cometUID)
       fallbackLng: "en-GB",
       // The texts of AWE use one namespace and a colon is part of a text ("00:00"): it is not a namespace separator
       nsSeparator: false,
+      // An empty text of AWE (COLUMN_EMPTY) renders empty, not the fallback language nor the key (i18next 27 default)
+      returnEmptyString: true,
 
       interpolation: {
         escapeValue: false

@@ -80,7 +80,6 @@ function ActionsContainer() {
     let runs = 0;
     while (running.length && !shallowEqual(prevRunningActionsRef.current, running)) {
       if (runs++ === MAX_CHAINED_RUNS) {
-        // eslint-disable-next-line no-console
         console.warn(`[ACTIONS] ${MAX_CHAINED_RUNS} actions run in a row: rendering before going on`, running);
         break;
       }
@@ -92,6 +91,7 @@ function ActionsContainer() {
       }
       running = selectRunningActions(store.getState());
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the chain runs when the running actions change; a new settings or handlers object must not run it again
   }, [runningActions]);
 
   // Toggle the actions stack

@@ -18,7 +18,6 @@ import com.almis.awe.rest.service.JWTTokenService;
 import com.almis.awe.security.audit.SecurityAuditService;
 import com.almis.awe.security.authorization.PublicQueryMaintainAuthorization;
 import com.almis.awe.service.user.AweUserDetailService;
-import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -217,11 +216,6 @@ public class RestSecurityConfiguration extends ServiceConfig {
 
   private boolean isOauth2ResourceServerMode() {
     return restConfigProperties.getAuth().getMode() == RestAuthenticationMode.OAUTH2_RESOURCE_SERVER;
-  }
-
-  @Bean
-  ModelMapper modelMapper() {
-    return new ModelMapper();
   }
 
   /**

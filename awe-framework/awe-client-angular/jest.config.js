@@ -26,12 +26,13 @@ module.exports = {
   testPathIgnorePatterns: ["/node_modules/", "<rootDir>/src/test/jest/styles/"],
   // The Babel configuration of this module also compiles the shared React sources and the ECharts modules
   transform: {
-    "^.+\\.(js|ts)$": ["babel-jest", { envName: "jest", configFile: path.join(__dirname, ".babelrc"), babelrc: false }]
+    "^.+\\.(m?js|ts)$": ["babel-jest", { envName: "jest", configFile: path.join(__dirname, ".babelrc"), babelrc: false }]
   },
   // ECharts is loaded from its CommonJS bundle (moduleNameMapper below): only its locale modules are ES modules to compile,
   // plus zrender, whose color parser the shared chart style imports directly (zrender/lib/tool/color) to keep echarts/core
-  // out of the main bundle
-  transformIgnorePatterns: ["/node_modules/(?!(echarts/i18n|zrender)/)"],
+  // out of the main bundle. The compat guards also compile magic-string, which @tailwindcss/node requires but ships only
+  // as an ES module (dist/index.mjs) since 1.x
+  transformIgnorePatterns: ["/node_modules/(?!(echarts/i18n|zrender|magic-string)/)"],
   // The shared React sources import their packages (echarts, lodash) from this module, not from awe-client-react
   moduleDirectories: [path.join(__dirname, "node_modules"), "node_modules"],
   collectCoverageFrom: [

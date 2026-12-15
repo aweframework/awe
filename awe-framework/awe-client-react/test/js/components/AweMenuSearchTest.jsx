@@ -345,14 +345,14 @@ describe('components/AweMenuSearch.jsx', () => {
         window.matchMedia = matchMedia;
       });
 
-      it('ignores the shortcut and leaves the browser one when the menu is collapsed to the rail', () => {
+      it('opens the search next to the rail when the menu is collapsed to it', () => {
         document.body.className = "layout-static-inactive";
         renderSearch();
 
         const notCancelled = pressShortcut({ ctrlKey: true });
 
-        expect(notCancelled).toBe(true);
-        expect(screen.queryByRole("textbox")).toBeNull();
+        expect(notCancelled).toBe(false);
+        expect(screen.getByRole("textbox")).toHaveFocus();
       });
 
       it('opens the search when the menu is expanded', () => {

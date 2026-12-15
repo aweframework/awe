@@ -94,8 +94,8 @@ class SchedulerExecutionCompletionServiceTest {
     service.complete(1, 2, TaskStatus.JOB_OK, "done", null);
     service.complete(1, 2, TaskStatus.JOB_INTERRUPTED, "late", null, CompletionSource.DEADLINE);
 
-    verify(taskDAO).recordDeferredCompletion(eq(1), eq(2), eq(CompletionSource.API), any());
-    verify(taskDAO).recordDeferredCompletion(eq(1), eq(2), eq(CompletionSource.DEADLINE), any());
+    verify(taskDAO).recordDeferredCompletion(1, 2, CompletionSource.API);
+    verify(taskDAO).recordDeferredCompletion(1, 2, CompletionSource.DEADLINE);
   }
 
   @Test
@@ -122,7 +122,7 @@ class SchedulerExecutionCompletionServiceTest {
 
   @Test
   void aFailingTraceStillPublishesTheEvent() throws Exception {
-    doThrow(new AWException("trace failed")).when(taskDAO).recordDeferredCompletion(any(), any(), any(), any());
+    doThrow(new AWException("trace failed")).when(taskDAO).recordDeferredCompletion(any(), any(), any());
 
     assertThat(service.complete(1, 2, TaskStatus.JOB_OK, "x", null).outcome()).isEqualTo(Outcome.CLOSED);
 
@@ -245,7 +245,7 @@ class SchedulerExecutionCompletionServiceTest {
     assertThat(result.outcome()).isEqualTo(Outcome.NOT_RUNNING);
     assertThat(result.currentStatus()).isEqualTo(TaskStatus.JOB_INTERRUPTED);
     verify(taskDAO, never()).endTask(any(), any());
-    verify(taskDAO, never()).recordDeferredCompletion(any(), any(), any(), any());
+    verify(taskDAO, never()).recordDeferredCompletion(any(), any(), any());
     verifyNoInteractions(eventPublisher, executionLogStore, executionService);
   }
 
@@ -267,7 +267,7 @@ class SchedulerExecutionCompletionServiceTest {
 
   @Test
   void stopClosesEveryRunningDeferredExecutionOfTheTaskAsStopped() throws Exception {
-    when(taskDAO.getRunningDeferredExecutions(1, null)).thenReturn(List.of(
+    when(taskDAO.getRunningDeferredExecutions(1)).thenReturn(List.of(
       new DeferredExecution().setTaskId(1).setExecutionId(2), new DeferredExecution().setTaskId(1).setExecutionId(3)));
     doReturn("stopped by user").when(service).getLocale("SCHEDULER_MESSAGE_STOPPED_BY_USER");
     when(taskDAO.getTaskExecution(1, 3)).thenReturn(new TaskExecution().setTaskId(1).setExecutionId(3)

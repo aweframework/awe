@@ -28,7 +28,7 @@ function ColumnTextType(props) {
       dispatch(updateModelWithDependencies(address, { values: value }));
     }
     setWriting(false);
-  }, [address, cellValue, value]);
+  }, [address, cellValue, value, dispatch]);
 
   const onChange = useCallback((e) => {
     if (document.activeElement !== e.target) {
@@ -54,7 +54,7 @@ function ColumnTextType(props) {
     if (!writing && newValue !== value) {
       setValue(isEmpty(newValue) ? "" : newValue);
     }
-  }, [cellValue, writing]);
+  }, [cellValue, writing, value]);
 
   // Force re-render when error changes
   useEffect(() => {

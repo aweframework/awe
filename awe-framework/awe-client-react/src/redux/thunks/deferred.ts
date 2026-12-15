@@ -28,6 +28,7 @@ interface InitialModelParameters {
   datalist?: { rows?: ModelValue[]; [key: string]: unknown };
   selected?: unknown;
   defaultValues?: unknown;
+  availableDates?: ModelValue[];
 }
 
 /**
@@ -142,7 +143,7 @@ export function deferredFailedAction(action: ClientAction): AppThunk {
 export function initialModelAction(action: ClientAction): AppThunk {
   return (dispatch, getState) => {
     const address = getActionAddress(action);
-    const { datalist = {}, selected, defaultValues } = (action.parameters || {}) as InitialModelParameters;
+    const { datalist = {}, selected, defaultValues, availableDates } = (action.parameters || {}) as InitialModelParameters;
     const component = getComponent(getAllComponents(getState()), address);
 
     if (component) {
@@ -161,7 +162,8 @@ export function initialModelAction(action: ClientAction): AppThunk {
         return previousSelected.size ? { ...row, selected: row?.selected || wasSelected } : row;
       });
 
-      dispatch(updateModelWithDependencies(address, { ...paging, values }));
+      // A date range keeps its dates as values: the rows of its query are the days it can select
+      dispatch(updateModelWithDependencies(address, availableDates ? { ...paging, availableDates } : { ...paging, values }));
       dispatch(updateAttributes(address, { loading: false }));
 
       // The selection the component had wins over the one the server sends. An empty selection is not sent to the model:

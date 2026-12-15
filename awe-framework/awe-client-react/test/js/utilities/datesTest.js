@@ -1,5 +1,5 @@
 import {
-  formatDate, fromDate, getAvailableDates, getDisabledDates, getViewMode, isDateRangeValid, parsePresets,
+  formatDate, fromDate, getAvailableDates, getDisabledDates, getMaxDate, getViewMode, isDateRangeValid, parsePresets,
   resolvePreset, toCalendarFormat, toDate, fromTime, toTime, getTimeOptions
 } from "../../../src/utilities/dates";
 
@@ -60,6 +60,19 @@ describe("awe-react-client/test/js/utilities/datesTest.js", () => {
       const available = getAvailableDates([{value: "30/01/2024"}, {value: "02/02/2024"}]);
 
       expect(getDisabledDates(available).map(day)).toEqual(["2024-1-31", "2024-2-1"]);
+    });
+  });
+
+  describe("getMaxDate", () => {
+    // The maxDate of a PrimeReact calendar is inclusive: the day after the last available one must not be selectable
+    it("returns the last available day", () => {
+      const available = getAvailableDates([{value: "01/01/2024"}, {value: "31/01/2024"}]);
+
+      expect(day(getMaxDate(available))).toBe("2024-1-31");
+    });
+
+    it("returns null without available dates", () => {
+      expect(getMaxDate([])).toBeNull();
     });
   });
 

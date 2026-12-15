@@ -237,7 +237,7 @@ function AweGrid(props) {
         </Row>
       </ColumnGroup>;
     }
-  }, [attributes, multiselectColumn, model, address, visibleColumns, hasFrozen, moveRows, enableFilters, getHeader, preColumnTemplates, headerColumnTemplate, columnTemplate, postColumnTemplates]);
+  }, [attributes, multiselectColumn, visibleColumns, hasFrozen, moveRows, enableFilters, getHeader, preColumnTemplates, headerColumnTemplate, columnTemplate, postColumnTemplates]);
 
   const footerTemplate = useCallback(() => {
     const { showTotals } = attributes;

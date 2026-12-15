@@ -35,6 +35,7 @@ public class ChartParameter extends AbstractChart {
 
   @Serial
   private static final long serialVersionUID = -7098280839924260785L;
+  private static final String ECHARTS_ENGINE = "echarts";
 
   // Parameter name
   @XStreamAlias("name")
@@ -46,6 +47,22 @@ public class ChartParameter extends AbstractChart {
   @XStreamAlias("value")
   @XStreamAsAttribute
   private String value;
+
+  // Engine of the option: "echarts" sends it as a native ECharts option, otherwise it is a Highcharts option
+  @JsonIgnore
+  @XStreamAlias("engine")
+  @XStreamAsAttribute
+  private String engine;
+
+  /**
+   * Whether the parameter is a native ECharts option, which is written into the ECharts model as it is
+   *
+   * @return Native ECharts option
+   */
+  @JsonIgnore
+  public boolean isEchartsNative() {
+    return ECHARTS_ENGINE.equalsIgnoreCase(engine);
+  }
 
   @Override
   public ChartParameter copy() {

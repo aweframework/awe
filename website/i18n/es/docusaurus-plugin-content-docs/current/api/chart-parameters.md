@@ -23,6 +23,7 @@ deriva de la tabla de traducción del servidor (`HighchartsParameterTable` y `Se
 | type      | **Obligatorio** | String | `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` o `null`               |
 | name      | **Obligatorio** | String | Nombre de la opción de Highcharts. Usa un nombre vacío para los elementos de un `array`             |
 | value     | Opcional     | String | Valor de la opción. Los parámetros `object` y `array` contienen elementos `chart-parameter` anidados en su lugar |
+| engine    | Opcional     | String | `echarts` la convierte en una [opción nativa de ECharts](#native-echarts-options), que se escribe tal cual. Sin él, el nombre es una opción de Highcharts |
 
 Los parámetros `object` anidados construyen la ruta de una opción: la opción `dataLabels.style.fontSize` se escribe como tres
 parámetros anidados.
@@ -55,6 +56,95 @@ Las opciones de la serie prevalecen sobre las de `plotOptions.<type>`, que preva
 Las opciones sin tratar de cada serie también están disponibles para el [lenguaje de formato](chart-format.md) como
 `series.userOptions.<name>`, incluidos nombres personalizados como `fullname`.
 
+## Opciones nativas de ECharts {#native-echarts-options}
+
+Con `engine="echarts"` el parámetro es una opción de la [API de Apache ECharts](https://echarts.apache.org/en/option.html),
+no de Highcharts. El servidor no la traduce: la escribe tal cual en el `echartsModel`, en el elemento que la contiene,
+después de construir el modelo. Así gana a las opciones traducidas, a los atributos del XML y a los valores por defecto
+del servidor. Úsala para cualquier opción de ECharts que la tabla de traducción no cubra, en lugar de esperar una
+traducción nueva.
+
+```xml
+<chart-serie id="target" type="column" x-value="cat" y-value="val" label="Target">
+  <chart-parameter engine="echarts" type="string" name="barGap" value="-100%"/>
+  <chart-parameter engine="echarts" type="integer" name="barMinHeight" value="3"/>
+  <chart-parameter engine="echarts" type="object" name="label">
+    <chart-parameter type="string" name="position" value="insideTop"/>
+  </chart-parameter>
+</chart-serie>
+```
+
+- Los hijos de un `object` o un `array` nativo también son nativos: escribe `engine` solo en el parámetro exterior.
+- El elemento que contiene el parámetro es la raíz de la opción, igual que con las opciones de Highcharts: una opción de
+  serie va en `chart-serie`, una de eje en `x-axis` o `y-axis`, una de leyenda en `chart-legend`, una de tooltip en
+  `chart-tooltip`, y las opciones raíz del gráfico (`grid`, `dataZoom`, `toolbox`, `color`...) en `chart`.
+- Los objetos se fusionan con lo que construyó el servidor (un `label` nativo conserva el `show` de
+  `dataLabels.enabled`); cualquier otro valor, incluidas las listas, lo sustituye.
+- Las opciones nativas no se notifican como no traducidas y no forman parte de `series.userOptions` del lenguaje de
+  formatos.
+- La clave `awe` contiene las indicaciones de AWE para los clientes y no se puede escribir de forma nativa: se ignora
+  con un aviso.
+- ECharts superpone las barras (`barGap: "-100%"`) desde el inicio del hueco de cada categoría: da a las series
+  superpuestas el mismo ancho (`barWidth` o `barMaxWidth`) para dibujar una barra justo encima de la otra.
+- Los valores son JSON plano: no se pueden escribir callbacks de ECharts (funciones `formatter`...). Usa el
+  [lenguaje de formatos](chart-format.md) para los formatos.
+- Los márgenes y fondos de Highcharts del gráfico (`chart.marginLeft`, `chart.plotBackgroundColor`,
+  `chart.backgroundColor`...) no se traducen. Escribe el `grid` y el `backgroundColor` nativos en `chart`: cada lado del
+  `grid` (`top`, `right`, `bottom`, `left`) es el borde del área del gráfico, con las etiquetas de los ejes por fuera, y
+  los lados que no define mantienen el espacio del título, la leyenda y las etiquetas. `grid.show` dibuja su
+  `borderWidth`, `borderColor` y `backgroundColor`. El gráfico es transparente salvo que defina `backgroundColor`.
+- Los `plotLines` y `plotBands` de Highcharts de un eje no se traducen. ECharts dibuja las líneas de referencia y los
+  rangos sombreados como el `markLine` y el `markArea` de una serie, en las coordenadas de sus ejes:
+
+```xml
+<chart-serie id="result" type="column" x-value="cat" y-value="val" label="Result">
+  <chart-parameter engine="echarts" type="object" name="markLine">
+    <chart-parameter type="boolean" name="silent" value="true"/>
+    <chart-parameter type="string" name="symbol" value="none"/>
+    <chart-parameter type="array" name="data">
+      <chart-parameter type="object">
+        <chart-parameter type="integer" name="yAxis" value="0"/>
+      </chart-parameter>
+    </chart-parameter>
+  </chart-parameter>
+</chart-serie>
+```
+
+### Equivalentes nativos de opciones de Highcharts {#native-equivalents}
+
+Estas opciones de Highcharts no se traducen. Escribe su opción nativa de ECharts en el elemento de la segunda columna:
+
+| Opción de Highcharts                                | Elemento               | Opción nativa de ECharts                                    |
+|-----------------------------------------------------|------------------------|-------------------------------------------------------------|
+| `labels.style.fontFamily`, `labels.style.fontSize`  | `x-axis`, `y-axis`     | `axisLabel.fontFamily`, `axisLabel.fontSize`                |
+| `title.style.fontSize` (eje)                        | `x-axis`, `y-axis`     | `nameTextStyle.fontSize`                                    |
+| `min`, `max`                                        | `x-axis`, `y-axis`     | `min`, `max`                                                |
+| `lineWidth`, `lineColor`                            | `x-axis`, `y-axis`     | `axisLine.show`, `axisLine.lineStyle.width`, `axisLine.lineStyle.color` |
+| `tickWidth`, `tickLength`                           | `x-axis`, `y-axis`     | `axisTick.show`, `axisTick.lineStyle.width`, `axisTick.length` |
+| `gridLineColor`, `gridLineDashStyle`                | `x-axis`, `y-axis`     | `splitLine.lineStyle.color`, `splitLine.lineStyle.type` (`solid`, `dashed`, `dotted`) |
+| `dataLabels.style.fontFamily`                       | `chart-serie`          | `label.fontFamily`                                          |
+| `size`, `innerSize` (tarta)                         | `chart-serie`          | `radius`: un array con el radio interior y el exterior      |
+| `borderWidth` (tarta, barras)                       | `chart-serie`          | `itemStyle.borderWidth`                                     |
+| `title.style.*`, `subtitle.style.*`                 | `chart`                | `title.textStyle.*`, `title.subtextStyle.*`                 |
+| `itemStyle.*` (leyenda)                             | `chart-legend`         | `textStyle.*`                                               |
+
+Los porcentajes de un `radius` nativo son relativos al tamaño del gráfico, mientras que el `innerSize` de Highcharts es
+relativo a `size`: una tarta de `size` 60% con un `innerSize` del 50% es un `radius` de `["30%", "60%"]`.
+
+```xml
+<y-axis type="value">
+  <chart-parameter engine="echarts" type="integer" name="max" value="100"/>
+  <chart-parameter engine="echarts" type="object" name="splitLine">
+    <chart-parameter type="object" name="lineStyle">
+      <chart-parameter type="string" name="type" value="dotted"/>
+    </chart-parameter>
+  </chart-parameter>
+  <chart-parameter engine="echarts" type="object" name="axisLabel">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+  </chart-parameter>
+</y-axis>
+```
+
 ## Tabla de traducción {#translation-table}
 
 Las tablas usan estas marcas:
@@ -74,9 +164,12 @@ Las tablas usan estas marcas:
 | `colors`                                 | Traducida       | Paleta de la gráfica. Sustituye a la paleta por defecto                                       |
 | `plotOptions.pie.size`                   | Traducida       | Radio exterior del gráfico circular (porcentaje o píxeles)                                    |
 | `plotOptions.pie.innerSize`              | Traducida       | Radio interior de un donut. Es relativo a `size`, como en Highcharts                          |
+| `donutTotal`                             | Traducida       | Opción de AWE, no de Highcharts: `false` oculta el total escrito en el hueco de un donut      |
 | `chart.alignTicks`                       | Traducida       | Las marcas de los ejes de valores secundarios se alinean con las del primer eje               |
 | `chart.alignThresholds`                  | Aproximada      | Aproximada mediante marcas alineadas (`alignTicks`)                                           |
 | `tickAmount` (raíz de la gráfica)        | Ignorada        | Se descarta sin aviso: tampoco tiene efecto en Highcharts. Defínela en el eje                 |
+| `exporting.sourceWidth`, `exporting.sourceHeight` | Traducida | Tamaño en píxeles de la imagen que `ChartService` genera en el servidor. Admite el sufijo `px` |
+| `chart.width`, `chart.height`            | Traducida       | Tamaño de la imagen del servidor cuando no se definen `exporting.sourceWidth`/`sourceHeight`  |
 
 ### Ámbito de serie y `plotOptions` {#series-scope-and-plotoptions}
 
@@ -100,6 +193,7 @@ Cada una de estas opciones es válida en un `chart-serie` y en `plotOptions.seri
 | `borderRadius`                          | Traducida    | Píxeles o porcentaje. Se redondea el extremo de la barra que está más lejos de cero, solo en la serie más externa de un apilado |
 | `color`                                 | Traducida    | Color de la serie                                                                           |
 | `borderColor`                           | Traducida    |                                                                                             |
+| `colorKey`                              | Traducida    | Pies: nombre de la columna de la fila con el color de cada porción. Las filas sin color mantienen el de la paleta |
 | `colorByPoint`                          | Traducida    | Cada punto toma un color de la paleta                                                       |
 | `allowPointSelect`                      | Traducida    | Los puntos se pueden seleccionar con un clic                                                |
 | `lineWidth`                             | Traducida    |                                                                                             |
@@ -149,8 +243,18 @@ Estas opciones solo son válidas en un `chart-serie`:
 
 ### Ámbito de leyenda {#legend-scope}
 
-Todas las opciones de un `chart-parameter` dentro de `chart-legend` se **ignoran**. Usa los atributos de
-[`chart-legend`](chart.md#legend-element).
+Ninguna opción de Highcharts dentro de `chart-legend` se traduce: el servidor las notifica como cualquier otra opción
+sin traducción. Usa los atributos de [`chart-legend`](chart.md#legend-element) o una
+[opción nativa de ECharts](#native-echarts-options), por ejemplo la fuente de los elementos de la leyenda:
+
+```xml
+<chart-legend enabled="true">
+  <chart-parameter engine="echarts" type="object" name="textStyle">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+    <chart-parameter type="string" name="fontFamily" value="Poppins"/>
+  </chart-parameter>
+</chart-legend>
+```
 
 ### Todo lo demás {#everything-else}
 

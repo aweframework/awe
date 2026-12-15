@@ -170,6 +170,29 @@ class InitialLoadCriteriaDefaultsTest {
   }
 
   @Test
+  @DisplayName("A date range with a query initial load keeps the rows as its available days, apart from its dates")
+  void dateRangeQueryInitialLoadKeepsTheRowsAsAvailableDates() throws Exception {
+    DataList days = new DataList();
+    days.addRow(Map.of("value", new CellData("05/10/2026")));
+    days.addRow(Map.of("value", new CellData("07/10/2026")));
+    when(initialLoadDao.launchInitialLoad(argThat(load -> load != null && "CrtDays".equals(load.getComponentId()))))
+      .thenReturn(CompletableFuture.completedFuture(new ServiceData().addVariable(AweConstants.ACTION_DATA, new CellData(days))));
+    XStream xstream = new XStream(new DomDriver());
+    xstream.allowTypesByWildcard(new String[]{"com.almis.awe.**"});
+    xstream.processAnnotations(Screen.class);
+    Screen screen = (Screen) xstream.fromXML("<screen template=\"window\"><tag source=\"center\"><window id=\"WinCrt\">"
+      + "<criteria id=\"CrtDays\" component=\"date-range\" initial-load=\"query\" target-action=\"AvailableDays\"/>"
+      + "</window></tag></screen>");
+    screen.setId("Scr");
+
+    ComponentModel model = generator.generateComponentMap(screen, new ScreenData(), new Menu(),
+      DefaultSearches.Resolution.none(request.getParametersSafe())).get("CrtDays").getModel();
+
+    assertThat(model.getAvailableDates()).extracting(row -> row.get("value").getStringValue()).containsExactly("05/10/2026", "07/10/2026");
+    assertThat(model.getValues()).isEmpty();
+  }
+
+  @Test
   @DisplayName("A stored criterion (keep-criteria) reaches the initial load instead of the XML default")
   void storedCriterionWinsOverTheDefault() throws Exception {
     ObjectNode stored = request.getParametersSafe().put("CrtCtr", "IT");

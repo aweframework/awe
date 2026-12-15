@@ -3,7 +3,11 @@ import React from "react";
 import {renderWithProviders} from "../test-utils";
 import AweInputDateRange from "../../../src/criteria/AweInputDateRange";
 import {act, cleanup, fireEvent, screen, within} from "@testing-library/react";
-import {updateModelWithDependencies} from "../../../src/redux/thunks/components";
+import {
+  resetModelWithDependencies,
+  restoreModelWithDependencies,
+  updateModelWithDependencies
+} from "../../../src/redux/thunks/components";
 import i18n from "i18next";
 import {CriteriaList} from "../../../src/criteria/AweCriteria";
 
@@ -13,12 +17,12 @@ describe('awe-react-client/test/js/criteria/AweInputDateRangeTest.jsx', () => {
   const TO = "date-range-to";
   const PRESET = "date-range-preset";
 
-  const stateWith = (values, attributes = {}) => ({
+  const stateWith = (values, attributes = {}, model = {}) => ({
     settings: DEFAULT_SETTINGS,
     components: {
       period: {
         address,
-        model: {values},
+        model: {values, ...model},
         attributes: {id: "period", component: "date-range", label: "Period", readonly: false, ...attributes},
         validationRules: {required: false},
         specificAttributes: {sort: []}
@@ -29,6 +33,11 @@ describe('awe-react-client/test/js/criteria/AweInputDateRangeTest.jsx', () => {
   const byTestId = (testId) => document.querySelectorAll(`[data-testid="${testId}"]`);
   const presetButton = (code) => document.querySelector(`[data-testid="${PRESET}"][option-id="${code}"]`);
   const modelOf = (store) => store.getState().components.period.model.values.map(item => item.value);
+  // Available days of a range with initial-load="query": the rows of its query, apart from its two dates
+  const available = {availableDates: ["05/10/2026", "07/10/2026", "09/10/2026"].map(value => ({value, label: value}))};
+  const availableOf = (store) => store.getState().components.period.model.availableDates.map(item => item.value);
+  const enabledDays = () => [...document.querySelectorAll(
+    '[data-testid="datepicker-day"][data-disabled="false"][data-outside-month="false"]')].map(day => day.textContent);
 
   beforeAll(() => {
     i18n.addResources("en-GB", "translation", {DATE_RANGE_PRESET_YTD: "Year to date"});
@@ -154,6 +163,83 @@ describe('awe-react-client/test/js/criteria/AweInputDateRangeTest.jsx', () => {
     fireEvent.input(byTestId(TO)[0], {target: {value: "20/01/2026"}});
 
     expect(modelOf(store)).toEqual(["01/01/2026", "20/01/2026"]);
+  });
+
+  describe('with default-to="today"', () => {
+    const today = {defaultTo: "today"};
+
+    it('fills an empty end with today when the start is changed', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""), today)});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "05/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["05/10/2026", "12/10/2026"]);
+    });
+
+    it('keeps an end the user chose when the start is changed', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", "20/10/2026"), today)});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "05/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["05/10/2026", "20/10/2026"]);
+    });
+
+    it('leaves the end open when the start is after today', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""), today)});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "13/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["13/10/2026", ""]);
+    });
+
+    it('does not fill the end when the range has available days', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""), today, available)});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "05/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["05/10/2026", ""]);
+    });
+
+    it('does not fill the end without the attribute', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""))});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "05/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["05/10/2026", ""]);
+    });
+  });
+
+  describe('with available days (initial-load="query")', () => {
+    it.each([[FROM], [TO]])('only enables the available days on the %s calendar', (testId) => {
+      renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""), {}, available)});
+
+      fireEvent.click(byTestId(testId)[0]);
+
+      expect(enabledDays()).toEqual(["5", "7", "9"]);
+    });
+
+    it('ignores a typed date out of the available days', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("", ""), {}, available)});
+
+      fireEvent.input(byTestId(FROM)[0], {target: {value: "06/10/2026"}});
+
+      expect(modelOf(store)).toEqual(["", ""]);
+      expect(store.getState().components.period.attributes.error).toBeFalsy();
+    });
+
+    it('keeps the available days when a date is edited, reset or restored', () => {
+      const {store} = renderWithProviders(<AweInputDateRange id="period"/>, {preloadedState: stateWith(range("05/10/2026", ""), {}, available)});
+      const days = ["05/10/2026", "07/10/2026", "09/10/2026"];
+
+      fireEvent.input(byTestId(TO)[0], {target: {value: "09/10/2026"}});
+      expect([modelOf(store), availableOf(store)]).toEqual([["05/10/2026", "09/10/2026"], days]);
+
+      act(() => store.dispatch(resetModelWithDependencies(address)));
+      expect(availableOf(store)).toEqual(days);
+
+      act(() => store.dispatch(restoreModelWithDependencies(address)));
+      expect(availableOf(store)).toEqual(days);
+    });
   });
 
   it('disables the inputs and the presets when it is readonly', () => {

@@ -9,6 +9,8 @@ import {
   GraphicComponent,
   GridComponent,
   LegendComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
   RadarComponent,
   TitleComponent,
   TooltipComponent,
@@ -26,7 +28,7 @@ import * as langFR from "echarts/i18n/langFR-obj";
 echarts.use([
   LineChart, BarChart, PieChart, ScatterChart, RadarChart, HeatmapChart, GaugeChart, FunnelChart,
   GridComponent, RadarComponent, VisualMapComponent, TitleComponent, LegendComponent, TooltipComponent, DataZoomComponent, GraphicComponent,
-  AriaComponent,
+  AriaComponent, MarkLineComponent, MarkAreaComponent,
   SVGRenderer
 ]);
 

@@ -30,7 +30,7 @@ function AweInputFilteredDate(props) {
 
   const onClear = useCallback((e) => {
     dispatch(updateThunk(address, { values: model.values.map(item => ({...item, selected: false }))}));
-  }, [dispatch, address]);
+  }, [dispatch, address, model?.values]);
 
   useEffect(() => {
     const availableDates = getAvailableDates(model?.values || []);

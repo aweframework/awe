@@ -173,6 +173,18 @@ The Playwright adapter tests of `awe-testing` are the only unit tests allowed to
 - A test per generated branch (Lombok accessors, builders, enum values) or a test of the framework itself.
 - Duplicate coverage: the same rule as a unit, a Spring and a browser test. Keep the lowest one.
 
+#### Verification tests are not committed
+
+A test written to check the work (a RED for each step, a reproduction, an exploration of an edge case, a differential
+check) is scaffolding, not a deliverable. Write as many as the work needs, then before the commit:
+
+- Keep one test per rule the change adds or modifies, in the lowest layer that proves it, and delete the rest.
+- Keep a test only if it fails when its rule is broken and no other committed test already fails for that reason.
+- Fold a new case into the existing test of the same rule (a parameter, an extra assertion) instead of adding a test
+  next to it.
+- A change with no observable rule (documentation, styles, renames, a refactor the existing tests already cover)
+  commits no new test.
+
 #### Budget and cleanup
 
 - Before adding a browser test, read the duration of its suite job (`E2E · <engine> · Chromium · <suite>`) in the

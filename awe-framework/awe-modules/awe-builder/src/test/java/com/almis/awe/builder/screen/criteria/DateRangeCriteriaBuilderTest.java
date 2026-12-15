@@ -30,5 +30,13 @@ class DateRangeCriteriaBuilderTest {
     AbstractCriteria criterion = new DateRangeCriteriaBuilder().setId("period").build();
 
     assertNull(criterion.getPresets());
+    assertNull(criterion.getDefaultTo());
+  }
+
+  @Test
+  void buildsADateRangeCriterionWhoseEndDefaultsToToday() throws AWException {
+    AbstractCriteria criterion = new DateRangeCriteriaBuilder().setDefaultTo("today").setId("period").build();
+
+    assertEquals("today", criterion.getDefaultTo());
   }
 }

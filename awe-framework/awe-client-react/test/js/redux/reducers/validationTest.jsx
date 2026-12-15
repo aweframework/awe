@@ -664,5 +664,35 @@ describe('awe-react-client/test/js/redux/reducers/validationTest.jsx', function(
       expect(validateRange(["", "31/01/2026"], required)).toEqual(expect.objectContaining({message: "VALIDATOR_MESSAGE_REQUIRED"}));
       expect(validateRange(["01/01/2026", "31/01/2026"], required)).toBeNull();
     });
+
+    describe('compared with another criterion', function() {
+      const validateAgainst = (values, validationRules) => {
+        const range = {
+          address: {component: 'range', view: 'base'},
+          attributes: {component: 'date-range'},
+          model: {values: values.map(value => ({value, selected: true}))},
+          validationRules
+        };
+        const limit = {
+          address: {component: 'limit', view: 'base'},
+          attributes: {component: 'date'},
+          model: {values: [{value: "05/12/2026", selected: true}]}
+        };
+        return validateComponent({range, limit}, range, state.settings).range.attributes.error;
+      };
+
+      it('checks the end date with le', function() {
+        const le = {le: {criterion: 'limit', type: 'date'}};
+        expect(validateAgainst(["01/12/2026", "08/12/2026"], le)).toEqual(expect.objectContaining({message: "VALIDATOR_MESSAGE_LESS_OR_EQUAL"}));
+        expect(validateAgainst(["01/12/2026", "05/12/2026"], le)).toBeNull();
+      });
+
+      it('checks the start date with ge, even with an open end', function() {
+        const ge = {ge: {criterion: 'limit', type: 'date'}};
+        expect(validateAgainst(["01/12/2026", "08/12/2026"], ge)).toEqual(expect.objectContaining({message: "VALIDATOR_MESSAGE_GREATER_OR_EQUAL"}));
+        expect(validateAgainst(["01/12/2026", ""], ge)).toEqual(expect.objectContaining({message: "VALIDATOR_MESSAGE_GREATER_OR_EQUAL"}));
+        expect(validateAgainst(["05/12/2026", "08/12/2026"], ge)).toBeNull();
+      });
+    });
   });
 });

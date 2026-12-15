@@ -236,6 +236,9 @@ public class ScreenService extends ServiceConfig {
       .setTarget(component.getId())
       .addParameter("datalist", dataList)
       .setAsync(Boolean.TRUE);
+    if (model.getAvailableDates() != null) {
+      action.addParameter("availableDates", model.getAvailableDates());
+    }
     if (!keepValue) {
       action.addParameter("selected", new CellData(model.getSelected()))
         .addParameter("defaultValues", new CellData(model.getDefaultValues()));

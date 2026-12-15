@@ -2,7 +2,8 @@
 
 <!--
     Document   : CrtDatRng.xml
-    Description: Date range criterion test screen (presets, default dates, required and readonly ranges)
+    Description: Date range criterion test screen (presets, default dates, required and readonly ranges, an end that
+                 defaults to today and the available days of a query)
 -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/screen.xsd" template="window"
         label="SCREEN_TITLE_DATE_RANGE_TEST" help="HELP_SCREEN_TITLE_CRITERIA_TEST">
@@ -22,6 +23,8 @@
         <criteria label="PARAMETER_DATE_RANGE_REQUIRED" id="DatRngReq" component="date-range" presets="TODAY,7D" value="01/01/2026,31/01/2026" validation="required" style="col-xs-12 col-sm-6"/>
         <criteria label="PARAMETER_DATE_RANGE_READONLY" id="DatRngRea" component="date-range" presets="1M" value="01/02/2026,28/02/2026" readonly="true" style="col-xs-12 col-sm-6"/>
         <criteria label="PARAMETER_DATE_RANGE_NO_PRESETS" id="DatRngNoPre" component="date-range" style="col-xs-12 col-sm-6"/>
+        <criteria label="PARAMETER_DATE_RANGE_DEFAULT_TO" id="DatRngDefTo" component="date-range" default-to="today" style="col-xs-12 col-sm-6"/>
+        <criteria label="PARAMETER_DATE_RANGE_AVAILABLE" id="DatRngAva" component="date-range" initial-load="query" target-action="DatRngAvaDays" style="col-xs-12 col-sm-6"/>
       </tag>
       <tag type="div" style="panel-body">
         <grid id="GrdDatRng" style="expand" server-action="data" target-action="DatRngPrm" max="5">

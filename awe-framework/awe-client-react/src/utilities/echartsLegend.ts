@@ -1,5 +1,5 @@
 import {translateLabel} from "./labels";
-import {ModelNode, ModelSeries, hintsOf, isByData, withoutAwe} from "./echartsContext";
+import {BuiltSeries, DataPoint, ModelNode, ModelSeries, hintsOf, isByData, withoutAwe} from "./echartsContext";
 
 /**
  * Legend that was built for ECharts
@@ -50,18 +50,29 @@ export function seriesNames(modelSeries: ModelSeries[], t: Translator): Array<st
 /**
  * Build the legend. The series order was changed for the stacks, so the legend keeps the order of the model, or the
  * one of `legendIndex`; the series that are not in the legend (`showInLegend`, or linked to another) are left out;
- * the legend of a pie lists its slices
+ * the legend of a pie lists its slices, but not those of a series with `showInLegend` false
  * @param {object} legend Legend of the model
  * @param {object[]} modelSeries Series of the model
  * @param {boolean} cartesian The chart has axes
  * @param {function} t Translator
  * @param {object} defaults Properties that the model does not set
+ * @param {object[]} builtSeries Series built from the model series, in the same order
  * @returns {object} Legend for ECharts
  */
-function buildLegend(legend: ModelNode, modelSeries: ModelSeries[], cartesian: boolean, t: Translator, defaults: ModelNode): BuiltLegend {
+function buildLegend(legend: ModelNode, modelSeries: ModelSeries[], cartesian: boolean, t: Translator, defaults: ModelNode,
+                     builtSeries: BuiltSeries[]): BuiltLegend {
   const built: BuiltLegend = {...defaults, ...withoutAwe(legend)};
   if (isNode(defaults.textStyle) && isNode(built.textStyle)) {
     built.textStyle = {...defaults.textStyle, ...built.textStyle};
+  }
+  if (!cartesian && modelSeries.some(serie => hintsOf(serie).showInLegend === false)) {
+    built.data = [...new Set(builtSeries
+      .filter((serie, index) => hintsOf(modelSeries[index]).showInLegend !== false)
+      .flatMap(serie => serie.data.map(point => (point as DataPoint)?.name))
+      .filter(name => name != null)
+      .map(String))];
+    built.show = built.show !== false && built.data.length > 0;
+    return built;
   }
   if (!cartesian || modelSeries.length === 0 || modelSeries.some(isByData)) {
     return built;
@@ -105,10 +116,12 @@ export function linkedNames(modelSeries: ModelSeries[], name: string, t: Transla
  * @param {boolean} cartesian The chart has axes
  * @param {function} t Translator
  * @param {object} [defaults] Properties of the legend that the model does not set (the sizes of a small chart)
+ * @param {object[]} [builtSeries] Series built from the model series, in the same order (the slices of a pie)
  * @returns {object|object[]} Legend for ECharts, or the visible one and the hidden one
  */
-export function buildLegends(legend: ModelNode, modelSeries: ModelSeries[], cartesian: boolean, t: Translator, defaults: ModelNode = {}): BuiltLegend | BuiltLegend[] {
-  const built = buildLegend(legend, modelSeries, cartesian, t, defaults);
+export function buildLegends(legend: ModelNode, modelSeries: ModelSeries[], cartesian: boolean, t: Translator, defaults: ModelNode = {},
+                             builtSeries: BuiltSeries[] = []): BuiltLegend | BuiltLegend[] {
+  const built = buildLegend(legend, modelSeries, cartesian, t, defaults, builtSeries);
   if (!cartesian || built.show === false) {
     return built;
   }

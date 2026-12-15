@@ -23,6 +23,7 @@ derived from the translation table of the server (`HighchartsParameterTable` and
 | type      | **Required** | String | `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` or `null`                 |
 | name      | **Required** | String | Name of the Highcharts option. Use an empty name for the items of an `array`                           |
 | value     | Optional     | String | Value of the option. `object` and `array` parameters hold nested `chart-parameter` elements instead   |
+| engine    | Optional     | String | `echarts` makes it a [native ECharts option](#native-echarts-options), written as it is. Without it, the name is a Highcharts option |
 
 Nested `object` parameters build the path of an option: the option `dataLabels.style.fontSize` is written as three
 nested parameters.
@@ -55,6 +56,94 @@ The options of the series override those of `plotOptions.<type>`, which override
 The raw options of every series are also available to the [format language](chart-format.md) as
 `series.userOptions.<name>`, including custom names such as `fullname`.
 
+## Native ECharts options
+
+With `engine="echarts"` the parameter is an option of the [Apache ECharts API](https://echarts.apache.org/en/option.html),
+not a Highcharts one. The server does not translate it: it writes it as it is into the `echartsModel`, on the element
+that holds it, after building the model. So it wins over the translated options, over the attributes of the XML and
+over the defaults of the server. Use it for any ECharts option that the translation table does not cover, instead of
+waiting for a new translation.
+
+```xml
+<chart-serie id="target" type="column" x-value="cat" y-value="val" label="Target">
+  <chart-parameter engine="echarts" type="string" name="barGap" value="-100%"/>
+  <chart-parameter engine="echarts" type="integer" name="barMinHeight" value="3"/>
+  <chart-parameter engine="echarts" type="object" name="label">
+    <chart-parameter type="string" name="position" value="insideTop"/>
+  </chart-parameter>
+</chart-serie>
+```
+
+- The children of a native `object` or `array` are native too: write `engine` only on the outer parameter.
+- The element that holds the parameter is the root of the option, like with Highcharts options: a series option goes
+  in `chart-serie`, an axis option in `x-axis` or `y-axis`, a legend option in `chart-legend`, a tooltip option in
+  `chart-tooltip`, and the root options of the chart (`grid`, `dataZoom`, `toolbox`, `color`...) in `chart`.
+- Objects are merged with what the server built (a native `label` keeps the `show` of `dataLabels.enabled`); any other
+  value, arrays included, replaces it.
+- Native options are not reported as untranslated, and they are not part of `series.userOptions` of the format
+  language.
+- The key `awe` holds the hints of AWE for the clients and cannot be written natively: it is ignored with a warning.
+- ECharts overlaps bars (`barGap: "-100%"`) from the start of the slot of each category: give the overlapped series the
+  same width (`barWidth` or `barMaxWidth`) to draw one bar exactly over the other.
+- Values are plain JSON: ECharts callbacks (`formatter` functions...) cannot be written. Use the
+  [format language](chart-format.md) for formats.
+- The Highcharts margins and backgrounds of the chart (`chart.marginLeft`, `chart.plotBackgroundColor`,
+  `chart.backgroundColor`...) are not translated. Write the native `grid` and `backgroundColor` in `chart`: each side
+  of the `grid` (`top`, `right`, `bottom`, `left`) is the edge of the plot, with the labels of the axes outside it,
+  and the sides that it does not set keep the room for the title, the legend and the labels. `grid.show` draws its
+  `borderWidth`, `borderColor` and `backgroundColor`. The chart is transparent unless it sets `backgroundColor`.
+- The Highcharts `plotLines` and `plotBands` of an axis are not translated. ECharts draws reference lines and shaded
+  ranges as the `markLine` and `markArea` of a series, in the coordinates of its axes:
+
+```xml
+<chart-serie id="result" type="column" x-value="cat" y-value="val" label="Result">
+  <chart-parameter engine="echarts" type="object" name="markLine">
+    <chart-parameter type="boolean" name="silent" value="true"/>
+    <chart-parameter type="string" name="symbol" value="none"/>
+    <chart-parameter type="array" name="data">
+      <chart-parameter type="object">
+        <chart-parameter type="integer" name="yAxis" value="0"/>
+      </chart-parameter>
+    </chart-parameter>
+  </chart-parameter>
+</chart-serie>
+```
+
+### Native equivalents of Highcharts options {#native-equivalents}
+
+These Highcharts options are not translated. Write their native ECharts option in the element of the second column:
+
+| Highcharts option                                   | Element                | Native ECharts option                                       |
+|-----------------------------------------------------|------------------------|-------------------------------------------------------------|
+| `labels.style.fontFamily`, `labels.style.fontSize`  | `x-axis`, `y-axis`     | `axisLabel.fontFamily`, `axisLabel.fontSize`                |
+| `title.style.fontSize` (axis)                       | `x-axis`, `y-axis`     | `nameTextStyle.fontSize`                                    |
+| `min`, `max`                                        | `x-axis`, `y-axis`     | `min`, `max`                                                |
+| `lineWidth`, `lineColor`                            | `x-axis`, `y-axis`     | `axisLine.show`, `axisLine.lineStyle.width`, `axisLine.lineStyle.color` |
+| `tickWidth`, `tickLength`                           | `x-axis`, `y-axis`     | `axisTick.show`, `axisTick.lineStyle.width`, `axisTick.length` |
+| `gridLineColor`, `gridLineDashStyle`                | `x-axis`, `y-axis`     | `splitLine.lineStyle.color`, `splitLine.lineStyle.type` (`solid`, `dashed`, `dotted`) |
+| `dataLabels.style.fontFamily`                       | `chart-serie`          | `label.fontFamily`                                          |
+| `size`, `innerSize` (pie)                           | `chart-serie`          | `radius`: an array with the inner and the outer radius      |
+| `borderWidth` (pie, bar)                            | `chart-serie`          | `itemStyle.borderWidth`                                     |
+| `title.style.*`, `subtitle.style.*`                 | `chart`                | `title.textStyle.*`, `title.subtextStyle.*`                 |
+| `itemStyle.*` (legend)                              | `chart-legend`         | `textStyle.*`                                               |
+
+The percentages of a native `radius` are relative to the size of the chart, while the Highcharts `innerSize` is
+relative to `size`: a pie of `size` 60% with an `innerSize` of 50% is a `radius` of `["30%", "60%"]`.
+
+```xml
+<y-axis type="value">
+  <chart-parameter engine="echarts" type="integer" name="max" value="100"/>
+  <chart-parameter engine="echarts" type="object" name="splitLine">
+    <chart-parameter type="object" name="lineStyle">
+      <chart-parameter type="string" name="type" value="dotted"/>
+    </chart-parameter>
+  </chart-parameter>
+  <chart-parameter engine="echarts" type="object" name="axisLabel">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+  </chart-parameter>
+</y-axis>
+```
+
 ## Translation table
 
 The tables use these marks:
@@ -74,9 +163,12 @@ The tables use these marks:
 | `colors`                                 | Translated      | Palette of the chart. Replaces the default palette                                            |
 | `plotOptions.pie.size`                   | Translated      | Outer radius of the pie (percentage or pixels)                                                |
 | `plotOptions.pie.innerSize`              | Translated      | Inner radius of a donut. It is relative to `size`, like in Highcharts                         |
+| `donutTotal`                             | Translated      | AWE option, not a Highcharts one: `false` hides the total written in the hole of a donut      |
 | `chart.alignTicks`                       | Translated      | The ticks of the secondary value axes are aligned with the ones of the first axis             |
 | `chart.alignThresholds`                  | Approximated    | Approximated by aligned ticks (`alignTicks`)                                                  |
 | `tickAmount` (chart root)                | Ignored         | Dropped without a warning: it has no effect in Highcharts either. Set it in the axis          |
+| `exporting.sourceWidth`, `exporting.sourceHeight` | Translated | Size in pixels of the image that `ChartService` renders on the server. A `px` suffix is accepted |
+| `chart.width`, `chart.height`            | Translated      | Size of the server image when `exporting.sourceWidth`/`sourceHeight` are not set              |
 
 ### Series scope and `plotOptions`
 
@@ -100,6 +192,7 @@ Each of these options is valid in a `chart-serie` and in `plotOptions.series` an
 | `borderRadius`                          | Translated   | Pixels or percentage. The end of the bar that is away from zero is rounded, only in the outermost series of a stack |
 | `color`                                 | Translated   | Color of the series                                                                         |
 | `borderColor`                           | Translated   |                                                                                             |
+| `colorKey`                              | Translated   | Pies: name of the column of the row with the color of each slice. Rows without one keep the palette color |
 | `colorByPoint`                          | Translated   | Each point takes a color of the palette                                                     |
 | `allowPointSelect`                      | Translated   | Points can be selected with a click                                                         |
 | `lineWidth`                             | Translated   |                                                                                             |
@@ -149,8 +242,18 @@ These options are valid only in a `chart-serie`:
 
 ### Legend scope
 
-The options of a `chart-parameter` inside `chart-legend` are all **ignored**. Use the attributes of
-[`chart-legend`](chart.md#legend-element).
+No Highcharts option inside `chart-legend` is translated: the server reports them like any other option without
+translation. Use the attributes of [`chart-legend`](chart.md#legend-element) or a
+[native ECharts option](#native-echarts-options), for example the font of the legend items:
+
+```xml
+<chart-legend enabled="true">
+  <chart-parameter engine="echarts" type="object" name="textStyle">
+    <chart-parameter type="integer" name="fontSize" value="9"/>
+    <chart-parameter type="string" name="fontFamily" value="Poppins"/>
+  </chart-parameter>
+</chart-legend>
+```
 
 ### Everything else
 

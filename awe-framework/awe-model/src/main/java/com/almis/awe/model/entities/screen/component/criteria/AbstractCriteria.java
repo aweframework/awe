@@ -222,6 +222,11 @@ public abstract class AbstractCriteria extends Component {
   @XStreamAsAttribute
   private String presets;
 
+  // Value an empty end of a date range criteria takes when the start is chosen (today)
+  @XStreamAlias("default-to")
+  @XStreamAsAttribute
+  private String defaultTo;
+
   // The client keeps the value of the criterion in the browser tab and sends it with the screen request when the screen
   // is opened again without it, as a reload of the browser does (#993)
   @XStreamAlias("keep-on-reload")

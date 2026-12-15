@@ -6,7 +6,16 @@ import {useTranslation} from "react-i18next";
 import PropTypes from "prop-types";
 import {getIconNode, translateLabel} from "../utilities";
 import {classNames} from "../utilities/components";
-import {fromDate, parsePresets, resolvePreset, toDate} from "../utilities/dates";
+import {
+  fromDate,
+  getAvailableDates,
+  getDisabledDates,
+  getMaxDate,
+  getMinDate,
+  parsePresets,
+  resolvePreset,
+  toDate
+} from "../utilities/dates";
 import {TestIds, testHook} from "../utilities/testIds";
 import useEnterKey from "../hooks/useEnterKey";
 import {calendarPassThrough} from "../utilities/testPassThrough";
@@ -39,15 +48,27 @@ function AweInputDateRange(props) {
   const {address, model, attributes, validationRules, settings, onSubmit} = useText(id);
   const [applied, setApplied] = useState(null);
 
-  const {presets, placeholder, readonly, size, error} = attributes;
+  const {presets, placeholder, readonly, size, error, defaultTo} = attributes;
   const [from = "", to = ""] = (model?.values || []).filter(value => value.selected).map(value => value.value || "");
   const codes = useMemo(() => parsePresets(presets).filter(code => resolvePreset(code) !== null), [presets]);
+  // With initial-load="query" the calendars only enable the days of the query rows (a typed date is not checked)
+  const availableDates = model?.availableDates;
+  const limits = useMemo(() => {
+    const dates = getAvailableDates(availableDates);
+    return {disabledDates: getDisabledDates(dates), minDate: getMinDate(dates), maxDate: getMaxDate(dates)};
+  }, [availableDates]);
 
   const update = useCallback((newFrom, newTo) => {
     dispatch(updateThunk(address, toModel(newFrom, newTo)));
   }, [dispatch, address]);
 
-  const onChangeFrom = useCallback((e) => update(fromDate(e?.value ?? null) || "", to), [update, to]);
+  const onChangeFrom = useCallback((e) => {
+    const newFrom = fromDate(e?.value ?? null) || "";
+    // With default-to="today" an empty end takes today, unless the start is after today (the range would be invalid)
+    // or the range has available days (today may not be one of them)
+    const fillsToday = defaultTo === "today" && !availableDates && !to && newFrom && e.value <= new Date();
+    update(newFrom, fillsToday ? fromDate(new Date()) : to);
+  }, [update, to, defaultTo, availableDates]);
   const onChangeTo = useCallback((e) => update(from, fromDate(e?.value ?? null) || ""), [update, from]);
 
   const applyPreset = useCallback((code) => {
@@ -76,7 +97,9 @@ function AweInputDateRange(props) {
           placeholder={translateLabel(placeholder, t) || t("DATE_RANGE_FROM", {defaultValue: "From"})}
           onChange={onChangeFrom}
           dateFormat={DATE_FORMAT}
-          maxDate={toDate(to) || undefined}
+          disabledDates={limits.disabledDates}
+          minDate={limits.minDate || undefined}
+          maxDate={toDate(to) || limits.maxDate || undefined}
           disabled={readonly}
           locale={settings.language}
           pt={passThrough(TestIds.dateRangeFrom)}
@@ -90,7 +113,9 @@ function AweInputDateRange(props) {
           placeholder={t("DATE_RANGE_TO", {defaultValue: "To"})}
           onChange={onChangeTo}
           dateFormat={DATE_FORMAT}
-          minDate={toDate(from) || undefined}
+          disabledDates={limits.disabledDates}
+          minDate={toDate(from) || limits.minDate || undefined}
+          maxDate={limits.maxDate || undefined}
           disabled={readonly}
           locale={settings.language}
           pt={passThrough(TestIds.dateRangeTo)}

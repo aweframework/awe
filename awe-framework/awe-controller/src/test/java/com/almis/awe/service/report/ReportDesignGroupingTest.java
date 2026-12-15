@@ -91,6 +91,27 @@ class ReportDesignGroupingTest extends AbstractReportDesignTest {
   }
 
   @Test
+  void theAverageOfAGroupDividesTheSumOfItsNumbersByHowManyNumbersItHas() throws Exception {
+    Grid grid = grid(customized -> {
+      column(customized, "amount", column -> column.setSummaryType("avg"));
+      customized.setGroupSelector(true);
+      customized.setShowTotals(true);
+    }, "region", "city", "amount");
+    ObjectNode parameters = parameters(COLUMNS, data -> {
+      field(data, "region", cell("N", "N"), cell("N", "N"), cell("N", "N"));
+      field(data, "city", cell("A", "A"), cell("A", "A"), cell("A", "A"));
+      field(data, "amount", cell(10, "10"), cell("", ""), cell(6, "6"));
+      ObjectNode gridData = (ObjectNode) data.get(GRID_ID + ".data");
+      gridData.set("footer", JsonNodeFactory.instance.objectNode().set("amount", cell(8, "8")));
+      gridData.set("groupBy", levels("region"));
+    });
+
+    List<String> rows = rows(design(grid, parameters, false));
+
+    assertEquals("GROUP1|N (3)|8", rows.get(0));
+  }
+
+  @Test
   void theStyleColumnOfAGroupedGridIsNotPrinted() throws Exception {
     ReportGrid reportGrid = design(salesGrid(grid -> {}), sales(COLUMNS, levels("region")), false);
 

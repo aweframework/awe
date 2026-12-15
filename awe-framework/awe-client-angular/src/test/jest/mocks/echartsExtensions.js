@@ -19,6 +19,8 @@ module.exports = {
   GraphicComponent: extension,
   GridComponent: extension,
   LegendComponent: extension,
+  MarkAreaComponent: extension,
+  MarkLineComponent: extension,
   RadarComponent: extension,
   TitleComponent: extension,
   TooltipComponent: extension,

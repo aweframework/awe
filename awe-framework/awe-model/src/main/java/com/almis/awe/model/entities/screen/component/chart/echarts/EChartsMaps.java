@@ -106,6 +106,24 @@ final class EChartsMaps {
     }
   }
 
+  /**
+   * Copy the overrides into the target. Values of the overrides always win; nested maps are merged
+   *
+   * @param target    Map to update
+   * @param overrides Values that replace the ones of the target
+   */
+  @SuppressWarnings("unchecked")
+  static void mergeOverrides(Map<String, Object> target, Map<String, Object> overrides) {
+    for (Map.Entry<String, Object> entry : overrides.entrySet()) {
+      Object current = target.get(entry.getKey());
+      if (current instanceof Map<?, ?> currentMap && entry.getValue() instanceof Map<?, ?> overrideMap) {
+        mergeOverrides((Map<String, Object>) currentMap, (Map<String, Object>) overrideMap);
+      } else {
+        target.put(entry.getKey(), copy(entry.getValue()));
+      }
+    }
+  }
+
   @SuppressWarnings("unchecked")
   private static Object copy(Object value) {
     if (value instanceof Map<?, ?> source) {

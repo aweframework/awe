@@ -229,6 +229,7 @@ Se utiliza para sobrescribir valores en los elementos del gráfico. Tiene los si
 | type     | **Obligatorio** | String | Tipo de parámetro de gráfico | Puede ser uno de `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` o `null`. |
 | name     | **Obligatorio** | String | Nombre del parámetro gráfico |                                                                                                       |
 | value    | Opcional        | String | Valor del parámetro gráfico  |                                                                                                       |
+| engine   | Opcional        | String | Motor de la opción. Sin él, `name` es una opción de Highcharts que el servidor traduce | `echarts` escribe una [opción nativa de ECharts](chart-parameters.md#native-echarts-options) tal cual |
 
 El elemento chart, los ejes, la leyenda, el tooltip y las series admiten hijos `chart-parameter`. Véase [parámetros de gráficos](chart-parameters.md) para las opciones que se aplican.
 
@@ -791,7 +792,7 @@ Un gráfico no tiene tema propio: su aspecto proviene del tema de la aplicación
 
 * **Claro y oscuro.** Al crearse, el gráfico lee el fondo de la aplicación (la variable `--surface-a` del tema, o el fondo de la página). Se dibuja con colores claros o, cuando ese fondo es oscuro, con los colores oscuros de ECharts. Si el usuario cambia el tema con la pantalla abierta, el gráfico adopta el nuevo tema cuando se vuelve a crear (por ejemplo, al abrir de nuevo la pantalla o al cambiar el idioma).
 * **Colores de las series.** El atributo `color` de un `chart-serie` establece el color de una serie. Las series sin color toman los colores del parámetro `colors` del gráfico o, por defecto, la paleta de series del tema. En el motor React esa paleta son los tokens `--awe-color-chart-series-1` a `--awe-color-chart-series-8` (el color primario de la aplicación, naranja, celeste, fucsia, lima, índigo, rosa y verde azulado), que tienen un valor claro y uno oscuro; los colores del XML siempre prevalecen sobre ellos. El motor AngularJS mantiene la paleta de Highcharts 11 (`#2caffe`, `#544fc5`, `#00e272`, `#fe6a35`, `#6b8abc`, `#d568fb`, `#2ee0ca`, `#fa4b42`, `#feb56a`, `#91e8e1`).
-* **Estilo moderno por defecto (motor React).** Sin ningún parámetro, los gráficos se dibujan con áreas en degradado, barras redondeadas, líneas de 2 px cuyos puntos solo se muestran al pasar el ratón, cuadrícula discontinua, un tooltip redondeado con sombra y puntero de eje, separación entre los sectores de un gráfico de sectores, el total en el hueco de un anillo e iconos de leyenda redondos. Todo parámetro de gráfico y todo color del XML sustituye a estos valores por defecto.
+* **Estilo moderno por defecto (motor React).** Sin ningún parámetro, los gráficos se dibujan con áreas en degradado, barras redondeadas, líneas de 2 px cuyos puntos solo se muestran al pasar el ratón, cuadrícula discontinua, un tooltip redondeado con sombra y puntero de eje, separación entre los sectores de un gráfico de sectores, el total en el hueco de un anillo e iconos de leyenda redondos. Todo parámetro de gráfico y todo color del XML sustituye a estos valores por defecto. El parámetro de gráfico `donutTotal` con valor `false` oculta el total de un anillo.
 * **Todo lo demás.** Las fuentes, el título, los ejes, las líneas de la cuadrícula, las etiquetas de datos, los marcadores, los rellenos en degradado... se definen con elementos [`chart-parameter`](chart-parameters.md). Solo se aplican las opciones traducidas.
 
 Las reglas CSS no pueden cambiar el estilo del dibujo de un gráfico: el renderizador SVG de ECharts escribe los estilos en línea, sin clases CSS. El atributo `style` del gráfico establece las clases CSS de su contenedor, no los colores del gráfico.
@@ -893,6 +894,20 @@ datasources.put("detail", detailDataList);
 ```
 
 La primera serie (`data`) elegirá los datos definidos en la clave `main` y la segunda serie (`detail`) elegirá los datos definidos en la clave `detail`
+
+La imagen mide `600` x `400` píxeles salvo que la gráfica declare su tamaño: `exporting.sourceWidth` y
+`exporting.sourceHeight`, o si no `chart.width` y `chart.height` (ver [parámetros de gráfica](chart-parameters.md)).
+`ChartService` envía ese tamaño al servidor de gráficas como `width` y `height`:
+
+```xml
+<chart id="ReportChart" type="column">
+  <chart-parameter type="object" name="exporting">
+    <chart-parameter type="integer" name="sourceWidth" value="500"/>
+    <chart-parameter type="integer" name="sourceHeight" value="300"/>
+  </chart-parameter>
+  ...
+</chart>
+```
 
 ### Servidor de gráficos {#chart-server}
 

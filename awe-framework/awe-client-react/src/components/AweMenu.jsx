@@ -294,14 +294,15 @@ function AweMenu(props) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const componentModule = useComponentState('module');
-  const currentOption = useView("report") || {};
+  const reportView = useView("report");
+  const currentOption = useMemo(() => reportView || {}, [reportView]);
   const options = useMenuOptions();
   // Menu option search is enabled unless the 'menuSearchEnabled' setting is explicitly false
   const searchEnabled = useSelector(state => state.settings.menuSearchEnabled) !== false;
   // Description of the options in a panel of the flyout, and flyout from the top of the menu to the window bottom
   const descriptionPanel = useSelector(state => state.settings.menuDescription) === "panel";
   const fullHeight = useSelector(state => state.settings.menuFlyoutPlacement) === "full-height";
-  const module = componentModule?.model ? componentModule : { model: { values: [] } };
+  const module = useMemo(() => componentModule?.model ? componentModule : { model: { values: [] } }, [componentModule]);
 
   const [expandedKeys, setExpandedKeys] = useState({});
   // Collapsed rail: the first level option whose options show as a flyout, while the pointer or the focus is on it

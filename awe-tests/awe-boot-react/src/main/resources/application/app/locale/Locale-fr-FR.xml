@@ -264,6 +264,8 @@
   <locale name="PARAMETER_DATE_RANGE_REQUIRED" value="Période (obligatoire, avec valeur par défaut)"/>
   <locale name="PARAMETER_DATE_RANGE_READONLY" value="Période (lecture)"/>
   <locale name="PARAMETER_DATE_RANGE_NO_PRESETS" value="Période sans raccourcis"/>
+  <locale name="PARAMETER_DATE_RANGE_DEFAULT_TO" value="Période jusqu'à aujourd'hui par défaut"/>
+  <locale name="PARAMETER_DATE_RANGE_AVAILABLE" value="Période des jours disponibles"/>
   <locale name="COLUMN_DATE_RANGE_FROM" value="Du"/>
   <locale name="COLUMN_DATE_RANGE_TO" value="Au"/>
   <locale name="COLUMN_DATE_RANGE_REQUIRED_FROM" value="Obligatoire du"/>

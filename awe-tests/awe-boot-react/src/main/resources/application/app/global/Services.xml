@@ -20,6 +20,10 @@
     <java classname="com.almis.awe.test.service.DummyService" method="getDate" />
   </service>
 
+  <service id="getDateRangeAvailableDays">
+    <java classname="com.almis.awe.test.service.DummyService" method="getDateRangeAvailableDays" />
+  </service>
+
   <service id="getDateList">
     <java classname="com.almis.awe.test.service.DummyService" method="getDateList" />
   </service>

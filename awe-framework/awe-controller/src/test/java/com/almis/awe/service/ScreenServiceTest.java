@@ -204,7 +204,26 @@ class ScreenServiceTest {
     assertEquals(2L, datalist.getRecords());
     assertTrue(action.getParameters().containsKey("selected"));
     assertTrue(action.getParameters().containsKey("defaultValues"));
+    assertFalse(action.getParameters().containsKey("availableDates"));
     assertTrue(serviceData.getClientActionList().stream().noneMatch(a -> "deferred-failed".equals(a.getType())));
+  }
+
+  /**
+   * A date range with a query initial load sends its available days apart from its dates
+   */
+  @Test
+  void getDeferredDataSendsTheAvailableDatesOfADateRange() throws Exception {
+    prepareDeferredRequest("Dia", Map.of());
+    ScreenComponent range = loadedComponent("Options", 0, List.of());
+    List<Map<String, CellData>> days = List.of(Map.of("value", new CellData("05/10/2026")));
+    range.getModel().setAvailableDates(days);
+    when(screenComponentGenerator.generateDeferredComponentMap(any(), any(), any(), any(), any(DefaultSearches.Resolution.class), any()))
+      .thenReturn(Map.of("Options", range));
+
+    ServiceData serviceData = screenService.getDeferredDataAction();
+
+    ClientAction action = serviceData.getClientActionList().get(0);
+    assertEquals(days, ((CellData) action.getParameters().get("availableDates")).getObjectValue());
   }
 
   /**

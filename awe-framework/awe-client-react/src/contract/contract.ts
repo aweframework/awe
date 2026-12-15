@@ -32,6 +32,7 @@ export interface AbstractCriteria extends Component {
     checkTarget?: string;
     dateFormat?: string;
     dateViewMode?: string;
+    defaultTo?: string;
     destination?: string;
     display?: string;
     dropZone?: boolean;
@@ -206,7 +207,6 @@ export interface ChartLegend extends AbstractChart {
     enabled?: boolean;
     floating?: boolean;
     layout?: string;
-    legendParameterList?: (string | number | boolean | null)[];
     model?: { [index: string]: any };
     verticalAlign?: string;
 }
@@ -334,6 +334,7 @@ export interface ComponentAddress {
 }
 
 export interface ComponentModel {
+    availableDates?: { [index: string]: (string | number | boolean | null) }[];
     defaultValues?: (string | number | boolean | null)[];
     page?: number;
     records?: number;

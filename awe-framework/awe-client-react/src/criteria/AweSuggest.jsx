@@ -51,6 +51,7 @@ function AweSuggest(props) {
       const query = value?.value;
       initialSuggest(query);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the label is retrieved when the value or attributes change, not again when the suggest callback changes
   }, [value, attributes]);
 
   const {required, readonly, timeout, size, error, virtualScroll, openPanelOnMount } = attributes || {};

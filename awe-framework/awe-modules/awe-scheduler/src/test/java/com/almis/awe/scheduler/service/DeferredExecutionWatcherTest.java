@@ -8,19 +8,16 @@ import com.almis.awe.scheduler.enums.TaskStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -41,7 +38,7 @@ class DeferredExecutionWatcherTest {
 
   @Test
   void theExecutionsPastTheirDueDateAreInterrupted() throws Exception {
-    given(taskDAO.getRunningDeferredExecutions(isNull(), any(Instant.class)))
+    given(taskDAO.getOverdueDeferredExecutions())
       .willReturn(List.of(overdue(1, 2), overdue(3, 4)));
 
     watcher.sweep();
@@ -53,20 +50,19 @@ class DeferredExecutionWatcherTest {
   }
 
   @Test
-  void onlyTheExecutionsDueBeforeNowAreRequested() throws Exception {
-    given(taskDAO.getRunningDeferredExecutions(isNull(), any(Instant.class))).willReturn(List.of());
-    Instant before = Instant.now();
+  void theOverdueExecutionsAreAskedToTheDatabaseWithoutTheClockOfThisJvm() throws Exception {
+    given(taskDAO.getOverdueDeferredExecutions()).willReturn(List.of());
 
     watcher.sweep();
 
-    ArgumentCaptor<Instant> limit = ArgumentCaptor.forClass(Instant.class);
-    verify(taskDAO).getRunningDeferredExecutions(isNull(), limit.capture());
-    assertThat(limit.getValue()).isBetween(before, Instant.now());
+    // The due date is in the database clock: comparing it with Instant.now() shifts it by the time zone offset (#1040)
+    verify(taskDAO).getOverdueDeferredExecutions();
+    verify(taskDAO, never()).getRunningDeferredExecutions(any());
   }
 
   @Test
   void aFailingExecutionDoesNotStopTheOthers() throws Exception {
-    given(taskDAO.getRunningDeferredExecutions(isNull(), any(Instant.class)))
+    given(taskDAO.getOverdueDeferredExecutions())
       .willReturn(List.of(overdue(1, 2), overdue(3, 4)));
     given(completionService.complete(1, 2, TaskStatus.JOB_INTERRUPTED, null, null,
       CompletionSource.DEADLINE)).willThrow(new AWException("boom"));
@@ -79,7 +75,7 @@ class DeferredExecutionWatcherTest {
 
   @Test
   void nothingOverdueDoesNothing() throws Exception {
-    given(taskDAO.getRunningDeferredExecutions(isNull(), any(Instant.class))).willReturn(List.of());
+    given(taskDAO.getOverdueDeferredExecutions()).willReturn(List.of());
 
     watcher.sweep();
 
@@ -88,7 +84,7 @@ class DeferredExecutionWatcherTest {
 
   @Test
   void aFailingQueryNeverEscapesSoThePeriodicRunSurvives() throws Exception {
-    given(taskDAO.getRunningDeferredExecutions(isNull(), any(Instant.class))).willThrow(new AWException("db down"));
+    given(taskDAO.getOverdueDeferredExecutions()).willThrow(new AWException("db down"));
 
     assertThatCode(watcher::sweep).doesNotThrowAnyException();
   }

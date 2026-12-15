@@ -18,6 +18,10 @@ import java.util.Optional;
  * The raw options of a series are also sent as the {@code userOptions} hint of the series, so that the format
  * templates can read them (including custom keys such as {@code fullname}) as {@code series.userOptions.<key>}.
  * </p>
+ * <p>
+ * The native ECharts parameters ({@code engine="echarts"}) are not translated: {@link #applyEcharts} writes them as
+ * they are, once the element has been built, so that they win over everything else.
+ * </p>
  */
 final class HighchartsParameterTranslator {
 
@@ -52,6 +56,23 @@ final class HighchartsParameterTranslator {
       // The formats read any option of the series as series.userOptions, like the Highcharts ones do
       EChartsMaps.hints(target.options()).put("userOptions", raw);
     }
+  }
+
+  /**
+   * Write the native ECharts parameters of an element into its built options. Nested objects are merged, any other
+   * value replaces the built one. The AWE client hints cannot be written natively
+   *
+   * @param source  Element that holds the {@code chart-parameter} children
+   * @param options Built ECharts options of the element
+   */
+  void applyEcharts(AbstractChart source, Map<String, Object> options) {
+    Map<String, Object> raw = EChartsMaps.map();
+    source.addEchartsParameters(raw);
+    if (raw.remove(EChartsMaps.AWE) != null) {
+      reporter.approximation("echarts:" + EChartsMaps.AWE, "ECharts chart-parameter '" + EChartsMaps.AWE
+        + "' holds the AWE client hints and cannot be written natively; it is ignored by the ECharts model");
+    }
+    EChartsMaps.mergeOverrides(options, raw);
   }
 
   @SuppressWarnings("unchecked")

@@ -113,15 +113,15 @@ describe("grid row grouping (#833)", () => {
       const [group] = groups(buildGroupedRows(values.map(item => ({...item, avg: item.amount})), {groupBy: ["country"], columns}));
 
       expect(group.aggregates.amount.value).toBe(15);
-      // The average divides by the number of rows of the group, as the footer of the grid
-      expect(group.aggregates.avg.value).toBe(3.75);
+      // The average divides the sum by how many numbers the group has, as the footer of the grid
+      expect(group.aggregates.avg.value).toBe(7.5);
     });
 
     it("calculates each summary type as the footer of the grid", () => {
       const values = [{n: "1"}, {n: {value: -3}}, {n: "x"}, {n: 7.5}];
 
       expect(calculateAggregate("sum", values, "n")).toBe(5.5);
-      expect(calculateAggregate("avg", values, "n")).toBe(5.5 / 4);
+      expect(calculateAggregate("avg", values, "n")).toBe(5.5 / 3);
       expect(calculateAggregate("max", values, "n")).toBe(7.5);
       expect(calculateAggregate("min", values, "n")).toBe(-3);
       expect(calculateAggregate("max", [{n: -2}, {n: -5}], "n")).toBe(-2);

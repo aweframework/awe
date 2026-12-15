@@ -113,6 +113,7 @@ Para dejar a mano los criterios menos frecuentes de una búsqueda, colócalos en
 | date-view-mode        | [Date](#date-criterion)                                                       | String  | Selecciona 'days', 'months' o 'years' para establecer la magnitud mínima a mostrar     | El valor predeterminado es `days`                                                                                                                                 |
 | time-format | [Time](#time-criterion) | String | Formato de la hora que desea mostrar | `HH:mm`, `HH:mm:ss`, `hh:mm a` o `hh:mm:ss a`. El valor predeterminado es `HH:mm:ss`. Solo motor React |
 | presets                 | [Rango de fechas](#date-range-criterion) | String  | Preajustes rápidos que se muestran bajo el rango, separados por comas o espacios | `TODAY`, `YTD`, `ALL` o un periodo hacia atrás desde hoy (`7D`, `2W`, `1M`, `3M`, `12M`, `3Y`...). Por defecto no se muestra ningún preajuste |
+| default-to              | [Rango de fechas](#date-range-criterion) | String  | Valor que toma un fin vacío cuando el usuario elige el inicio | `today`. Por defecto el fin queda vacío |
 
 ## Componentes {#components}
 
@@ -259,6 +260,26 @@ El atributo **[value](#general-attributes)** es una lista de las dos fechas por 
 acepta uno de los códigos de preajuste de abajo (`value="YTD"`): el servidor lo convierte en sus dos fechas a partir de
 la fecha del servidor, y el criterio se abre con ese preajuste marcado como activo. Restablecer y restaurar vuelven a ese
 rango.
+
+El atributo `default-to` indica el valor que toma un fin vacío cuando el usuario elige el inicio. Con
+`default-to="today"` el fin se rellena con la fecha actual, de modo que el usuario ve el periodo completo y la query
+recibe ambas fechas; el usuario puede cambiar o borrar el fin, y se vuelve a rellenar la próxima vez que se elige el
+inicio con el fin vacío. Un inicio posterior a hoy deja el fin vacío. Por defecto el fin queda vacío (un rango abierto).
+
+```xml
+<criteria id="Period" component="date-range" label="PERIOD" default-to="today"/>
+```
+
+Una carga inicial de query (`initial-load="query"` con un `target-action`) da los días que el usuario puede elegir,
+como hace el [criterio de fecha filtrada](#filtered-date-criterion): la columna `value` de cada fila del destino es un
+día disponible, y ambos calendarios (inicio y fin) desactivan el resto de días, desde antes del primero hasta después
+del último. Una fecha escrita a mano fuera de la lista se ignora (no se guarda y no se muestra error de validación). El
+rango guarda sus propias fechas aparte (su atributo `value` sigue indicando las de por defecto). Con días disponibles,
+`default-to` se ignora: puede que hoy no sea uno de ellos.
+
+```xml
+<criteria id="Period" component="date-range" label="PERIOD" initial-load="query" target-action="AvailableDays"/>
+```
 
 Una carga inicial de valor (`initial-load="value"`) rellena el rango con la columna `value` de las dos primeras filas de
 su destino: la primera fila es la fecha de inicio y la segunda la fecha de fin.

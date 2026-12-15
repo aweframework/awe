@@ -21,7 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -165,7 +164,7 @@ public class SchedulerExecutionCompletionService extends ServiceConfig {
    */
   public int stopTask(Integer taskId) throws AWException {
     int stopped = 0;
-    for (DeferredExecution running : taskDAO.getRunningDeferredExecutions(taskId, null)) {
+    for (DeferredExecution running : taskDAO.getRunningDeferredExecutions(taskId)) {
       CompletionResult result = complete(running.getTaskId(), running.getExecutionId(), TaskStatus.JOB_STOPPED,
         getLocale(STOPPED_BY_USER), null, CompletionSource.USER);
       if (result.outcome() == Outcome.CLOSED) {
@@ -205,7 +204,7 @@ public class SchedulerExecutionCompletionService extends ServiceConfig {
 
   private void recordCompletion(Integer taskId, Integer executionId, CompletionSource source) {
     try {
-      taskDAO.recordDeferredCompletion(taskId, executionId, source, Instant.now());
+      taskDAO.recordDeferredCompletion(taskId, executionId, source);
     } catch (AWException exc) {
       throw new IllegalStateException("Error storing the completion trace", exc);
     }

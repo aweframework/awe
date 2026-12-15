@@ -263,6 +263,7 @@ It is used for overwrite values in chart elements. It has the following attribut
 | type | **Required** | String | Type of chart parameter | Can be one of `string`, `integer`, `long`, `float`, `double`, `boolean`, `array`, `object` or `null`. |
 | name | **Required** | String | Name of chart parameter |  |
 | value | Optional | String | Value of chart parameter |  |
+| engine | Optional | String | Engine of the option. Without it, `name` is a Highcharts option that the server translates | `echarts` writes a [native ECharts option](chart-parameters.md#native-echarts-options) as it is |
 
 The chart element, the axes, the legend, the tooltip and the series accept `chart-parameter` children. See
 [chart parameters](chart-parameters.md) for the options that are applied.
@@ -890,7 +891,7 @@ A chart has no theme of its own: its look comes from the theme of the applicatio
 * **Modern default style (React engine).** Without any parameter the charts are drawn with gradient areas, rounded
   bars, 2 px lines whose points only show on hover, a dashed grid, a rounded tooltip with a shadow and an axis pointer,
   gaps between the slices of a pie, the total in the hole of a donut and round legend icons. Every chart parameter and
-  color of the XML overrides these defaults.
+  color of the XML overrides these defaults. The `donutTotal` chart parameter set to `false` hides the total of a donut.
 * **Anything else.** Fonts, title, axes, grid lines, data labels, markers, gradient fills... are set with
   [`chart-parameter`](chart-parameters.md) elements. Only the translated options are applied.
 
@@ -1008,6 +1009,20 @@ the corresponding map for this serie should be:
 Map<String, DataList> datasources = new HashMap<>();
 datasources.put("main", mainDataList);
 datasources.put("detail", detailDataList);
+```
+
+The image is `600` x `400` pixels unless the chart declares its size: `exporting.sourceWidth` and
+`exporting.sourceHeight`, or else `chart.width` and `chart.height` (see [chart parameters](chart-parameters.md)).
+`ChartService` sends that size to the chart server as `width` and `height`:
+
+```xml
+<chart id="ReportChart" type="column">
+  <chart-parameter type="object" name="exporting">
+    <chart-parameter type="integer" name="sourceWidth" value="500"/>
+    <chart-parameter type="integer" name="sourceHeight" value="300"/>
+  </chart-parameter>
+  ...
+</chart>
 ```
 
 The first serie (`data`) will pick the data defined on `main` key 

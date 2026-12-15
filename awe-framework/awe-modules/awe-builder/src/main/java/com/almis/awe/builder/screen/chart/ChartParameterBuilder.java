@@ -20,6 +20,7 @@ public class ChartParameterBuilder extends AbstractChartBuilder<ChartParameterBu
   private DataType dataType;
   private String name;
   private String value;
+  private String engine;
 
   @Override
   public ChartParameter build() {
@@ -30,7 +31,8 @@ public class ChartParameterBuilder extends AbstractChartBuilder<ChartParameterBu
   public ChartParameter build(ChartParameter chartParameter) {
     super.build(chartParameter)
       .setName(getName())
-      .setValue(getValue());
+      .setValue(getValue())
+      .setEngine(getEngine());
 
     if (getDataType() != null) {
       chartParameter.setType(getDataType().toString());

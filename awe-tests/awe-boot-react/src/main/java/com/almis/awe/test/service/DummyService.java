@@ -471,6 +471,32 @@ public class DummyService extends ServiceConfig {
    *
    * @return Service Data
    */
+  /**
+   * Available days of the date range test screen: the Mondays, Wednesdays and Fridays of the current and the next month
+   *
+   * @return Service data with the days in the value column
+   */
+  public ServiceData getDateRangeAvailableDays() {
+    ServiceData serviceData = new ServiceData().setDataList(new DataList());
+    DataListUtil.addColumn(serviceData.getDataList(), "value", availableDays(java.time.LocalDate.now()));
+    return serviceData;
+  }
+
+  /**
+   * Mondays, Wednesdays and Fridays of the month of a day and of the next month
+   *
+   * @param today Day
+   * @return Days (dd/MM/yyyy)
+   */
+  static List<String> availableDays(java.time.LocalDate today) {
+    java.time.LocalDate first = today.withDayOfMonth(1);
+    return first.datesUntil(first.plusMonths(2))
+      .filter(day -> Set.of(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.WEDNESDAY, java.time.DayOfWeek.FRIDAY)
+        .contains(day.getDayOfWeek()))
+      .map(day -> day.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))
+      .toList();
+  }
+
   public ServiceData getDateList() {
 
     ServiceData serviceData = new ServiceData();

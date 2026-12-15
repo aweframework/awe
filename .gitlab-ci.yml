@@ -138,8 +138,8 @@ stages:
 ##############################
 
 # A pipeline schedule that sets RENOVATE_RUN=true runs only the "Renovate" job, and one that sets FIREFOX_NIGHTLY=true (the
-# "Nightly Firefox" schedule of develop) runs only the Playwright Firefox suites, their browser cache job and "Build · Maven",
-# whose artifacts they need (see .if-firefox-nightly). Every other job selects itself through the anchors below and excludes
+# "Nightly Firefox" schedule of develop) runs only the Playwright Firefox suites, their browser cache job, "Build · Maven",
+# whose artifacts they need, and the dependency security jobs (see .if-firefox-nightly). Every other job selects itself through the anchors below and excludes
 # both variables here, so the regular "Weekly Check" schedule (which sets neither) still runs the full pipeline.
 .if-default: &if-default
   if: '$RENOVATE_RUN != "true" && $FIREFOX_NIGHTLY != "true" && ($CI_COMMIT_REF_NAME == "master" || $CI_COMMIT_REF_NAME == "develop" || $CI_COMMIT_REF_NAME =~ /^support\// || $CI_MERGE_REQUEST_IID)'
@@ -154,7 +154,8 @@ stages:
 .if-tag: &if-tag
   if: '$CI_COMMIT_TAG'
 # The "Nightly Firefox" pipeline schedule of develop (CI/CD > Schedules, a project setting: it must set the variable
-# FIREFOX_NIGHTLY=true). Only the Firefox Playwright suites, their browser cache job and "Build · Maven" select it
+# FIREFOX_NIGHTLY=true). Only the Firefox Playwright suites, their browser cache job, "Build · Maven" and the dependency
+# security jobs ("Security · npm · React", "Security · Dependencies") select it: a new advisory fails develop within a day
 .if-firefox-nightly: &if-firefox-nightly
   if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_NAME == "develop" && $FIREFOX_NIGHTLY == "true"'
 
@@ -280,7 +281,7 @@ stages:
 #   - Selenium (the jobs named "Selenium · <engine> · <Chrome|Firefox> · <suite>") runs on support/* only: develop and master (including
 #     the "Weekly Check" schedule of develop) run the Playwright suites alone. The "Renovate" schedule sets RENOVATE_RUN=true and runs only the Renovate job.
 # The "Nightly Firefox" schedule (CI/CD > Schedules, on develop, with the variable FIREFOX_NIGHTLY=true) runs only "Build · Maven",
-# "Build · Firefox cache" and the Firefox Playwright suites: no Sonar, no package, no deploy. Without that schedule the
+# "Build · Firefox cache", the Firefox Playwright suites and the dependency security jobs: no Sonar, no package, no deploy. Without that schedule the
 # Firefox suites run on master only.
 .rules-playwright: &rules-playwright   # "Build · Chromium cache": any code change, for Unit · Java and the suites of both engines
   - <<: *if-mr-code
@@ -373,11 +374,10 @@ MR · Release script tests:
         - bin/test-fixtures/changelog/**/*
 
 # Blocking (#762): ESLint of the two front-end engines (AngularJS and React), in a job of its own so a lint failure shows
-# in about a minute, before the unit tests start. Each client has a "lint:ci" script (package.json) with --max-warnings set
-# to its current number of warnings: errors fail, and so does any new warning. The number only goes down: when a merge request
-# fixes warnings, lower it in the same change (npm run lint prints the new count). It runs in merge requests that change a
-# client and on develop, master and support/*, and replaces the "lint" execution of the two client poms in CI: the unit test
-# jobs skip it (-Dskip.lint=true in MAVEN_CLI_OPTS), so lint runs once per pipeline. Local "mvn test" still runs it (lint:ci).
+# in about a minute, before the unit tests start. Each client has a "lint:ci" script (package.json) with --max-warnings 0:
+# errors and warnings fail. An intentional exception is an eslint-disable-next-line comment that says why. It runs in
+# merge requests that change a client and on develop, master and support/*, and replaces the "lint" execution of the two
+# client poms in CI: the unit test jobs skip it (-Dskip.lint=true in MAVEN_CLI_OPTS), so lint runs once per pipeline. Local "mvn test" still runs it (lint:ci).
 # The CI variable NODE_ENV=production makes npm skip devDependencies, and ESLint is one: --include=dev installs them.
 # --ignore-scripts: lint needs no install scripts, and nothing from a dependency runs in the job.
 Lint · Frontend:
@@ -611,6 +611,7 @@ Security · npm · React:
       changes:
         - .gitlab/dependency-scanning-accepted.txt
     - <<: *if-branches
+    - <<: *if-firefox-nightly
 
 ##############################
 # Build stage
@@ -1210,14 +1211,22 @@ Unit · React:
   image: registry.gitlab.com/aweframework/docker-tools/browsers-jdk21-node-maven:2.1.0@sha256:cef4060b202e8f2491015b9fb9c570820ec391d79af025decbb0dd06a4dc20c4
   needs: [ ]
   # Jest's transform cache (jest.config.cjs puts it in .jest-cache in CI): without it every run transforms the big
-  # dependencies again (quill for the editor), which can take longer than a test's timeout on a busy runner
+  # dependencies again (quill for the editor), which can take longer than a test's timeout on a busy runner.
+  # The key follows the files that invalidate every entry when they change: jest.config.cjs (babel-jest hashes the Jest
+  # configuration into each one) and package-lock.json (the versions of babel-jest and Jest). babel.config.js does it
+  # too, but a key takes two files and that one hardly changes. A change of either starts an empty cache. One key per
+  # branch kept every stale generation, about 4,000 files each, and the job restored and uploaded 145,000 of them (#1056)
   cache:
-    key: frontend-react-jest-${CI_COMMIT_REF_SLUG}
-    fallback_keys:
-      - frontend-react-jest-develop
+    key:
+      prefix: frontend-react-jest
+      files:
+        - awe-framework/awe-client-react/package-lock.json
+        - awe-framework/awe-client-react/jest.config.cjs
     paths:
       - awe-framework/awe-client-react/.jest-cache/
-  timeout: 15m
+  # About 4 minutes on the fast runner. The slowest medium runner needs 13 with a warm cache, and Jest was about 40%
+  # slower without cache on a development machine (#1056)
+  timeout: 25m
   variables:
     BABEL_ENV: test
     NODE_ENV: test
@@ -1804,6 +1813,7 @@ Security · Dependencies:
   rules:
     - <<: *if-mr-code
     - <<: *if-branches
+    - <<: *if-firefox-nightly
   dependencies: ["Build · Maven"]
   needs:
     - job: Build · Maven

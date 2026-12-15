@@ -49,8 +49,12 @@ A text between braces that is not a valid expression is kept as text.
 come from the language of the application (the `decimalPoint` and `thousandsSep` entries of
 `src/i18n/charts/charts-<language>.json` in the React client). Any other number specification writes the value as it is.
 
+The data labels of line, bar and scatter series without a format (not bubbles or ranges), and the labels of a value or
+logarithmic axis without a format, write the number with the decimal point and the thousands separator of the language
+and keep the decimals of the value: `3.75`, `1.5` and `2000` are drawn as `3,75`, `1,5` and `2.000` in Spanish.
+
 > **Note:** The values are never rounded unless the format (or `number-decimals` in the tooltip) asks for it. A value
-> of `3.14159265` is drawn as `3.14159265` when there is no specification.
+> of `3.14159265` is drawn with all its decimals when there is no specification (`3,14159265` in Spanish).
 
 ### Date specifications
 

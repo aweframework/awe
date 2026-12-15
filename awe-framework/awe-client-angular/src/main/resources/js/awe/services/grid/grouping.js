@@ -83,7 +83,7 @@ export function getGroupPath(parentPath, value) {
 
 /**
  * Aggregate of a column over some rows, as the footer of the grid calculates it: the values are parsed as numbers and
- * the ones which are not numbers are skipped; the average divides by the number of rows
+ * the ones which are not numbers are skipped; the average divides the sum by how many numbers there are
  * @param {string} summaryType Summary type (sum, avg, max, min)
  * @param {object[]} rows Data rows
  * @param {string} name Column name
@@ -97,7 +97,7 @@ export function calculateAggregate(summaryType, rows, name, getValue = (row, col
     case "sum":
       return sum();
     case "avg":
-      return rows.length > 0 ? sum() / rows.length : null;
+      return numbers.length > 0 ? sum() / numbers.length : null;
     case "max":
       return numbers.length > 0 ? Math.max(...numbers) : null;
     case "min":

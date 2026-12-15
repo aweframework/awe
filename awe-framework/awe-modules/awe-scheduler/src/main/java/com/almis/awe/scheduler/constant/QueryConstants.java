@@ -52,6 +52,7 @@ public class QueryConstants {
   public static final String SCHEDULER_TASK_EXECUTION = "getTaskExecution";
   public static final String SCHEDULER_DEFERRED_EXECUTION = "getDeferredExecution";
   public static final String SCHEDULER_RUNNING_DEFERRED = "getRunningDeferredExecutions";
+  public static final String SCHEDULER_OVERDUE_DEFERRED = "getOverdueDeferredExecutions";
   public static final String SCHEDULER_WEBHOOK_HOOK = "getWebhookHook";
   public static final String SCHEDULER_WEBHOOK_MESSAGE = "getWebhookMessage";
   public static final String SCHEDULER_DUE_WEBHOOK_MESSAGES = "getDueWebhookMessages";

@@ -46,14 +46,29 @@ public abstract class AbstractChart extends Component {
   private List<ChartParameter> parameterList;
 
   /**
-   * Update node with chart parameters
+   * Update node with the Highcharts chart parameters (the native ECharts ones are left out)
    *
    * @param model Json node of element
    */
   public void addParameters(Map<String, Object> model) {
+    addParameters(model, false);
+  }
+
+  /**
+   * Update node with the native ECharts chart parameters ({@code engine="echarts"})
+   *
+   * @param model Json node of element
+   */
+  public void addEchartsParameters(Map<String, Object> model) {
+    addParameters(model, true);
+  }
+
+  private void addParameters(Map<String, Object> model, boolean echartsNative) {
     if (this.getParameterList() != null) {
       for (ChartParameter chartParameter : this.getParameterList()) {
-        chartParameter.addParameterModel(model);
+        if (chartParameter.isEchartsNative() == echartsNative) {
+          chartParameter.addParameterModel(model);
+        }
       }
     }
   }

@@ -137,6 +137,7 @@ public final class EChartsModelBuilder {
     hints(model).remove(EChartsMaps.ALIGN_TICKS);
     model.put("series", buildSeries(series, seriesBuilder, false));
     putHints(model, chart, inverted, buildSeries(series, seriesBuilder, true));
+    translator.applyEcharts(chart, model);
     return model;
   }
 

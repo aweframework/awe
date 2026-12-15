@@ -52,6 +52,7 @@ final class EChartsLegendBuilder {
       hints.put("title", legend.getLabel());
     }
     translator.apply(legend, ParameterScope.LEGEND, new ParameterTarget(options));
+    translator.applyEcharts(legend, options);
     dropEmptyHints(options);
     return options;
   }

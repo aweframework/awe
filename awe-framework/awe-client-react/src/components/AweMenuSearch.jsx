@@ -12,7 +12,7 @@ import "./AweMenuSearch.css";
 const RAIL_QUERY = "(min-width: 1025px)";
 
 /**
- * Whether the search of an element is hidden because its menu is collapsed to the rail
+ * Whether the search of an element is on the menu collapsed to the rail, where only its icon shows
  * @param {Element} element Element of the search
  * @returns {boolean} The menu is the rail
  */
@@ -27,7 +27,8 @@ function isOnRail(element) {
  * Renders a search toggle and, when open, a text input plus a flat list of
  * matching leaf options with their breadcrumb path. Selecting a result launches
  * that option's actions (via the injected onSelect) exactly as clicking it in
- * the menu would. Ctrl + K (or Meta + K) opens it from anywhere, unless the menu is collapsed to the rail. Matching, translation and allowance are delegated to the pure
+ * the menu would. Ctrl + K (or Meta + K) opens it from anywhere; with the menu collapsed to the rail the panel is an
+ * overlay next to the rail. Matching, translation and allowance are delegated to the pure
  * searchOptions helper so this component only owns presentation and interaction.
  *
  * @param {object} props Component properties
@@ -41,6 +42,8 @@ function AweMenuSearch(props) {
   const { t } = useTranslation();
 
   const [open, setOpen] = useState(false);
+  // Window coordinates of the panel when it opens next to the rail, none in the expanded menu
+  const [railPosition, setRailPosition] = useState(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [active, setActive] = useState(-1);
@@ -58,6 +61,7 @@ function AweMenuSearch(props) {
    */
   const closeSearch = useCallback(() => {
     setOpen(false);
+    setRailPosition(null);
     setQuery("");
     setResults([]);
     setActive(-1);
@@ -66,7 +70,19 @@ function AweMenuSearch(props) {
   /**
    * Toggle the option search panel, resetting its state on close.
    */
-  const toggleSearch = () => (open ? closeSearch() : setOpen(true));
+  const toggleSearch = () => (open ? closeSearch() : openSearch());
+
+  /**
+   * Open the option search panel; on the rail it is placed next to the search icon, as the flyouts of the options
+   */
+  function openSearch() {
+    const toggle = containerRef.current?.querySelector(".awe-menu-search-toggle");
+    if (toggle && isOnRail(containerRef.current)) {
+      const { top, right } = toggle.getBoundingClientRect();
+      setRailPosition({ top, left: right });
+    }
+    setOpen(true);
+  }
 
   /**
    * Recompute search results from the current query.
@@ -139,16 +155,15 @@ function AweMenuSearch(props) {
   // React does not copy isComposing to its keyboard event: it is read from the native one
   const onSearchKeydown = (event) => event.nativeEvent?.isComposing || event.keyCode === 229 || handleSearchKey(event);
 
-  // Ctrl + K opens the search from anywhere; with the menu on the rail the search is hidden, so the browser keeps the key
+  // Ctrl + K opens the search from anywhere, also with the menu collapsed to the rail
   useKeyboardShortcut([{
     shortcuts: MENU_SEARCH_SHORTCUTS,
-    when: () => !isOnRail(containerRef.current),
     handler: (event) => {
       event.preventDefault();
       if (open) {
         inputRef.current?.focus();
       } else {
-        setOpen(true);
+        openSearch();
       }
     }
   }]);
@@ -175,7 +190,7 @@ function AweMenuSearch(props) {
   }, [open, closeSearch]);
 
   return (
-    <div ref={containerRef} className={`awe-menu-search awe-menu-search-${menuType}${open ? " open" : ""}`}>
+    <div ref={containerRef} className={`awe-menu-search awe-menu-search-${menuType}${open ? " open" : ""}${railPosition ? " awe-menu-search-rail" : ""}`}>
       <button type="button" className="awe-menu-search-toggle" onClick={toggleSearch}
         title={searchTitle} aria-label={searchTitle} aria-expanded={open} aria-keyshortcuts="Control+K Meta+K">
         {getIconNode("pi-search", { "aria-hidden": "true" })}
@@ -187,7 +202,7 @@ function AweMenuSearch(props) {
         )}
       </button>
       {open && (
-        <div className="awe-menu-search-panel">
+        <div className="awe-menu-search-panel" style={railPosition ?? undefined}>
           <input ref={inputRef} type="text" className="awe-menu-search-input p-inputtext"
             value={query} onChange={(event) => onSearchChange(event.target.value)}
             onKeyDown={onSearchKeydown} placeholder={placeholder} aria-label={placeholder} />

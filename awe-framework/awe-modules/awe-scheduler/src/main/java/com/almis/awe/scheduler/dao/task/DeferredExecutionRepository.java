@@ -21,6 +21,7 @@ import static com.almis.awe.scheduler.constant.MaintainConstants.INSERT_DEFERRED
 import static com.almis.awe.scheduler.constant.MaintainConstants.UPDATE_DEFERRED_CANCELLATION;
 import static com.almis.awe.scheduler.constant.MaintainConstants.UPDATE_DEFERRED_COMPLETION;
 import static com.almis.awe.scheduler.constant.QueryConstants.SCHEDULER_DEFERRED_EXECUTION;
+import static com.almis.awe.scheduler.constant.QueryConstants.SCHEDULER_OVERDUE_DEFERRED;
 import static com.almis.awe.scheduler.constant.QueryConstants.SCHEDULER_RUNNING_DEFERRED;
 
 /**
@@ -47,42 +48,38 @@ public class DeferredExecutionRepository {
   }
 
   /**
-   * Register an execution that was accepted and finishes later
+   * Register an execution that was accepted and finishes later. The acceptance date is the database clock
    *
    * @param taskId            Task id
    * @param executionId       Execution id
    * @param externalReference Opaque reference of the work in the external system (null when there is none)
-   * @param acceptedDate      Date the execution was accepted
-   * @param dueDate           Date from which the execution is overdue
+   * @param dueDate           Date from which the execution is overdue, in the database clock (its start plus the
+   *                          timeout)
    * @throws AWException Error storing the state
    */
-  public void insert(Integer taskId, Integer executionId, String externalReference, Instant acceptedDate,
-                     Instant dueDate) throws AWException {
+  public void insert(Integer taskId, Integer executionId, String externalReference, Instant dueDate)
+    throws AWException {
     ObjectNode parameters = queryUtil.getParameters();
     parameters.put(TASK_ID, taskId);
     parameters.put(TASK_JOB_EXECUTION, executionId);
     parameters.put("externalReference", externalReference);
-    parameters.put("acceptedDate", asTimestamp(acceptedDate));
     parameters.put("dueDate", asTimestamp(dueDate));
     maintainService.launchPrivateMaintain(INSERT_DEFERRED_EXECUTION, parameters);
   }
 
   /**
-   * Store who closed a deferred execution and when
+   * Store who closed a deferred execution. The close date is the database clock
    *
-   * @param taskId         Task id
-   * @param executionId    Execution id
-   * @param source         Who closed the execution
-   * @param completionDate Date the execution was closed
+   * @param taskId      Task id
+   * @param executionId Execution id
+   * @param source      Who closed the execution
    * @throws AWException Error storing the trace
    */
-  public void complete(Integer taskId, Integer executionId, CompletionSource source, Instant completionDate)
-    throws AWException {
+  public void complete(Integer taskId, Integer executionId, CompletionSource source) throws AWException {
     ObjectNode parameters = queryUtil.getParameters();
     parameters.put(TASK_ID, taskId);
     parameters.put(TASK_JOB_EXECUTION, executionId);
     parameters.put("completionSource", source.name());
-    parameters.put("completionDate", asTimestamp(completionDate));
     maintainService.launchPrivateMaintain(UPDATE_DEFERRED_COMPLETION, parameters);
   }
 
@@ -124,20 +121,27 @@ public class DeferredExecutionRepository {
   /**
    * List the deferred executions that are still running
    *
-   * @param taskId    Task id to filter by, or null for every task
-   * @param dueBefore Only the executions whose due date is before this date, or null for all
+   * @param taskId Task id to filter by, or null for every task
    * @return Running deferred executions
    * @throws AWException Error retrieving the executions
    */
-  public List<DeferredExecution> findRunning(Integer taskId, Instant dueBefore) throws AWException {
+  public List<DeferredExecution> findRunning(Integer taskId) throws AWException {
     ObjectNode parameters = queryUtil.getParameters(null, "1", "0");
     if (taskId != null) {
       parameters.put(TASK_ID, taskId);
     }
-    if (dueBefore != null) {
-      parameters.put("limitDate", asTimestamp(dueBefore));
-    }
     return query(parameters, SCHEDULER_RUNNING_DEFERRED);
+  }
+
+  /**
+   * List the deferred executions that are still running past their due date. The due date is compared with the
+   * database clock, the one it was computed from, so the time zone of this JVM does not shift it
+   *
+   * @return Overdue deferred executions
+   * @throws AWException Error retrieving the executions
+   */
+  public List<DeferredExecution> findOverdue() throws AWException {
+    return query(queryUtil.getParameters(null, "1", "0"), SCHEDULER_OVERDUE_DEFERRED);
   }
 
   private List<DeferredExecution> query(ObjectNode parameters, String queryId) throws AWException {

@@ -15,7 +15,6 @@ import com.almis.awe.service.MaintainService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -32,7 +31,6 @@ import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -99,11 +97,7 @@ class JobServiceDeferredTest {
 
     service.launchBatch(job, deferred("job-77"));
 
-    ArgumentCaptor<Instant> accepted = ArgumentCaptor.forClass(Instant.class);
-    ArgumentCaptor<Instant> due = ArgumentCaptor.forClass(Instant.class);
-    verify(taskDAO).insertDeferredExecution(eq(8), eq(2), eq("job-77"), accepted.capture(), due.capture());
-    assertThat(due.getValue()).isEqualTo(START.plusSeconds(600));
-    assertThat(accepted.getValue()).isAfterOrEqualTo(START);
+    verify(taskDAO).insertDeferredExecution(8, 2, "job-77", START.plusSeconds(600));
   }
 
   @Test
@@ -112,8 +106,7 @@ class JobServiceDeferredTest {
 
     service.launchBatch(job, deferred(null));
 
-    verify(taskDAO).insertDeferredExecution(eq(8), eq(2), eq(null), any(Instant.class),
-      eq(START.plus(Duration.ofHours(24))));
+    verify(taskDAO).insertDeferredExecution(8, 2, null, START.plus(Duration.ofHours(24)));
   }
 
   @Test
@@ -148,6 +141,6 @@ class JobServiceDeferredTest {
 
     verify(taskDAO).endTask(task, execution);
     verify(executionService).startReportJob(task, execution);
-    verify(taskDAO, never()).insertDeferredExecution(any(), any(), any(), any(), any());
+    verify(taskDAO, never()).insertDeferredExecution(any(), any(), any(), any());
   }
 }
