@@ -1,3 +1,59 @@
+# Release notes for AWE 5.0.5
+*15/12/2026*
+ 
+✨ Features:
+- feat(date-range): end that defaults to today and available days from a query initial load. [MR #1436](https://gitlab.com/aweframework/awe/-/merge_requests/1436) (Pablo Vidal Otero)
+- feat(charts): translate the size of each pie series, the slice border width, colorKey and a switch for the donut total. [MR #1432](https://gitlab.com/aweframework/awe/-/merge_requests/1432) (Pablo Javier García Mora)
+- feat(charts): send the image size of the chart from ChartService to the chart server. [MR #1430](https://gitlab.com/aweframework/awe/-/merge_requests/1430) (Pablo Javier García Mora)
+- feat(charts): native ECharts options with chart-parameter engine="echarts. [MR #1429](https://gitlab.com/aweframework/awe/-/merge_requests/1429) (Pablo Vidal Otero)
+- feat(charts): write numbers without a format with the separators of the language. [MR #1428](https://gitlab.com/aweframework/awe/-/merge_requests/1428) (Pablo Vidal Otero)
+- feat(menu): open the option search with Ctrl K when the vertical menu is collapsed. [MR #1425](https://gitlab.com/aweframework/awe/-/merge_requests/1425) (Pablo Vidal Otero)
+
+🐛 Bug fixes:
+- chore(awe-client-react): fix the 99 ESLint warnings and allow none (#1060). [MR #1464](https://gitlab.com/aweframework/awe/-/merge_requests/1464) (Pablo Vidal Otero)
+- fix(react): read the screen action reload from its parameters (#1059). [MR #1463](https://gitlab.com/aweframework/awe/-/merge_requests/1463) (Pablo Vidal Otero)
+- chore(deps): update low-risk minor and patch dependencies. [MR #1462](https://gitlab.com/aweframework/awe/-/merge_requests/1462) (Pablo Vidal Otero)
+- fix(awe-testing): click a select again when the click did not open its list (#1058). [MR #1461](https://gitlab.com/aweframework/awe/-/merge_requests/1461) (Pablo Vidal Otero)
+- **[HAS IMPACTS]** refactor(awe-rest): remove the deprecated ModelMapper bean, constructor and dependency. [MR #1460](https://gitlab.com/aweframework/awe/-/merge_requests/1460) (Pablo Vidal Otero)
+- refactor(awe-rest): build REST responses without ModelMapper and deprecate its bean. [MR #1459](https://gitlab.com/aweframework/awe/-/merge_requests/1459) (Pablo Vidal Otero)
+- fix(deps): update GraalJS to 25.6.5.1. [MR #1458](https://gitlab.com/aweframework/awe/-/merge_requests/1458) (Pablo Vidal Otero)
+- fix(awe-client-react): update i18next to 27.2.12 and react-i18next to 18.0.3. [MR #1457](https://gitlab.com/aweframework/awe/-/merge_requests/1457) (Pablo Vidal Otero)
+- chore(renovate): stop proposing major updates of the legacy AngularJS client. [MR #1456](https://gitlab.com/aweframework/awe/-/merge_requests/1456) (Pablo Vidal Otero)
+- fix(awe-client-react): update react-i18next to 17.1.13 to match i18next 26. [MR #1455](https://gitlab.com/aweframework/awe/-/merge_requests/1455) (Pablo Vidal Otero)
+- fix(awe-client-react): align @types/react and @types/react-dom with React 19. [MR #1454](https://gitlab.com/aweframework/awe/-/merge_requests/1454) (Pablo Vidal Otero)
+- fix(ci): bound the Jest cache of Unit · React and give slow runners room. [MR #1453](https://gitlab.com/aweframework/awe/-/merge_requests/1453) (Pablo Vidal Otero)
+- fix(grid): average and maximum of a column summary over its numeric cells only. [MR #1452](https://gitlab.com/aweframework/awe/-/merge_requests/1452) (Pablo Vidal Otero)
+- fix(awe-client-react): leave empty and non numeric cells out of grid summaries. [MR #1451](https://gitlab.com/aweframework/awe/-/merge_requests/1451) (Pablo Vidal Otero)
+- chore(deps): update dependency @types/react to v18.3.32 (develop). [MR #1449](https://gitlab.com/aweframework/awe/-/merge_requests/1449) (Awe CI)
+- chore(deps): update dependency @types/node to v26.6.11 (develop). [MR #1448](https://gitlab.com/aweframework/awe/-/merge_requests/1448) (Awe CI)
+- chore(deps): update dependency @types/lodash to v4.17.28 (develop). [MR #1447](https://gitlab.com/aweframework/awe/-/merge_requests/1447) (Awe CI)
+- chore(deps): update babel (develop). [MR #1446](https://gitlab.com/aweframework/awe/-/merge_requests/1446) (Awe CI)
+- chore(deps): update test database images (develop). [MR #1445](https://gitlab.com/aweframework/awe/-/merge_requests/1445) (Pablo Vidal Otero)
+- fix(deps): update dependency com.github.ulisesbocchio:jasypt-spring-boot-starter to v5 [security] (develop). [MR #1444](https://gitlab.com/aweframework/awe/-/merge_requests/1444) (Pablo Vidal Otero)
+- revert(ci): drop cosign --verbose diagnostic. [MR #1443](https://gitlab.com/aweframework/awe/-/merge_requests/1443) (Pablo Javier García Mora)
+- ci(docker): run cosign with --verbose to diagnose Rekor upload failures. [MR #1442](https://gitlab.com/aweframework/awe/-/merge_requests/1442) (Pablo Javier García Mora)
+- fix(renovate): allow remote npm fetches so lock file updates work on npm 12. [MR #1441](https://gitlab.com/aweframework/awe/-/merge_requests/1441) (Pablo Javier García Mora)
+- fix(test): mock the markLine and markArea components of ECharts in the AngularJS Jest tests. [MR #1440](https://gitlab.com/aweframework/awe/-/merge_requests/1440) (Pablo Javier García Mora)
+- fix(charts): keep the grid and the background of the chart model. [MR #1438](https://gitlab.com/aweframework/awe/-/merge_requests/1438) (Pablo Javier García Mora)
+- refactor(charts): drop the pie size and border width rows in favour of native options. [MR #1437](https://gitlab.com/aweframework/awe/-/merge_requests/1437) (Pablo Javier García Mora)
+- fix(charts): register the markLine and markArea components of ECharts. [MR #1435](https://gitlab.com/aweframework/awe/-/merge_requests/1435) (Pablo Javier García Mora)
+- fix(awe-client-react): check the start of a date range with ge and gt (#1043). [MR #1434](https://gitlab.com/aweframework/awe/-/merge_requests/1434) (Pablo Vidal Otero)
+- fix(charts): read the chart-parameter elements of a chart-legend from the XML. [MR #1431](https://gitlab.com/aweframework/awe/-/merge_requests/1431) (Pablo Javier García Mora)
+- fix(charts): leave the slices of a pie series with showInLegend false out of the legend. [MR #1427](https://gitlab.com/aweframework/awe/-/merge_requests/1427) (Pablo Javier García Mora)
+- fix(charts): make a percent donut innerSize relative to a size in pixels. [MR #1426](https://gitlab.com/aweframework/awe/-/merge_requests/1426) (Pablo Javier García Mora)
+- fix(awe-scheduler): deferred deadlines on the database clock and remote maintain errors (#1040, #1041). [MR #1424](https://gitlab.com/aweframework/awe/-/merge_requests/1424) (Pablo Vidal Otero)
+- ci: run the dependency security jobs in the nightly develop pipeline (#1038). [MR #1423](https://gitlab.com/aweframework/awe/-/merge_requests/1423) (Pablo Vidal Otero)
+- fix(awe-controller): ignore favourites of options missing from the menu (#1039). [MR #1422](https://gitlab.com/aweframework/awe/-/merge_requests/1422) (Pablo Vidal Otero)
+- chore(deps): update dependency @types/node to ~26.6.0 (develop). [MR #1421](https://gitlab.com/aweframework/awe/-/merge_requests/1421) (Pablo Vidal Otero)
+- fix(deps): update tailwindcss monorepo to v4.3.5 (develop). [MR #1420](https://gitlab.com/aweframework/awe/-/merge_requests/1420) (Awe CI)
+- fix(deps): update sshd.version to v2.20.1 (develop). [MR #1419](https://gitlab.com/aweframework/awe/-/merge_requests/1419) (Awe CI)
+- fix(deps): update dependency postcss to v8.5.33 (develop). [MR #1418](https://gitlab.com/aweframework/awe/-/merge_requests/1418) (Awe CI)
+- chore(deps): update babel (develop). [MR #1417](https://gitlab.com/aweframework/awe/-/merge_requests/1417) (Awe CI)
+- chore(deps): update mysql:8.4.13 docker digest to dda33f3 (develop). [MR #1416](https://gitlab.com/aweframework/awe/-/merge_requests/1416) (Pablo Vidal Otero)
+
+📄 Documentation:
+- docs(charts): list the native ECharts equivalents of untranslated Highcharts options. [MR #1439](https://gitlab.com/aweframework/awe/-/merge_requests/1439) (Pablo Javier García Mora)
+
 # Release notes for AWE 5.0.4
 *04/12/2026*
  
