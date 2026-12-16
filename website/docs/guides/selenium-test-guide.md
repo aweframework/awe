@@ -1166,11 +1166,14 @@ suites below run Chromium and Firefox. To check the Firefox of the adapter on yo
 installed skips it).
 
 **Playwright jobs in the AWE pipeline.** The pipeline of AWE runs the same suites as the Selenium jobs with
-`awe.test.tool=playwright`, as **14 jobs**: one for each combination of engine (AngularJS or React), browser (Chromium or
+`awe.test.tool=playwright`, as **16 jobs**: one for each combination of engine (AngularJS or React), browser (Chromium or
 Firefox) and suite (application and integration, CRUD, criteria and grids, regression, websocket and print, and scheduler, which
-only the React engine has). The
+only the React engine has), with the Chromium CRUD suite of each engine split in two jobs (`CRUD · Matrix` and
+`CRUD · Criteria`). The
 AngularJS jobs run the application `awe-tests/awe-boot` and the React jobs `awe-tests/awe-boot-react`. Each job is named after what it
-runs, `E2E · <engine> · <browser> · <suite>` (for example `E2E · React · Chromium · CRUD` or `E2E · AngularJS · Firefox · Regression`);
+runs, `E2E · <engine> · <browser> · <suite>` (for example `E2E · React · Chromium · CRUD · Matrix` or `E2E · AngularJS · Firefox · Regression`);
+the two Chromium CRUD jobs of each engine select their classes with `TEST_CLASSES` (the Firefox and Selenium CRUD jobs keep
+the whole suite in one job, and the quarantine jobs run only the tests quarantined out of the suites);
 the Selenium jobs are named `Selenium · <engine> · <browser> · <suite>` (`Selenium · React · Chrome · Scheduler`,
 `Selenium · React · Firefox · Scheduler`), so no name repeats. The suite names are short: `Application` (application and
 integration), `CRUD` (CRUD, criteria and grids), `Regression` (regression, websocket and print) and `Scheduler`. They are explicit jobs, not a `parallel: matrix`: GitLab names a matrix job

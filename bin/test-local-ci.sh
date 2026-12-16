@@ -141,16 +141,18 @@ maven_parity "Lint · Spotless" step_spotless
 
 # The browser suites are the CI jobs of the suite templates, split as CI splits them
 run node "$TOOL" suites "$CI_FILE" playwright-react chromium
-if [ "$(printf '%s\n' "$OUT" | grep -c 'playwright-react-chromium-')" -eq 4 ] && printf '%s' "$OUT" | grep -q 'SchedulerTestsIT' \
+if [ "$(printf '%s\n' "$OUT" | grep -c 'playwright-react-chromium-')" -eq 5 ] && printf '%s' "$OUT" | grep -q 'SchedulerTestsIT' \
   && ! printf '%s' "$OUT" | grep -q 'SchedulerCalendarTestsIT'; then
-  pass "suites: the React Chromium suites come from the CI file (4 jobs, classes)"
+  pass "suites: the React Chromium suites come from the CI file (5 jobs, classes)"
 else
   fail "suites: React Chromium suites" "$OUT"
 fi
 run node "$TOOL" suites "$CI_FILE" playwright-angular chromium
 if printf '%s\n' "$OUT" | grep -q "^RegressionWebsocketPrintIT	-	6319	playwright-chromium-regression-websocket-print	E2E · AngularJS · Chromium · Regression$" \
+  && printf '%s' "$OUT" | grep -q "^-	MatrixTestsIT	6337	playwright-chromium-angular-crud-matrix	E2E · AngularJS · Chromium · CRUD · Matrix$" \
+  && printf '%s' "$OUT" | grep -q "^-	CriteriaTestsIT,ButtonTestsIT,MapTestsIT	6338	playwright-chromium-angular-crud-criteria	E2E · AngularJS · Chromium · CRUD · Criteria$" \
   && ! printf '%s' "$OUT" | grep -q "SchedulerIT"; then
-  pass "suites: tag, port, name and CI job of an AngularJS suite"
+  pass "suites: tag, port, name and CI job of an AngularJS suite (the class-selected CRUD jobs included)"
 else
   fail "suites: AngularJS suite" "$OUT"
 fi
