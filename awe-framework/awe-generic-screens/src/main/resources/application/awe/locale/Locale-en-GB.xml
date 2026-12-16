@@ -464,6 +464,7 @@
   <locale name="ENUM_SECURITY_AUDIT_TOTP_ENROLLMENT" value="Second factor enrollment"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_RESET" value="Second factor reset"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_VERIFICATION" value="Second factor check"/>
+  <locale name="ENUM_SECURITY_AUDIT_USER_UPDATED" value="User updated"/>
   <locale name="ENUM_STATE_ACTIVE" value="Active"/>
   <locale name="ENUM_STATE_INACTIVE" value="Inactive"/>
   <locale name="ENUM_STATUS_ERROR" value="Error"/>
@@ -544,6 +545,8 @@
   <locale name="ERROR_MESSAGE_GRID_LAYOUT_TOO_LARGE" value="The grid layout has too many columns to be saved"/>
   <locale name="ERROR_TITLE_PREDEFINED_PROFILE" value="Predefined profile"/>
   <locale name="ERROR_MESSAGE_PREDEFINED_PROFILE" value="The predefined profile {0} cannot be changed or deleted. Duplicate it and change the copy."/>
+  <locale name="ERROR_TITLE_USER_REQUIRED_DATA" value="Missing user data"/>
+  <locale name="ERROR_MESSAGE_USER_REQUIRED_DATA" value="The status, profile, name and language of the user are required. The user has not been changed."/>
   <locale name="ERROR_TITLE_DUPLICATE_PROFILE" value="Duplicate profile"/>
   <locale name="ERROR_MESSAGE_DUPLICATE_PROFILE" value="Select the profile to duplicate"/>
   <locale name="ERROR_TITLE_INVALID_SAVED_SEARCH" value="Invalid saved search"/>

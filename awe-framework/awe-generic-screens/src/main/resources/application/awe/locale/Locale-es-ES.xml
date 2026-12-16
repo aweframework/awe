@@ -467,6 +467,7 @@
   <locale name="ENUM_SECURITY_AUDIT_TOTP_ENROLLMENT" value="Alta del segundo factor"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_RESET" value="Baja del segundo factor"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_VERIFICATION" value="Verificación del segundo factor"/>
+  <locale name="ENUM_SECURITY_AUDIT_USER_UPDATED" value="Usuario modificado"/>
   <locale name="ENUM_STATE_ACTIVE" value="Activo"/>
   <locale name="ENUM_STATE_INACTIVE" value="Inactivo"/>
   <locale name="ENUM_STATUS_ERROR" value="Error"/>
@@ -547,6 +548,8 @@
   <locale name="ERROR_MESSAGE_GRID_LAYOUT_TOO_LARGE" value="La disposición del grid tiene demasiadas columnas para guardarse"/>
   <locale name="ERROR_TITLE_PREDEFINED_PROFILE" value="Perfil predefinido"/>
   <locale name="ERROR_MESSAGE_PREDEFINED_PROFILE" value="El perfil predefinido {0} no se puede modificar ni borrar. Duplícalo y modifica la copia."/>
+  <locale name="ERROR_TITLE_USER_REQUIRED_DATA" value="Faltan datos del usuario"/>
+  <locale name="ERROR_MESSAGE_USER_REQUIRED_DATA" value="El estado, el perfil, el nombre y el idioma del usuario son obligatorios. El usuario no se ha modificado."/>
   <locale name="ERROR_TITLE_DUPLICATE_PROFILE" value="Duplicar perfil"/>
   <locale name="ERROR_MESSAGE_DUPLICATE_PROFILE" value="Selecciona el perfil que quieres duplicar"/>
   <locale name="ERROR_TITLE_INVALID_SAVED_SEARCH" value="Búsqueda guardada no válida"/>

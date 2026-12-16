@@ -31,5 +31,7 @@ public enum SecurityAuditEventType {
   /** REST token issued */
   TOKEN_ISSUED,
   /** REST token refused */
-  TOKEN_REJECTED
+  TOKEN_REJECTED,
+  /** User data changed by an administrator in the users screen: the detail names the changed fields, never values */
+  USER_UPDATED
 }

@@ -483,6 +483,7 @@
     <option label="ENUM_SECURITY_AUDIT_ACCESS_DENIED" value="ACCESS_DENIED"/>
     <option label="ENUM_SECURITY_AUDIT_TOKEN_ISSUED" value="TOKEN_ISSUED"/>
     <option label="ENUM_SECURITY_AUDIT_TOKEN_REJECTED" value="TOKEN_REJECTED"/>
+    <option label="ENUM_SECURITY_AUDIT_USER_UPDATED" value="USER_UPDATED"/>
   </group>
   <group id="SecAudEvtIco">
     <option label="fa-sign-in" value="LOGIN"/>
@@ -499,6 +500,7 @@
     <option label="fa-ban" value="ACCESS_DENIED"/>
     <option label="fa-ticket" value="TOKEN_ISSUED"/>
     <option label="fa-ticket" value="TOKEN_REJECTED"/>
+    <option label="fa-pencil" value="USER_UPDATED"/>
   </group>
   <group id="SecAudEvtSty">
     <option label="text-primary" value="LOGIN"/>
@@ -515,6 +517,7 @@
     <option label="text-danger" value="ACCESS_DENIED"/>
     <option label="text-info" value="TOKEN_ISSUED"/>
     <option label="text-danger" value="TOKEN_REJECTED"/>
+    <option label="text-primary" value="USER_UPDATED"/>
   </group>
   <group id="SecAudRes">
     <option label="ENUM_SECURITY_AUDIT_SUCCESS" value="SUCCESS"/>
