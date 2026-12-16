@@ -1156,11 +1156,14 @@ suites de Playwright siguientes ejecutan Chromium y Firefox. Para comprobar el F
 instalado la omite).
 
 **Jobs de Playwright en el pipeline de AWE.** El pipeline de AWE ejecuta las mismas suites que los jobs de Selenium con
-`awe.test.tool=playwright`, como **14 jobs**: uno por cada combinación de motor (AngularJS o React), navegador (Chromium o
+`awe.test.tool=playwright`, como **16 jobs**: uno por cada combinación de motor (AngularJS o React), navegador (Chromium o
 Firefox) y suite (aplicación e integración, CRUD, criterios y grids, regresión, websocket e impresión, y planificador, que
-solo tiene el motor React). Los
+solo tiene el motor React), con la suite CRUD de Chromium de cada motor partida en dos jobs (`CRUD · Matrix` y `CRUD · Criteria`). Los
 jobs de AngularJS ejecutan la aplicación `awe-tests/awe-boot` y los de React `awe-tests/awe-boot-react`. Cada job se llama como lo que
-ejecuta, `E2E · <motor> · <navegador> · <suite>` (por ejemplo `E2E · React · Chromium · CRUD` o `E2E · AngularJS · Firefox · Regression`);
+ejecuta, `E2E · <motor> · <navegador> · <suite>` (por ejemplo `E2E · React · Chromium · CRUD · Matrix` o `E2E · AngularJS · Firefox · Regression`);
+los dos jobs CRUD de Chromium de cada motor seleccionan sus clases con `TEST_CLASSES` (los jobs CRUD de Firefox y Selenium
+mantienen la suite completa en un solo job, y los jobs de cuarentena ejecutan solo las pruebas que se han puesto en cuarentena
+fuera de las suites);
 los jobs de Selenium se llaman `Selenium · <motor> · <navegador> · <suite>` (`Selenium · React · Chrome · Scheduler`,
 `Selenium · React · Firefox · Scheduler`), de modo que ningún nombre se repite. Los nombres de las suites son cortos: `Application`
 (aplicación e integración), `CRUD` (CRUD, criterios y grids), `Regression` (regresión, websocket e impresión) y `Scheduler`. Son jobs explícitos, no una `parallel: matrix`: GitLab
