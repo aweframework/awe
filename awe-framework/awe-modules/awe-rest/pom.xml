@@ -22,7 +22,6 @@
     <performancetest.host>localhost</performancetest.host>
     <performancetest.port>18080</performancetest.port>
     <performancetest.path/>
-    <skip.delombok>false</skip.delombok>
     <!-- Version properties -->
     <java-jwt.version>4.6.2</java-jwt.version>
   </properties>

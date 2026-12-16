@@ -331,8 +331,10 @@ La incidencia #783 lleva AWE 5 a Java 21, Spring Boot 4.1.1 (Spring Framework 7.
   `awe-dependencies` ya no gestiona `selenium-server`.
 - **`lombok-maven-plugin` desaparece.** AWE ejecutaba delombok (las fuentes del Javadoc) con este plugin abandonado.
   Ahora usa la ejecución `delombok` de `maven-antrun-plugin`, gestionada en `awe-dependencies`, con la versión de
-  Lombok del BOM de Spring Boot. La propiedad `skip.delombok` sigue funcionando. Si su `pom.xml` declaraba
-  `lombok-maven-plugin`, declare `maven-antrun-plugin` en su lugar (hereda la ejecución `delombok`) o elimínelo.
+  Lombok del BOM de Spring Boot. La propiedad `skip.delombok` sigue funcionando, y delombok está desactivado por
+  defecto: solo el Javadoc lee las fuentes expandidas, así que se activa con el perfil `test-javadoc` (`-Ptest-javadoc`)
+  o con `-Dskip.delombok=false`. Si su `pom.xml` declaraba `lombok-maven-plugin`, declare `maven-antrun-plugin` en su
+  lugar (hereda la ejecución `delombok`) o elimínelo.
 - **Spring Session con Redis necesita su starter** (#861). Spring Boot 4 movió la autoconfiguración de Spring Session
   a su propio módulo: solo con `spring-session-data-redis` la aplicación arranca sin ningún error, pero las sesiones se
   quedan en cada servidor y se pierden cuando una petición llega a otra instancia. Dependa en su lugar de

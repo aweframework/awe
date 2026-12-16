@@ -54,7 +54,6 @@
 
   <properties>
     <application.acronym>awe-tools</application.acronym>
-    <skip.delombok>false</skip.delombok>
     <application.folder>.</application.folder>
     <sonar.testExecutionReportPaths>../../awe-client-angular/target/reports/jest/junit/javascriptUnitTests.xml</sonar.testExecutionReportPaths>
   </properties>
