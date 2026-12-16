@@ -90,7 +90,9 @@ variables:
   KUBERNETES_PROJECT_ID: wired-armor-229610
   KUBERNETES_CLUSTER_NAME: awe-boot-cluster
   API_URL: "$CI_API_V4_URL/projects/$CI_PROJECT_ID"
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the sonar task.
+  # Shallow clone (20 commits): only the jobs that read history (Analysis · Sonar, Lint · Spotless, MR · Docs warning,
+  # Release · Start through bin/release.sh, which unshallows itself) ask for GIT_DEPTH: "0"
+  GIT_DEPTH: "20"
   # Security config
   DAST_WEBSITE: "https://staging.aweframework.com"
   # The staging deployment of the small runner takes a few minutes to answer: the scan waits for it instead of
@@ -332,6 +334,9 @@ stages:
 # "Docs updated" or "No docs needed because: <reason>" item of the merge request template. Exit code 64 is allowed to fail.
 MR · Docs warning:
   extends: .mr-checks
+  # bin/mr-docs.sh diffs against CI_MERGE_REQUEST_DIFF_BASE_SHA, which a shallow clone does not hold
+  variables:
+    GIT_DEPTH: "0"
   script:
     - bin/mr-docs.sh
   allow_failure:
@@ -417,6 +422,9 @@ Lint · Spotless:
   tags: [ medium ]
   needs: [ ]
   timeout: 10m
+  # spotless.ratchetFrom reads CI_MERGE_REQUEST_DIFF_BASE_SHA, which a shallow clone does not hold
+  variables:
+    GIT_DEPTH: "0"
   script:
     - mvn $MAVEN_CLI_OPTS spotless:check -Dspotless.ratchetFrom=$CI_MERGE_REQUEST_DIFF_BASE_SHA
   rules:
@@ -760,6 +768,14 @@ Build · Maven:
         - develop
       paths:
         - .m2/repository/
+    # The compiled classes and delombok sources of this commit, for "Unit · Java" to reuse (it has needs: Build · Maven, so
+    # this cache is written before it starts). The delombok antrun execution runs in every module here; "Unit · Java"
+    # skips it and the main compile when this cache is restored (see its script)
+    - key: unit-classes-${CI_COMMIT_SHA}
+      policy: push
+      paths:
+        - "**/target/classes/"
+        - "**/target/delombok/"
 
 Build · Website:
   extends: .build-website
@@ -939,13 +955,37 @@ Unit · Java:
   # Untagged, so the GitLab SaaS small runners also take it. With awe-tests/awe-boot it took 17-20 minutes there and gated
   # Analysis · Sonar; the awe-boot tests (about 1,000 Spring tests, 7 minutes) now run in parallel in "Database · HSQL"
   timeout: 30m
+  # A job cache replaces the inherited ones, so the Maven repository and the Playwright browser are declared again (as
+  # .playwright-install does) and the classes compiled by "Build · Maven" are added: "Unit · Java" needs it, so the
+  # unit-classes cache is written before it starts
+  cache:
+    - *cache-maven-repository
+    - key:
+        prefix: playwright-${PLAYWRIGHT_BROWSER}
+        files:
+          - awe-framework/awe-dependencies/pom.xml
+      policy: pull
+      paths:
+        - .playwright-browsers/
+    - key: unit-classes-${CI_COMMIT_SHA}
+      policy: pull
+      paths:
+        - "**/target/classes/"
+        - "**/target/delombok/"
   script:
     # The Playwright tests must run here: without the browser they fail instead of being skipped as they are on a developer
     # machine, so the coverage that Sonar reads for the adapter is real and cannot stop silently
     # The output of each test class goes to target/surefire-reports/<class>-output.txt (job artifacts), not to the job log:
     # the stack traces the tests print exceeded the 4 MB log limit of the runner and cut the Maven summary
-    - mvn $MAVEN_CLI_OPTS verify $UT_OPTS -pl '!awe-tests/awe-boot' -Djacoco.file.name=jacoco-all-ut.exec -Dawe.test.playwright.required=true
-      -Dmaven.test.redirectTestOutputToFile=true
+    # When the classes of "Build · Maven" were restored from the unit-classes cache, skip the delombok antrun execution and
+    # the main compile of every module (a cold cache keeps the full build). Test compilation and surefire still run.
+    - |
+      SKIP_COMPILE=""
+      if [ -d awe-framework/awe-model/target/classes ] && [ -d awe-framework/awe-model/target/delombok ]; then
+        echo "Reusing the classes compiled by Build · Maven: skipping delombok and the main compile"
+        SKIP_COMPILE="-Dskip.delombok=true -Dmaven.main.skip=true"
+      fi
+      mvn $MAVEN_CLI_OPTS verify $UT_OPTS -pl '!awe-tests/awe-boot' -Djacoco.file.name=jacoco-all-ut.exec -Dawe.test.playwright.required=true -Dmaven.test.redirectTestOutputToFile=true $SKIP_COMPILE
   rules: *rules-all-ut
   # Also the compiled classes, for Analysis · Sonar: it analyzes and aggregates the coverage of these very classes instead of
   # compiling the reactor again (JaCoCo matches the execution data by the bytes of each class)
@@ -1887,6 +1927,9 @@ Analysis · Sonar:
   image: registry.gitlab.com/aweframework/docker-tools/sonar:1.0.3@sha256:978f52cd49b10da35d09b304d90493d50c69d78017418485a782a21b124e91cb
   stage: analysis
   timeout: 20m
+  # The Sonar task reads the Git blame of the sources (sonar.scm.use.blame.algorithm), which a shallow clone cannot serve
+  variables:
+    GIT_DEPTH: "0"
   # Some needs are optional: a merge-request pipeline may run Sonar (backend or frontend changed)
   # without running the narrower backend-only or frontend-only job groups.
   needs:
