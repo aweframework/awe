@@ -768,14 +768,13 @@ Build · Maven:
         - develop
       paths:
         - .m2/repository/
-    # The compiled classes and delombok sources of this commit, for "Unit · Java" to reuse (it has needs: Build · Maven, so
-    # this cache is written before it starts). The delombok antrun execution runs in every module here; "Unit · Java"
-    # skips it and the main compile when this cache is restored (see its script)
+    # The compiled classes of this commit, for "Unit · Java" to reuse (it has needs: Build · Maven, so this cache is
+    # written before it starts). "Unit · Java" skips the main compile of every module when this cache is restored (see its
+    # script). No target/delombok: delombok is off by default (skip.delombok in awe-dependencies) and only the Javadoc reads it
     - key: unit-classes-${CI_COMMIT_SHA}
       policy: push
       paths:
         - "**/target/classes/"
-        - "**/target/delombok/"
 
 Build · Website:
   extends: .build-website
@@ -971,19 +970,18 @@ Unit · Java:
       policy: pull
       paths:
         - "**/target/classes/"
-        - "**/target/delombok/"
   script:
     # The Playwright tests must run here: without the browser they fail instead of being skipped as they are on a developer
     # machine, so the coverage that Sonar reads for the adapter is real and cannot stop silently
     # The output of each test class goes to target/surefire-reports/<class>-output.txt (job artifacts), not to the job log:
     # the stack traces the tests print exceeded the 4 MB log limit of the runner and cut the Maven summary
-    # When the classes of "Build · Maven" were restored from the unit-classes cache, skip the delombok antrun execution and
-    # the main compile of every module (a cold cache keeps the full build). Test compilation and surefire still run.
+    # When the classes of "Build · Maven" were restored from the unit-classes cache, skip the main compile of every module
+    # (a cold cache keeps the full build). Test compilation and surefire still run; delombok is off by default anyway.
     - |
       SKIP_COMPILE=""
-      if [ -d awe-framework/awe-model/target/classes ] && [ -d awe-framework/awe-model/target/delombok ]; then
-        echo "Reusing the classes compiled by Build · Maven: skipping delombok and the main compile"
-        SKIP_COMPILE="-Dskip.delombok=true -Dmaven.main.skip=true"
+      if [ -d awe-framework/awe-model/target/classes ]; then
+        echo "Reusing the classes compiled by Build · Maven: skipping the main compile"
+        SKIP_COMPILE="-Dmaven.main.skip=true"
       fi
       mvn $MAVEN_CLI_OPTS verify $UT_OPTS -pl '!awe-tests/awe-boot' -Djacoco.file.name=jacoco-all-ut.exec -Dawe.test.playwright.required=true -Dmaven.test.redirectTestOutputToFile=true $SKIP_COMPILE
   rules: *rules-all-ut
