@@ -67,6 +67,22 @@ class SecurityAuditAccountTest extends AbstractSpringAppIntegrationTest {
 
   @Test
   @WithMockUser(username = "test", password = "test", roles = {"ADMIN", "USER"})
+  @DisplayName("An administrator update of the user data is audited with the administrator and the changed field names")
+  void userUpdateByAdministrator() throws Exception {
+    Instant start = Instant.now().minusSeconds(1);
+    int profile = toInt(support.user(USER).get("IDEPRO")) == 2 ? 3 : 2;
+
+    maintain("UsrUpd", objectMapper.writeValueAsString(updateParameters(0)
+      .put("Pro", profile).put("Eml", "changed@almis.example"))).andExpect(status().isOk());
+
+    assertThat(toInt(support.user(USER).get("IDEPRO"))).isEqualTo(profile);
+    assertThat(support.events(USER, start)).extracting(event -> event.substring(0, event.lastIndexOf('/')))
+      .containsExactly("USER_UPDATED/SUCCESS/ADMINISTRATOR");
+    assertThat(support.details(USER, "USER_UPDATED", start)).containsExactly("administrator: test; fields: profile, email");
+  }
+
+  @Test
+  @WithMockUser(username = "test", password = "test", roles = {"ADMIN", "USER"})
   @DisplayName("Resetting the second factor of users is audited per user")
   void secondFactorResetByAdministrator() throws Exception {
     Instant start = Instant.now().minusSeconds(1);
@@ -151,6 +167,13 @@ class SecurityAuditAccountTest extends AbstractSpringAppIntegrationTest {
   }
 
   private org.springframework.test.web.servlet.ResultActions updateUser(int locked) throws Exception {
+    return maintain("UsrUpd", objectMapper.writeValueAsString(updateParameters(locked)));
+  }
+
+  /**
+   * UsrUpd parameters with the stored data of the user and a lock flag
+   */
+  private ObjectNode updateParameters(int locked) throws Exception {
     Map<String, Object> user = support.user(USER);
     ObjectNode parameters = objectMapper.createObjectNode();
     parameters.put("IdeOpe", userId);
@@ -168,7 +191,7 @@ class SecurityAuditAccountTest extends AbstractSpringAppIntegrationTest {
     parameters.put("PwdLck", locked);
     parameters.put("FlgPwdUpd", 0);
     parameters.put("max", 30);
-    return maintain("UsrUpd", objectMapper.writeValueAsString(parameters));
+    return parameters;
   }
 
   private org.springframework.test.web.servlet.ResultActions maintain(String target, String body) throws Exception {

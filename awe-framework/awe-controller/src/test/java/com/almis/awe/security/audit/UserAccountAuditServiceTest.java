@@ -3,6 +3,7 @@ package com.almis.awe.security.audit;
 import com.almis.awe.config.PasswordEncoderType;
 import com.almis.awe.dao.UserDAO;
 import com.almis.awe.exception.AWException;
+import com.almis.awe.model.component.AweSession;
 import com.almis.awe.model.dto.CellData;
 import com.almis.awe.model.dto.DataList;
 import com.almis.awe.model.dto.ServiceData;
@@ -14,8 +15,11 @@ import com.almis.awe.security.authentication.encoder.AwePasswordEncoder;
 import com.almis.awe.service.EncodeService;
 import com.almis.awe.service.QueryService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationContext;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.node.ObjectNode;
@@ -119,6 +123,44 @@ class UserAccountAuditServiceTest {
     assertThat(audit.events()).isEmpty();
   }
 
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(delimiter = '|', value = {
+    "status and profile | 0 | 2 | Jane Doe | jdoe@almis.example | administrator: admin; fields: status, profile",
+    "email set          | 1 | 1 | Jane Doe | new@almis.example  | administrator: admin; fields: email",
+    "name and email     | 1 | 1 | Jane     |                    | administrator: admin; fields: name, email",
+    // Text is compared as written: spaces around are a real change
+    "name with spaces   | 1 | 1 | ' Jane Doe ' | jdoe@almis.example | administrator: admin; fields: name"})
+  void anUpdateOfUserDataPublishesTheNamesOfTheChangedFields(String description, String status, String profile,
+                                                             String name, String email, String detail) throws AWException {
+    asAdministrator("admin");
+    stubUsers(storedUser());
+
+    service.auditUserChanges(List.of(7), 0, 0, status, profile, name, email, "es-ES", "3", "home", "general", "", null, null);
+
+    assertThat(audit.events()).extracting("type", "outcome", "cause", "username", "detail")
+      .containsExactly(tuple(SecurityAuditEventType.USER_UPDATED, SecurityAuditOutcome.SUCCESS,
+        SecurityAuditCause.ADMINISTRATOR, "jdoe", detail));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(delimiter = '|', value = {
+    // Same values as stored: null and empty are the same, numeric fields compare by value
+    "unchanged             | 0 | 0 | 1   | Jane Doe | ''  |",
+    // A lock change and a password reset keep their own events and are not fields
+    "locked                | 1 | 0 | 1.0 | Jane Doe | ''  | ACCOUNT_LOCKED",
+    "password reset        | 0 | 1 | 01  | Jane Doe |     | PASSWORD_RESET"})
+  void accountChangesWithoutDataChangesPublishNoUserUpdate(String description, int locked, int passwordUpdate,
+                                                           String profile, String name, String webPrinter,
+                                                           SecurityAuditEventType expected) throws AWException {
+    stubUsers(storedUser());
+
+    service.auditUserChanges(List.of(7), locked, passwordUpdate, "1", profile, name, "jdoe@almis.example", "es-ES",
+      "3", "home", "general", null, webPrinter, null);
+
+    assertThat(audit.events()).extracting("type")
+      .containsExactlyElementsOf(expected == null ? List.of() : List.of(expected));
+  }
+
   @Test
   void aPasswordChangeIsASuccessWhenTheStoredHashMatchesTheNewPassword() throws AWException {
     when(userDAO.findByUserName("jdoe")).thenReturn(new User().setUsername("jdoe").setPassword(encoder.encode("new")));
@@ -183,6 +225,33 @@ class UserAccountAuditServiceTest {
   private void stubUsers(Map<String, CellData>... rows) throws AWException {
     when(queryService.launchPrivateQuery(eq(UserAccountAuditService.USER_STATUS_QUERY), any(ObjectNode.class)))
       .thenReturn(new ServiceData().setDataList(dataList(rows)));
+  }
+
+  private void asAdministrator(String administrator) {
+    AweSession session = mock(AweSession.class);
+    when(session.getUser()).thenReturn(administrator);
+    ApplicationContext context = mock(ApplicationContext.class);
+    when(context.getBean(AweSession.class)).thenReturn(session);
+    service.setApplicationContext(context);
+  }
+
+  /**
+   * Stored user: active, profile 1, Jane Doe, jdoe@almis.example, es-ES, theme 3, initial screen home, restriction
+   * general, no email server and no printers
+   */
+  private static Map<String, CellData> storedUser() {
+    Map<String, CellData> row = user("jdoe", "0");
+    row.put("status", new CellData(1));
+    row.put("profile", new CellData(1));
+    row.put("name", new CellData("Jane Doe"));
+    row.put("email", new CellData("jdoe@almis.example"));
+    row.put("language", new CellData("es-ES"));
+    row.put("theme", new CellData(3));
+    row.put("initialScreen", new CellData("home"));
+    row.put("restriction", new CellData("general"));
+    row.put("emailServer", new CellData((String) null));
+    row.put("webPrinter", new CellData(""));
+    return row;
   }
 
   @SuppressWarnings("unchecked")

@@ -123,11 +123,29 @@
   </target>
 
   <target name="UsrUpd" permission="users.update">
-    <!-- Security audit: compares the stored lock flag with the new one before the update -->
-    <serve service="audit-user-update">
+    <!-- The users screen always sends the status, profile, name and language: without any of them nothing is changed -->
+    <serve service="check-user-update">
+      <variable id="status" type="STRING" name="Sta"/>
+      <variable id="profile" type="STRING" name="Pro"/>
+      <variable id="name" type="STRING" name="Nam"/>
+      <variable id="language" type="STRING" name="Lan"/>
+    </serve>
+    <!-- Security audit: compares the stored lock flag and data with the new ones before the update -->
+    <serve service="audit-user-changes">
       <variable id="userId" type="INTEGER" name="IdeOpe"/>
       <variable id="locked" type="INTEGER" name="PwdLck"/>
       <variable id="passwordUpdate" type="INTEGER" name="FlgPwdUpd"/>
+      <variable id="status" type="STRING" name="Sta"/>
+      <variable id="profile" type="STRING" name="Pro"/>
+      <variable id="name" type="STRING" name="Nam"/>
+      <variable id="email" type="STRING" name="Eml"/>
+      <variable id="language" type="STRING" name="Lan"/>
+      <variable id="theme" type="STRING" name="Thm"/>
+      <variable id="initialScreen" type="STRING" name="ScrIni"/>
+      <variable id="restriction" type="STRING" name="Res"/>
+      <variable id="emailServer" type="STRING" name="EmlSrv"/>
+      <variable id="webPrinter" type="STRING" name="WebPrn"/>
+      <variable id="pcPrinter" type="STRING" name="PcPrn"/>
     </serve>
     <update>
       <table id="ope"/>

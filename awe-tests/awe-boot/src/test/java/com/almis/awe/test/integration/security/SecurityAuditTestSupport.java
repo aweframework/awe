@@ -114,6 +114,26 @@ final class SecurityAuditTestSupport {
   }
 
   /**
+   * Details of the events of a type of a user since a moment, oldest first
+   */
+  List<String> details(String user, String type, Instant since) throws Exception {
+    List<String> details = new ArrayList<>();
+    try (Connection connection = dataSource.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+           "SELECT Det FROM AweSecAudEvt WHERE UsrNam = ? AND EvtTyp = ? AND EvtDat >= ? ORDER BY EvtDat")) {
+      statement.setString(1, user);
+      statement.setString(2, type);
+      statement.setTimestamp(3, Timestamp.from(since));
+      try (ResultSet result = statement.executeQuery()) {
+        while (result.next()) {
+          details.add(result.getString(1));
+        }
+      }
+    }
+    return details;
+  }
+
+  /**
    * Lock flag and failed logins of a user
    */
   int[] lockStatus(String user) throws Exception {

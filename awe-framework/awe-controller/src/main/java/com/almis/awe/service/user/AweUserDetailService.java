@@ -7,6 +7,7 @@ import com.almis.awe.dao.UserDAO;
 import com.almis.awe.exception.AWException;
 import com.almis.awe.model.component.AweElements;
 import com.almis.awe.model.component.AweUserDetails;
+import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.dto.User;
 import com.almis.awe.model.dto.UserProfile;
 import com.almis.awe.model.entities.access.Profile;
@@ -605,5 +606,24 @@ public class AweUserDetailService extends ServiceConfig implements UserDetailsSe
    */
   public boolean existRole(String profile) throws AWException {
     return userRepository.existRole(profile);
+  }
+
+  /**
+   * Check the mandatory data of a user update (UsrUpd) before the user is changed: the users screen always sends them,
+   * so a request without any of them (absent, null, empty or blank) is rejected and the user keeps its stored values. An
+   * inactive user has status 0, which is a value and is accepted
+   *
+   * @param status   Status (active flag)
+   * @param profile  Main profile
+   * @param name     Full name
+   * @param language Language
+   * @return Empty service data
+   * @throws AWException A mandatory parameter is missing
+   */
+  public ServiceData checkUserUpdate(String status, String profile, String name, String language) throws AWException {
+    if (StringUtils.isAnyBlank(status, profile, name, language)) {
+      throw new AWException(getLocale("ERROR_TITLE_USER_REQUIRED_DATA"), getLocale("ERROR_MESSAGE_USER_REQUIRED_DATA"));
+    }
+    return new ServiceData();
   }
 }

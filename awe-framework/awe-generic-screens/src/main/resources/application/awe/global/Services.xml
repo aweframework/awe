@@ -596,12 +596,40 @@
       <service-parameter type="DATE" name="CrtTo" />
     </java>
   </service>
+  <!-- Mandatory data of a user update (UsrUpd): absent, null or empty is rejected before the user is changed -->
+  <service id="check-user-update">
+    <java classname="com.almis.awe.service.user.AweUserDetailService" method="checkUserUpdate">
+      <service-parameter type="STRING" name="status" />
+      <service-parameter type="STRING" name="profile" />
+      <service-parameter type="STRING" name="name" />
+      <service-parameter type="STRING" name="language" />
+    </java>
+  </service>
   <!-- Security audit of user account changes (userId: one identifier or the list sent by a grid) -->
   <service id="audit-user-update">
     <java classname="com.almis.awe.security.audit.UserAccountAuditService" method="auditUserUpdate">
       <service-parameter type="INTEGER" name="userId" list="true" />
       <service-parameter type="INTEGER" name="locked" />
       <service-parameter type="INTEGER" name="passwordUpdate" />
+    </java>
+  </service>
+  <!-- Security audit of a user update (UsrUpd): the lock and password reset, and the names of the changed data -->
+  <service id="audit-user-changes">
+    <java classname="com.almis.awe.security.audit.UserAccountAuditService" method="auditUserChanges">
+      <service-parameter type="INTEGER" name="userId" list="true" />
+      <service-parameter type="INTEGER" name="locked" />
+      <service-parameter type="INTEGER" name="passwordUpdate" />
+      <service-parameter type="STRING" name="status" />
+      <service-parameter type="STRING" name="profile" />
+      <service-parameter type="STRING" name="name" />
+      <service-parameter type="STRING" name="email" />
+      <service-parameter type="STRING" name="language" />
+      <service-parameter type="STRING" name="theme" />
+      <service-parameter type="STRING" name="initialScreen" />
+      <service-parameter type="STRING" name="restriction" />
+      <service-parameter type="STRING" name="emailServer" />
+      <service-parameter type="STRING" name="webPrinter" />
+      <service-parameter type="STRING" name="pcPrinter" />
     </java>
   </service>
   <service id="audit-password-change">

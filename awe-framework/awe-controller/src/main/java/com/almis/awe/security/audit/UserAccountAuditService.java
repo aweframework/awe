@@ -19,19 +19,40 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * Security audit of the user account changes made through the generic screens: lock, unlock and password reset by an
- * administrator, password changes and second factor resets. Called from the maintain descriptors with
+ * Security audit of the user account changes made through the generic screens: lock, unlock, password reset and data
+ * update by an administrator, password changes and second factor resets. Called from the maintain descriptors with
  * {@code <serve>}; the events are published once the maintain transaction commits.
  */
 public class UserAccountAuditService extends ServiceConfig {
 
-  /** Query reading the user name and lock flag of users by identifier */
+  /** Query reading the user name, lock flag and data of users by identifier */
   public static final String USER_STATUS_QUERY = "UsrGetSecSta";
+
+  // Data of the user that UsrUpd writes: aliases of USER_STATUS_QUERY and names of the USER_UPDATED detail
+  private static final String STATUS = "status";
+  private static final String PROFILE = "profile";
+  private static final String NAME = "name";
+  private static final String EMAIL = "email";
+  private static final String LANGUAGE = "language";
+  private static final String THEME = "theme";
+  private static final String INITIAL_SCREEN = "initialScreen";
+  private static final String RESTRICTION = "restriction";
+  private static final String EMAIL_SERVER = "emailServer";
+  private static final String WEB_PRINTER = "webPrinter";
+  private static final String PC_PRINTER = "pcPrinter";
+  private static final List<String> FIELDS = List.of(STATUS, PROFILE, NAME, EMAIL, LANGUAGE, THEME, INITIAL_SCREEN,
+    RESTRICTION, EMAIL_SERVER, WEB_PRINTER, PC_PRINTER);
+  // Numeric columns: compared by value (a stored 1 is the 1.0 of some databases); the rest is text, compared as written
+  private static final List<String> NUMERIC_FIELDS = List.of(STATUS, PROFILE, THEME, EMAIL_SERVER);
 
   private final SecurityAuditService securityAuditService;
   private final QueryService queryService;
@@ -83,6 +104,54 @@ public class UserAccountAuditService extends ServiceConfig {
    * @throws AWException Error reading the users
    */
   public ServiceData auditUserUpdate(List<Integer> userIds, Integer locked, Integer passwordUpdate) throws AWException {
+    return auditUsers(userIds, locked, passwordUpdate, Map.of());
+  }
+
+  /**
+   * An administrator updates the data of a user in the users screen (UsrUpd): launched before the update, it audits
+   * the lock and password reset as {@link #auditUserUpdate(List, Integer, Integer)} does, and publishes
+   * {@link SecurityAuditEventType#USER_UPDATED} with the names of the fields whose new value differs from the stored
+   * one (never the values). Null and empty are the same value, numeric fields compare by value and text as written.
+   *
+   * @param userIds        User identifiers
+   * @param locked         New lock flag (1 locked)
+   * @param passwordUpdate 1 when the password is reset
+   * @param status         New status (active flag)
+   * @param profile        New profile identifier
+   * @param name           New full name
+   * @param email          New email address
+   * @param language       New language
+   * @param theme          New theme identifier
+   * @param initialScreen  New initial screen
+   * @param restriction    New restriction
+   * @param emailServer    New email server identifier
+   * @param webPrinter     New web printer
+   * @param pcPrinter      New PC printer
+   * @return Empty service data
+   * @throws AWException Error reading the users
+   */
+  @SuppressWarnings("java:S107") // One parameter per column of the user that UsrUpd writes
+  public ServiceData auditUserChanges(List<Integer> userIds, Integer locked, Integer passwordUpdate, String status,
+                                      String profile, String name, String email, String language, String theme,
+                                      String initialScreen, String restriction, String emailServer,
+                                      String webPrinter, String pcPrinter) throws AWException {
+    Map<String, String> values = new LinkedHashMap<>();
+    values.put(STATUS, status);
+    values.put(PROFILE, profile);
+    values.put(NAME, name);
+    values.put(EMAIL, email);
+    values.put(LANGUAGE, language);
+    values.put(THEME, theme);
+    values.put(INITIAL_SCREEN, initialScreen);
+    values.put(RESTRICTION, restriction);
+    values.put(EMAIL_SERVER, emailServer);
+    values.put(WEB_PRINTER, webPrinter);
+    values.put(PC_PRINTER, pcPrinter);
+    return auditUsers(userIds, locked, passwordUpdate, values);
+  }
+
+  private ServiceData auditUsers(List<Integer> userIds, Integer locked, Integer passwordUpdate,
+                                 Map<String, String> values) throws AWException {
     if (!securityAuditService.isEnabled() && !loginAttemptService.isEnabled() || userIds == null || userIds.isEmpty()) {
       return new ServiceData();
     }
@@ -97,6 +166,13 @@ public class UserAccountAuditService extends ServiceConfig {
       }
       if (reset) {
         administratorEvent(SecurityAuditEventType.PASSWORD_RESET, user.name());
+      }
+      List<String> changed = values.entrySet().stream()
+        .filter(value -> !sameValue(value.getKey(), user.fields().get(value.getKey()), value.getValue()))
+        .map(Map.Entry::getKey)
+        .toList();
+      if (securityAuditService.isEnabled() && !changed.isEmpty()) {
+        administratorEvent(SecurityAuditEventType.USER_UPDATED, user.name(), "fields: " + String.join(", ", changed));
       }
     }
     return new ServiceData();
@@ -154,14 +230,42 @@ public class UserAccountAuditService extends ServiceConfig {
   }
 
   private void administratorEvent(SecurityAuditEventType type, String username) {
+    administratorEvent(type, username, null);
+  }
+
+  private void administratorEvent(SecurityAuditEventType type, String username, String detail) {
     String administrator = getSession() == null ? null : getSession().getUser();
+    List<String> details = new ArrayList<>();
+    if (administrator != null) {
+      details.add("administrator: " + administrator);
+    }
+    if (detail != null) {
+      details.add(detail);
+    }
     securityAuditService.publish(SecurityAuditEvent.builder()
       .type(type)
       .outcome(SecurityAuditOutcome.SUCCESS)
       .cause(SecurityAuditCause.ADMINISTRATOR)
       .username(username)
-      .detail(administrator == null ? null : "administrator: " + administrator)
+      .detail(details.isEmpty() ? null : String.join("; ", details))
       .build());
+  }
+
+  /**
+   * Whether the stored value of a field and the new one are the same: null and empty are the same (UsrUpd writes an
+   * empty value as null), numeric fields compare by value and text fields as written
+   */
+  private static boolean sameValue(String field, String stored, String value) {
+    String storedValue = stored == null || stored.isEmpty() ? null : stored;
+    String newValue = value == null || value.isEmpty() ? null : value;
+    if (storedValue == null || newValue == null || storedValue.equals(newValue) || !NUMERIC_FIELDS.contains(field)) {
+      return Objects.equals(storedValue, newValue);
+    }
+    try {
+      return new BigDecimal(storedValue.trim()).compareTo(new BigDecimal(newValue.trim())) == 0;
+    } catch (NumberFormatException exc) {
+      return false;
+    }
   }
 
   private List<UserStatus> userStatus(List<Integer> userIds) throws AWException {
@@ -176,13 +280,28 @@ public class UserAccountAuditService extends ServiceConfig {
         CellData name = row.get("user");
         CellData locked = row.get("locked");
         if (name != null && name.getStringValue() != null) {
-          users.add(new UserStatus(name.getStringValue().trim(), locked != null && "1".equals(String.valueOf(locked.getStringValue()).trim())));
+          users.add(new UserStatus(name.getStringValue().trim(), locked != null && "1".equals(String.valueOf(locked.getStringValue()).trim()), storedFields(row)));
         }
       }
     }
     return users;
   }
 
-  private record UserStatus(String name, boolean locked) {
+  /**
+   * Stored data of a user row that UsrUpd writes, by field name
+   */
+  private static Map<String, String> storedFields(Map<String, CellData> row) {
+    Map<String, String> fields = new HashMap<>();
+    for (String field : FIELDS) {
+      CellData value = row.get(field);
+      fields.put(field, value == null ? null : value.getStringValue());
+    }
+    return fields;
+  }
+
+  /**
+   * Stored user: name, lock flag and the data that UsrUpd writes, by field name
+   */
+  private record UserStatus(String name, boolean locked, Map<String, String> fields) {
   }
 }

@@ -101,7 +101,8 @@ class UserAdminScreenTest extends AbstractSpringAppIntegrationTest {
     assertOk(response);
     assertThat(support.user(OTHER_USER).get("OPENAM")).isEqualTo("Changed from the grid");
     assertThat(support.lockStatus(OTHER_USER)[0]).isEqualTo(1);
-    assertThat(events(OTHER_USER, start)).containsExactly("ACCOUNT_LOCKED/SUCCESS/ADMINISTRATOR");
+    assertThat(events(OTHER_USER, start))
+      .containsExactlyInAnyOrder("ACCOUNT_LOCKED/SUCCESS/ADMINISTRATOR", "USER_UPDATED/SUCCESS/ADMINISTRATOR");
     assertThat(support.user(LOCKED_USER).get("OPENAM")).isNotEqualTo("Changed from the grid");
   }
 
@@ -116,7 +117,8 @@ class UserAdminScreenTest extends AbstractSpringAppIntegrationTest {
 
     assertOk(response);
     assertThat(support.user(OTHER_USER).get("OPENAM")).isEqualTo("Changed from the form");
-    assertThat(events(OTHER_USER, start)).containsExactly("ACCOUNT_LOCKED/SUCCESS/ADMINISTRATOR");
+    assertThat(events(OTHER_USER, start))
+      .containsExactlyInAnyOrder("ACCOUNT_LOCKED/SUCCESS/ADMINISTRATOR", "USER_UPDATED/SUCCESS/ADMINISTRATOR");
   }
 
   @Test
@@ -147,6 +149,27 @@ class UserAdminScreenTest extends AbstractSpringAppIntegrationTest {
     assertOk(updateUser(objectMapper.createArrayNode().add(otherId), "Switched on", 1).andExpect(status().isOk())
       .andReturn().getResponse().getContentAsString());
     assertThat(Integer.parseInt(string(support.user(OTHER_USER).get("L1_ACT")))).isEqualTo(1);
+  }
+
+  @Test
+  @WithMockUser(username = "test", password = "test", roles = {"ADMIN", "USER"})
+  @DisplayName("UsrUpd without the status, profile, name or language is rejected and leaves the user unchanged")
+  void updateWithoutMandatoryParametersIsRejected() throws Exception {
+    Map<String, Object> before = support.user(OTHER_USER);
+    ObjectNode onlyTheIdentifier = objectMapper.createObjectNode().put("IdeOpe", otherId).put("max", 30);
+    ObjectNode emptyProfile = updateParameters(objectMapper.getNodeFactory().numberNode(otherId), "Empty profile", 1)
+      .put("Pro", "");
+
+    for (ObjectNode parameters : List.of(onlyTheIdentifier, emptyProfile)) {
+      String response = maintain("UsrUpd", objectMapper.writeValueAsString(parameters)).andExpect(status().isOk())
+        .andReturn().getResponse().getContentAsString();
+
+      assertThat(JsonPath.<List<String>>read(response, "$[?(@.type == 'message')].parameters.type")).as(response)
+        .containsOnly("error");
+      assertThat(JsonPath.<List<String>>read(response, "$[?(@.type == 'message')].parameters.title"))
+        .containsOnly("Missing user data");
+      assertThat(support.user(OTHER_USER)).isEqualTo(before);
+    }
   }
 
   @Test
@@ -270,6 +293,10 @@ class UserAdminScreenTest extends AbstractSpringAppIntegrationTest {
   }
 
   private ResultActions updateUser(tools.jackson.databind.JsonNode userId, String name, int active) throws Exception {
+    return maintain("UsrUpd", objectMapper.writeValueAsString(updateParameters(userId, name, active)));
+  }
+
+  private ObjectNode updateParameters(tools.jackson.databind.JsonNode userId, String name, int active) throws Exception {
     Map<String, Object> user = support.user(OTHER_USER);
     ObjectNode parameters = objectMapper.createObjectNode();
     parameters.set("IdeOpe", userId);
@@ -282,7 +309,7 @@ class UserAdminScreenTest extends AbstractSpringAppIntegrationTest {
     parameters.put("FlgPwdUpd", 0);
     parameters.put("Pas", "");
     parameters.put("max", 30);
-    return maintain("UsrUpd", objectMapper.writeValueAsString(parameters));
+    return parameters;
   }
 
   private ResultActions maintain(String target, String body) throws Exception {
