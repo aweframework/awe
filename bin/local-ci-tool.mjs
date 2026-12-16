@@ -127,6 +127,17 @@ function listItems(lines) {
   return items;
 }
 
+// The lines of one script list item: the literal of a plain item ("mvn ..."), or the content of a block scalar
+// ("- |" and the indented lines below it, dedented back to the script indentation). .gitlab-ci.yml uses block
+// scalars for scripts that hold more than one shell command (Unit · Java, .browser-testing)
+function scriptItemLines(item) {
+  if (/^[|>][0-9+-]*$/.test(item.first)) {
+    const strip = item.indent + 2;   // the content of the item starts two columns past the "-"
+    return item.rest.map((l) => isBlank(l) ? '' : l.slice(strip));
+  }
+  return [item.first];
+}
+
 // The value of key "key" among the direct children of a map whose keys sit at "indent": { inline, children } or null
 function mapEntry(lines, key, indent) {
   for (let i = 0; i < lines.length; i++) {
@@ -1013,7 +1024,7 @@ function main(argv) {
         if (!block || seen.has(name)) return null;
         seen.add(name);
         const entry = mapEntry(block.body, 'script', 2);
-        if (entry) return listItems(entry.children).map((i) => i.first);
+        if (entry) return listItems(entry.children).flatMap(scriptItemLines);
         const parents = listValue(ci, mapEntry(block.body, 'extends', 2)) || [];
         for (let i = parents.length - 1; i >= 0; i--) {
           const lines = scriptOf(parents[i], seen);
