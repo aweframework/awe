@@ -13,9 +13,6 @@
   <name>AWE Spring Boot Starter Scheduler (V${project.version})</name>
   <description>AWE Spring Boot Starter Scheduler</description>
 
-  <properties>
-    <skip.delombok>false</skip.delombok>
-  </properties>
   <dependencyManagement>
     <dependencies>
       <dependency>

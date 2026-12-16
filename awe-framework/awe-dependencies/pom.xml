@@ -500,7 +500,9 @@
         </plugin>
         <!-- Ant plugin. Modules that declare it get the delombok execution: Lombok-generated members end up in
           ${project.build.directory}/delombok, the Javadoc sourcepath. It runs the Lombok of the compile classpath
-          (managed by the Spring Boot BOM) and is skipped unless the module sets skip.delombok=false -->
+          (managed by the Spring Boot BOM). Nothing compiles or packages the delombok sources (the Javadoc reads them),
+          so it is skipped by default (skip.delombok=true): the jobs and profiles that generate Javadoc turn it on with
+          -Ptest-javadoc or -Dskip.delombok=false -->
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-antrun-plugin</artifactId>
@@ -757,6 +759,11 @@
     </profile>
     <profile>
       <id>test-javadoc</id>
+      <properties>
+        <!-- "Docs · Javadoc check" and the local Javadoc step document ${project.build.directory}/delombok: this profile
+             turns delombok on -->
+        <skip.delombok>false</skip.delombok>
+      </properties>
       <build>
         <plugins>
           <plugin>

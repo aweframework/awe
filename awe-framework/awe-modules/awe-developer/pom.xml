@@ -16,7 +16,6 @@
 
   <properties>
     <application.acronym>awe-developer</application.acronym>
-    <skip.delombok>false</skip.delombok>
   </properties>
   <dependencyManagement>
     <dependencies>

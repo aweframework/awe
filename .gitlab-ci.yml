@@ -2052,7 +2052,8 @@ Docs · Javadoc & schemas:
   needs: [ ]
   timeout: 20m
   script:
-    - mvn $MAVEN_CLI_OPTS install site javadoc:aggregate $SKIP_TESTS -Darchetype.test.skip=true -Dskip.javadoc=false -Dskip.main=true -Dskip.frontend=true -Dbuild.environment=production -f awe-framework/pom.xml
+    # -Dskip.delombok=false: the site report documents ${project.build.directory}/delombok, off by default (awe-dependencies)
+    - mvn $MAVEN_CLI_OPTS install site javadoc:aggregate $SKIP_TESTS -Darchetype.test.skip=true -Dskip.delombok=false -Dskip.javadoc=false -Dskip.main=true -Dskip.frontend=true -Dbuild.environment=production -f awe-framework/pom.xml
     # maven-javadoc-plugin 3.12.0 writes the aggregate to target/reports/apidocs (3.5.0 used target/site/apidocs): fail here, not
     # in pages, if a plugin update moves it again
     - test -f awe-framework/target/reports/apidocs/index.html
