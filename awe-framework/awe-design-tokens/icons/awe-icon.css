@@ -26,6 +26,11 @@
   height: var(--awe-size-icon-lg);
 }
 
+/* A filled icon (the star of a favourite, #1061): Lucide icons are outlines, the class fills them with their colour */
+.awe-icon-solid {
+  fill: currentColor;
+}
+
 /* The fa-spin of the icon value: the rotation of the Font Awesome icons (both clients still load Font Awesome 4 for
    the names without Lucide equivalence, and with it the fa-spin keyframes), one turn every 0.8 s, stopped when the user prefers
    reduced motion */

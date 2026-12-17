@@ -211,6 +211,7 @@ public class MenuProvider extends ServiceConfig {
    */
   public ServiceData refreshMenu() throws AWException {
     ServiceData serviceData = new ServiceData();
+    // The menu already has the favourites (getMenu), so the option actions apply to them as on the screen load (#1061)
     Menu menu = getMenuWithRestrictions();
 
     // Generate json data with model and controller
@@ -221,11 +222,8 @@ public class MenuProvider extends ServiceConfig {
       throw new AWException(getLocale("ERROR_TITLE_MENU"), getLocale("ERROR_MESSAGE_MENU_NOT_CLONEABLE"), exc);
     }
 
-    // Add favourites (if exists)
-    Menu favouritesMenu = addFavouritesToMenu(menu);
-
     // Store json data as javascript
-    serviceData.addVariable(AweConstants.ACTION_MENU_OPTIONS, new CellData(favouritesMenu.getElementList()));
+    serviceData.addVariable(AweConstants.ACTION_MENU_OPTIONS, new CellData(menu.getElementList()));
 
     // Return service data
     return serviceData;

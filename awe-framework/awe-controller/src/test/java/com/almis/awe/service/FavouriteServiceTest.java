@@ -1,6 +1,7 @@
 package com.almis.awe.service;
 
 import com.almis.awe.exception.AWException;
+import com.almis.awe.model.dto.CellData;
 import com.almis.awe.model.dto.DataList;
 import com.almis.awe.model.dto.Favourite;
 import com.almis.awe.model.dto.ServiceData;
@@ -42,10 +43,15 @@ class FavouriteServiceTest {
     when(maintainService.launchPrivateMaintain(anyString(), any(ObjectNode.class))).thenReturn(new ServiceData());
 
     // Do
-    favouriteService.clickFavourite("user", "option");
+    ServiceData serviceData = favouriteService.clickFavourite("user", "option");
 
     // Check
     verify(maintainService, times(1)).launchPrivateMaintain(anyString(), any(ObjectNode.class));
+    // The option was not a favourite, so the star shows the state after the insert (#1061)
+    assertEquals("add-class", serviceData.getClientActionList().get(1).getType());
+    // A favourite shows the Lucide star filled
+    assertEquals("star awe-icon-solid",
+      ((CellData) serviceData.getClientActionList().get(0).getParameters().get("value")).getStringValue());
   }
 
   @Test
