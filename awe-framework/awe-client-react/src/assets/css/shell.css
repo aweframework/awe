@@ -677,6 +677,38 @@
   }
 }
 
+/* Phone: the header grows and wraps instead of pushing the user menu off the screen, and the user menu keeps only its
+   avatar, so its dropdown (and Logout) stays reachable (#1064). The name stays for screen readers */
+@media (max-width: 640px) {
+  .layout-topbar {
+    flex-wrap: wrap;
+    row-gap: var(--awe-space-1);
+    height: auto;
+    min-height: var(--awe-header-height);
+  }
+
+  .topbar-end {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  .layout-topbar .avatar-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .layout-topbar .avatar-chevron {
+    display: none;
+  }
+}
+
 /* Notification rows of the bell (#768): the icon of their type, then the title, the description and the time ago */
 .notification.awe-button-content {
   position: relative;
