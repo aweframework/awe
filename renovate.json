@@ -258,7 +258,7 @@
       "allowedVersions": "<5.0.0"
     },
     {
-      "description": "Spring Boot patches get their own merge request of the spring platform group (renovate/<base>-patch-spring-platform), so the patch rule below merges them by themselves on develop once the pipeline passes; with separateMajorMinor false Renovate only proposed the newest Boot (the next minor) and the patches of the current line were never offered. Spring Cloud keeps separateMajorMinor false: its newest train stays in the same branch as the Boot minor it supports (a Cloud train is a major for Renovate but takes no major- prefix without separation), and its patches travel with the next Boot minor.",
+      "description": "Spring Boot patches get their own merge request of the spring platform group (renovate/<base>-patch-spring-platform), so the patch rule below merges them by themselves on develop once the pipeline passes; with separateMajorMinor false Renovate only proposed the newest Boot (the next minor) and the patches of the current line were never offered. Spring Cloud keeps separateMajorMinor false: its newest train stays in the same branch as the Boot minor it supports (a Cloud train is a major for Renovate but takes no major- prefix without separation). While no new train exists, a Cloud patch alone lands in the spring-platform branch (not the patch- one) and automerges too. Spring Cloud is imported by version in every starter, module and test application POM, so its updates touch all of them.",
       "matchPackageNames": [
         "org.springframework.boot:**"
       ],
