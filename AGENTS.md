@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-AWE is a Java 21 + Spring Boot + AngularJS multi-module Maven project. It consists of:
-- `awe-framework/` - Core framework (Java + AngularJS frontend)
-- `awe-tests/` - Integration and Selenium tests
+AWE is a Java 21 + Spring Boot multi-module Maven project with two frontend engines, AngularJS and React. It consists of:
+- `awe-framework/` - Core framework (Java, AngularJS client and React client)
+- `awe-tests/` - Integration and browser tests
 - `awe-samples/` - Sample applications
 - `website/` - Docusaurus documentation
 
@@ -21,7 +21,7 @@ mvn clean install
 # Run all unit tests
 mvn test
 
-# Run all tests including integration
+# Run unit and Spring integration tests (browser suites are skipped by default, see below)
 mvn verify
 
 # Run single test class
@@ -230,9 +230,9 @@ check) is scaffolding, not a deliverable. Write as many as the work needs, then 
 ## Linting
 
 ### ESLint
-Minimal config exists. Enforce:
-- Semicolons required (`"semi": 2`)
-- ES2018 features supported
+Each client has its own `eslint.config.js`, and `Lint · Frontend` fails on errors and warnings:
+- Semicolons required
+- ES2020 in `awe-client-angular`, latest ECMAScript in `awe-client-react`
 - No unused variables
 
 ### Spotless (Java hygiene)
@@ -258,11 +258,13 @@ awe/
 │   ├── awe-model/           # Data models, exceptions
 │   ├── awe-controller/      # Services, controllers
 │   ├── awe-client-angular/ # AngularJS frontend
+│   ├── awe-client-react/  # React frontend
 │   ├── awe-modules/        # Feature modules
 │   ├── awe-starters/      # Spring Boot starters
 │   └── awe-testing/       # Test utilities
 ├── awe-tests/
-│   └── awe-boot/          # Integration tests
+│   ├── awe-boot/          # Integration tests, AngularJS browser tests
+│   └── awe-boot-react/    # React browser tests
 ├── awe-samples/           # Sample apps
 └── website/               # Documentation
 ```

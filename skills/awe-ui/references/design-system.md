@@ -12,7 +12,8 @@ Paths are relative to the repository root.
 | Every token by tier and the mapping from today's tokens | `website/docs/design-system/tokens-reference.md` |
 | Rules, adding a component, theme configuration, accessibility checklist, checks | `website/docs/design-system/for-developers.md` |
 | Live prototype (open with any static server) | `website/static/design-system/prototype/index.html`, `components.html`, `login.html`, `tokens.html` |
+| Shared AWE 5 token file, loaded by both engines | `awe-framework/awe-design-tokens/tokens.css` |
 | AWE 5 token file of the prototype | `website/static/design-system/prototype/tokens.css` |
-| Tokens that exist today in the engines | `website/docs/guides/design-tokens-guide.md`, `awe-framework/awe-client-angular/src/main/resources/less/awe/tokens.less`, `awe-framework/awe-client-react/src/main.css` |
+| Token guide and the style files of each engine | `website/docs/guides/design-tokens-guide.md`, `awe-framework/awe-client-angular/src/main/resources/less/awe/tokens.less`, `awe-framework/awe-client-react/src/main.css` |
 
 Spanish versions of the pages: `website/i18n/es/docusaurus-plugin-content-docs/current/design-system/`.
