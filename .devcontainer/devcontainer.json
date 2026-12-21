@@ -16,7 +16,7 @@
       "version": "24.21.0"
     },
     // Testcontainers and the Selenium docker browsers need a Docker daemon
-    "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {}
   },
   "containerEnv": {
     // The same settings that the GitLab CI uses. No credentials are baked in: the server and
