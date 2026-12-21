@@ -70,15 +70,15 @@
         <search id="CrtUsrTxt" placeholder="SCREEN_TEXT_USER_SEARCH" label="SCREEN_TEXT_USER_SEARCH_LABEL" />
         <!-- Quick filters: All, Locked, Without 2FA and Inactive, counted with the search (UsrStaCnt) -->
         <quick-filter id="CrtUsrSta" initial-load="query" target-action="UsrStaCnt" label="SCREEN_TEXT_USER_FILTERS" value="" />
-        <column label="PARAMETER_USER" name="FulNam" sort-field="FulNam" align="left" charlength="30" width="*" secondary-field="UsrSec" export-secondary="true" secondary-label="PARAMETER_USER" avatar-field="Ini" avatar-tone-field="IniTon" sendable="false" />
+        <column label="PARAMETER_USER" name="FulNam" sort-field="FulNam" align="left" charlength="30" width="*" min-width="220" secondary-field="UsrSec" export-secondary="true" secondary-label="PARAMETER_USER" avatar-field="Ini" avatar-tone-field="IniTon" sendable="false" filter="text" />
         <!-- The user takes the rest of the width; the other columns are wide enough to read as columns, as in the design -->
-        <column label="PARAMETER_PROFILE" name="ProTxt" sort-field="ProTxt" align="left" charlength="13" sendable="false" />
+        <column label="PARAMETER_PROFILE" name="ProTxt" sort-field="ProTxt" align="left" charlength="13" sendable="false" filter="values" />
         <!-- Additional profiles as chips, the first two and a "+n" chip whose tooltip lists the others (UsrAddProTxt, separated by "|") -->
         <column label="PARAMETER_ADDITIONAL_PROFILES" name="AddProTxt" align="left" charlength="13" chips="true" chip-separator="|" max-chips="2" sortable="false" sendable="false" />
-        <column label="PARAMETER_STATUS" name="StaTxt" sort-field="StaCod" align="left" charlength="9" status-field="StaTon" sendable="false" />
+        <column label="PARAMETER_STATUS" name="StaTxt" sort-field="StaCod" align="left" charlength="9" status-field="StaTon" sendable="false" filter="values" filter-fields="StaCod" />
         <!-- Two-factor as a plain tag, as in the design: a shield and "On", or "Off" without icon; sorted by the 2fa value -->
-        <column label="PARAMETER_2FA" name="2faTxt" sort-field="2fa" align="left" charlength="6" status-field="2faTon" icon-field="2faIcn" sendable="false" />
-        <column label="PARAMETER_LANGUAGE" name="LanTxt" sort-field="Lan" align="left" charlength="8" sendable="false" />
+        <column label="PARAMETER_2FA" name="2faTxt" sort-field="2fa" align="left" charlength="6" status-field="2faTon" icon-field="2faIcn" sendable="false" filter="values" filter-fields="2faCod" />
+        <column label="PARAMETER_LANGUAGE" name="LanTxt" sort-field="Lan" align="left" charlength="8" sendable="false" filter="values" filter-fields="Lan" />
         <!-- Sent to the maintains: identifier of the selected users -->
         <column name="IdeOpe" hidden="true" />
         <!-- Read by the cells and by the side panel; not sent (their names are criteria of the panel) -->
