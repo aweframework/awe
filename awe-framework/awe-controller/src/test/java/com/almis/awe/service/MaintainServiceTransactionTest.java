@@ -22,6 +22,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -434,6 +436,38 @@ class MaintainServiceTransactionTest {
 
       verify(dataSource, times(2)).getConnection();
       verify(connection, times(2)).commit();
+    }
+
+    @ParameterizedTest(name = "awe.maintain.transaction.enabled={0}")
+    @ValueSource(booleans = {true, false})
+    @DisplayName("launchNestedMaintain runs on the outer connection and is rolled back with it")
+    void launchNestedMaintainSharesTheOuterConnection(boolean transactionEnabled) throws Exception {
+      maintainConfigProperties.getTransaction().setEnabled(transactionEnabled);
+      Target inner = target("shared-inner", insert());
+      when(aweElements.getMaintain("shared-inner")).thenReturn(inner);
+      List<Connection> stepConnections = new ArrayList<>();
+      Insert nestingStep = insert();
+      Insert failingStep = insert();
+      when(maintainLauncher.launchMaintain(any(MaintainQuery.class), any(), any())).thenAnswer(invocation -> {
+        MaintainQuery query = invocation.getArgument(0);
+        stepConnections.add(invocation.<DatabaseConnection>getArgument(1).getConnection());
+        if (query == nestingStep) {
+          return maintainService.launchNestedMaintain("shared-inner", emptyParams());
+        }
+        if (query == failingStep) {
+          throw new AWException("title", "outer failure");
+        }
+        return new ServiceData();
+      });
+
+      catchThrowableOfType(() -> maintainService.launchMaintain(target("shared-outer", nestingStep, failingStep),
+        emptyParams(), newDatabaseConnection(), false), AWException.class);
+
+      assertThat(stepConnections).containsExactly(connection, connection, connection);
+      verify(dataSource, times(1)).getConnection();
+      verify(connection, never()).commit();
+      verify(connection, times(1)).rollback();
+      verify(connection, times(1)).close();
     }
 
     @Test

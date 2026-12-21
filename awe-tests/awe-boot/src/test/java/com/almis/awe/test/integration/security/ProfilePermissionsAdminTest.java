@@ -1,5 +1,6 @@
 package com.almis.awe.test.integration.security;
 
+import com.almis.awe.config.MaintainConfigProperties;
 import com.almis.awe.model.component.AweElements;
 import com.almis.awe.test.integration.AbstractSpringAppIntegrationTest;
 import com.jayway.jsonpath.JsonPath;
@@ -8,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,6 +48,9 @@ class ProfilePermissionsAdminTest extends AbstractSpringAppIntegrationTest {
 
   @Autowired
   private AweElements aweElements;
+
+  @Autowired
+  private MaintainConfigProperties maintainConfigProperties;
 
   private int profile;
 
@@ -160,9 +166,20 @@ class ProfilePermissionsAdminTest extends AbstractSpringAppIntegrationTest {
     assertThat(assignments(profile)).containsExactly("users.read");
   }
 
-  @Test
+  @ParameterizedTest(name = "awe.maintain.transaction.enabled={0}")
+  @ValueSource(booleans = {true, false})
   @DisplayName("ProNew stores the selected permissions of the new profile")
-  void newProfileStoresItsPermissions() throws Exception {
+  void newProfileStoresItsPermissions(boolean transactionEnabled) throws Exception {
+    boolean previous = maintainConfigProperties.getTransaction().isEnabled();
+    maintainConfigProperties.getTransaction().setEnabled(transactionEnabled);
+    try {
+      createProfileWithPermissions();
+    } finally {
+      maintainConfigProperties.getTransaction().setEnabled(previous);
+    }
+  }
+
+  private void createProfileWithPermissions() throws Exception {
     ObjectNode parameters = profileParameters(profile, NEW_ACRONYM, "scheduler.*", "users.read");
     parameters.put("Nam", PREFIX + " new");
 

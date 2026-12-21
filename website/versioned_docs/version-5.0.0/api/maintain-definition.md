@@ -812,6 +812,14 @@ Disable it only if an application depends on these partial commits, for example 
 rows of a nested maintain even when the outer maintain fails. In that case, prefer moving that nested work to its own
 maintain launched after the outer one.
 
+A Java service whose nested maintain depends on rows that the outer maintain has not committed yet must launch it with
+`MaintainService.launchNestedMaintain(maintainId, parameters)`. With `launchPrivateMaintain` the nested maintain would
+wait, on its own connection, for the locks of the outer one, and the request would never end. `launchNestedMaintain`
+always uses the connection of the outer maintain, whatever the value of the property: the outer maintain commits or
+rolls back both, and a `<commit/>` of the nested maintain is ignored when the transactions are disabled. Call it from
+the thread that runs the service, and let its exceptions propagate: with the transactions disabled, the outer maintain
+commits the rows already written if the service hides the failure.
+
 ### Connection lifecycle by connector
 
 Audit of how each connector gets and releases its connection (issue #781):
