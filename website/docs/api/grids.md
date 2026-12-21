@@ -563,11 +563,12 @@ and `max` (two requests with different filters never share a cached result). Req
   which runs the grid query with the same access checks as `data`. Database queries group the values in the database;
   the other queries group their data list in Java. A query whose service manages its own pagination has no list of
   values (the action returns an error).
+- **Labels.** Columns built with `translate` or `computed` list their labels. A column whose `id` is a `compound` (an
+  icon column, for example) lists the `label` of the compound; without `label`, its `value`; without both, the
+  filtered value. Pair it with `filter-fields` so the filter sends the plain field (`filter-fields="Sta"`).
 - **Print and export.** Printing and the Excel and PDF exports of a grid keep its column filters.
 
 :::note Limits
-- A column whose `id` is a `compound` (an icon column, for example) lists the text of the whole cell as the label of
-  each value, not the label of the compound. Columns built with `translate` or `computed` list their labels.
 - A column with several `filter-fields` lists the values of its fields, not the labels of the column.
 - On database queries, the search in the list of values runs in the database only on `text` columns that list their
   values as they are (no `translate` nor transform); in the rest it searches the labels of the first 10,000 values.

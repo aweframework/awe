@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * AbstractQueryConnector Class
@@ -288,9 +289,30 @@ public abstract class AbstractQueryConnector extends ServiceConfig implements Qu
     List<String> labels = new ArrayList<>();
     for (int index = 0; index < groups.size(); index++) {
       CellData label = labelled.getRows().get(index).get(column);
-      labels.add(groups.get(index).value() == null || label == null ? null : label.getStringValue());
+      Object value = groups.get(index).value();
+      labels.add(value == null || label == null ? null : getLabelText(label, value));
     }
     return labels;
+  }
+
+  /**
+   * Text of the label cell of a value: a compound cell (an object) shows its label entry, else its value entry, else the
+   * filtered value, never its JSON (#1065); any other cell shows its text
+   *
+   * @param cell  Label cell
+   * @param value Filtered value
+   * @return Label text
+   */
+  private static String getLabelText(CellData cell, Object value) {
+    if (!(cell.getObjectValue() instanceof JsonNode compound) || !compound.isObject()) {
+      return cell.getStringValue();
+    }
+    return Stream.of("label", "value")
+      .map(compound::get)
+      .filter(entry -> entry != null && !entry.isNull() && !entry.asString().isBlank())
+      .map(JsonNode::asString)
+      .findFirst()
+      .orElseGet(() -> new CellData(value).getStringValue());
   }
 
   /**
