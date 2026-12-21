@@ -1,6 +1,9 @@
 import * as formThunks from '../../../../src/redux/thunks/form';
 import {addActionsTop} from '../../../../src/redux/actions/actions';
 import {createStore} from '../../../../src/redux/store';
+import {updateViewComponentsWithDependencies} from '../../../../src/redux/thunks/components';
+import {getComponent} from '../../../../src/utilities';
+import {getAllComponents} from '../../../../src/redux/selectors/componentSelectors';
 
 describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
   let dispatch;
@@ -416,7 +419,7 @@ describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
         address: mockAddress
       };
 
-      formThunks.endLoadAction(action)(dispatch);
+      formThunks.endLoadAction(action)(dispatch, getState);
 
       expect(dispatch).toHaveBeenCalled();
 
@@ -424,6 +427,42 @@ describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
       expect(updateAttributes.type).toBe('UPDATE_ATTRIBUTES');
       expect(updateAttributes.data.loading).toBe(false);
       expect(acceptAction.type).toBe('ACCEPT_ACTION');
+    });
+  });
+
+  describe('a failed filter of a grid (#1067)', () => {
+    const address = {view: 'base', component: 'grid1'};
+    const rows = [{id: 1}, {id: 2}];
+    let store;
+
+    const values = () => getComponent(getAllComponents(store.getState()), address).model.values;
+
+    beforeEach(() => {
+      store = createStore();
+      store.dispatch(updateViewComponentsWithDependencies('base', {
+        grid1: {
+          address,
+          context: {view: 'base', source: ['base', 'grid1']},
+          attributes: {component: 'grid', columnModel: [{name: 'id'}], loading: false},
+          model: {values: []}
+        }
+      }));
+      store.dispatch(formThunks.fillAction({type: 'fill', address, parameters: {datalist: {rows}}}));
+    });
+
+    it('clears the previous rows when the load ends with no fill', () => {
+      store.dispatch(formThunks.filterAction({type: 'filter', address}));
+      store.dispatch(formThunks.endLoadAction({type: 'end-load', address}));
+
+      expect(values()).toEqual([]);
+    });
+
+    it('keeps the loaded rows when the fill arrives before the end of the load', () => {
+      store.dispatch(formThunks.filterAction({type: 'filter', address}));
+      store.dispatch(formThunks.fillAction({type: 'fill', address, parameters: {datalist: {rows}}}));
+      store.dispatch(formThunks.endLoadAction({type: 'end-load', address}));
+
+      expect(values()).toHaveLength(2);
     });
   });
 

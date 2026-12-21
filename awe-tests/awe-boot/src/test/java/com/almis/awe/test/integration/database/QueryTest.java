@@ -1636,6 +1636,25 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
   }
 
   /**
+   * The checked days of a date column filter keep the rows of those whole days, on a datetime column with hours (#1067)
+   *
+   * @throws Exception Test error
+   */
+  @Test
+  void testDatabaseColumnFilterDateValues() throws Exception {
+    assertEquals(List.of("23/10/2013"), filterDates("[\"23/10/2013\"]"));
+    assertEquals(Set.of("23/10/2013", "04/11/2013"), new HashSet<>(filterDates("[\"23/10/2013\",\"04/11/2013\"]")));
+  }
+
+  private List<String> filterDates(String values) throws Exception {
+    String columnFilters = "\"columnFilters\":[{\"id\":\"fecha\",\"type\":\"date\",\"values\":" + values + "}]";
+    JsonNode fill = objectMapper.readTree(performRequest("TransformDate", columnFilters, DATABASE)).get(0);
+    assertEquals("fill", fill.get("type").asString(), fill.toString());
+    JsonNode rows = fill.get("parameters").get("datalist").get("rows");
+    return StreamSupport.stream(rows.spliterator(), false).map(row -> row.get("fecha").asString()).toList();
+  }
+
+  /**
    * Test of launchAction method, of class ActionController.
    *
    * @throws Exception Test error
