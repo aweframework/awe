@@ -302,7 +302,7 @@ public class ProfilePermissionService extends ServiceConfig {
     copy.put("ScrIni", screen);
     copy.put("Res", keepsPredefinedFile ? null : restriction);
     copy.put("Act", active);
-    maintainService.launchPrivateMaintain(CREATE_MAINTAIN, copy);
+    maintainService.launchNestedMaintain(CREATE_MAINTAIN, copy);
     replaceAssignments(Integer.valueOf(copy.get(PROFILE_ID).asString()), permissions);
     return new ServiceData();
   }
@@ -312,7 +312,7 @@ public class ProfilePermissionService extends ServiceConfig {
     assignments.put(PROFILE_ID, profileId);
     ArrayNode selected = assignments.putArray(PERMISSIONS);
     permissions.forEach(selected::add);
-    maintainService.launchPrivateMaintain(ASSIGNMENTS_MAINTAIN, assignments);
+    maintainService.launchNestedMaintain(ASSIGNMENTS_MAINTAIN, assignments);
   }
 
   /**
