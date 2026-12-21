@@ -105,6 +105,16 @@ class SQLQueryBuilderColumnFilterTest {
   }
 
   @Test
+  @DisplayName("date values are whole days joined by OR, never text (#1067)")
+  void dateValuesAreDayRanges() throws AWException {
+    SQLBindings sql = build("[{'id':'created','type':'date','values':['05/11/2026','30/11/2026',null]}]");
+
+    assertThat(sql.getSQL()).isEqualTo(SELECT + "where u.Dat >= ? and u.Dat < ? or u.Dat >= ? and u.Dat < ? or u.Dat is null");
+    assertThat(sql.getNullFriendlyBindings()).containsExactly(Date.valueOf("2026-11-05"), Date.valueOf("2026-11-06"),
+      Date.valueOf("2026-11-30"), Date.valueOf("2026-12-01"));
+  }
+
+  @Test
   @DisplayName("A number is compared as a number")
   void numberGreaterThan() throws AWException {
     SQLBindings sql = build("[{'id':'amount','type':'number','conditions':[{'operator':'gt','value':'10'}]}]");
