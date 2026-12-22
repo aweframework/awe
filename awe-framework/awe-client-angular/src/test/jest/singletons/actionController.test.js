@@ -166,4 +166,50 @@ describe('awe-framework/awe-client-angular/src/test/jest/singletons/actionContro
     expect($actionController.actionStackList[0]).toEqual([]);
     expect($actionController.asyncStackList).toEqual([action]);
   });
+
+  // A dialog reopened before its close ends: its first opening action finishes when the stack of the new opening is
+  // already the current one
+  it.each([["accepted", true], ["rejected", false]])("launches the next action after an action is %s under a newer stack", function(name, accept) {
+    const $rootScope = $injector.get("$rootScope");
+    $injector.get("$httpBackend").when("POST", "settings").respond({});
+    const launch = () => {
+      $actionController.addActionList([{type: "dialog"}], true, {});
+      return $actionController.actionStackList[$actionController.currentStack].slice(-1)[0];
+    };
+    const first = launch();
+    $actionController.addStack();
+    const second = launch();
+    $actionController.removeStack();
+    $actionController.finishAction(first, accept);
+    $actionController.addStack();
+    const inner = launch();
+    $rootScope.$digest();
+    expect(inner.isAlive()).toBe(true);
+    $actionController.finishAction(inner, true);
+    $rootScope.$digest();
+
+    $actionController.removeStack();
+    $actionController.finishAction(second, true);
+    $rootScope.$digest();
+
+    expect($actionController.actionStackList[0]).toEqual([]);
+    expect(launch().attr("running")).toBe(true);
+  });
+
+  it("destroys the actions left by a dialog when the action which opened it is rejected", function() {
+    const $rootScope = $injector.get("$rootScope");
+    $injector.get("$httpBackend").when("POST", "settings").respond({});
+    $actionController.addActionList([{type: "dialog"}], true, {});
+    const [opening] = $actionController.actionStackList[0];
+    $actionController.addStack();
+    $actionController.addActionList([{type: "server"}, {type: "message"}], true, {});
+    const pending = [...$actionController.actionStackList[1]];
+
+    $actionController.removeStack();
+    $actionController.finishAction(opening, false);
+    $rootScope.$digest();
+
+    expect(pending.map(action => action.isAlive())).toEqual([false, false]);
+    expect($actionController.actionStackList[0]).toEqual([]);
+  });
 });
