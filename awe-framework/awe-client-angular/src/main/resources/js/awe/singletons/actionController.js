@@ -145,13 +145,8 @@ aweApplication.service('ActionController',
        * @param {String} actionId Action identifier
        */
       $ctrl.closeAction = function (actionId) {
-        // Variable definition
-        let  searchStacks = [];
-        let  currentSyncStack = $ctrl.actionStackList[$ctrl.currentStack];
-
-        // Add stacks to search stack
-        searchStacks.push($ctrl.asyncStackList);
-        searchStacks.push(currentSyncStack);
+        const searchStacks = [$ctrl.asyncStackList, ...$ctrl.actionStackList];
+        const currentSyncStack = $ctrl.actionStackList[$ctrl.currentStack];
 
         // Search in stacks
         _.each(searchStacks, function (stack) {
@@ -182,17 +177,22 @@ aweApplication.service('ActionController',
       };
 
       /**
-       * Deletes the action stack removing all actions
+       * Deletes the current stack removing all its actions. If the rejected action is in another stack, it deletes only
+       * that action and the ones that wait for it there
        * @public
+       * @param {Action} [action] Rejected action
        */
-      $ctrl.deleteStack = function () {
-        let  stack = $ctrl.actionStackList[$ctrl.currentStack];
-        for (let  i = 0, t = stack.length; i < t; i++) {
-          stack[i].destroy();
-          stack[i] = null;
+      $ctrl.deleteStack = function (action) {
+        const found = $ctrl.actionStackList.findIndex(stack => stack.includes(action));
+        const stackNumber = found === -1 ? $ctrl.currentStack : found;
+        const stack = $ctrl.actionStackList[stackNumber];
+        const first = stackNumber === $ctrl.currentStack ? 0 : stack.indexOf(action);
+        stack.slice(first).forEach(pending => pending.destroy());
+        $ctrl.actionStackList[stackNumber] = stack.slice(0, first);
+
+        if ($ctrl.actionStackList[$ctrl.currentStack].length === 0) {
+          $ctrl.enableButtons();
         }
-        $ctrl.actionStackList[$ctrl.currentStack] = [];
-        $ctrl.enableButtons();
       };
 
       /**
@@ -282,7 +282,7 @@ aweApplication.service('ActionController',
             if (action.attr("async")) {
               $ctrl.closeAction(action.attr("actionId"));
             } else {
-              $ctrl.deleteStack();
+              $ctrl.deleteStack(action);
             }
           });
       };
