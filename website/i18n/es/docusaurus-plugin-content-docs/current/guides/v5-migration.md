@@ -252,6 +252,9 @@ La incidencia #769 limpió las dependencias npm de ambos clientes:
 - Las actualizaciones mayores que requieren su propia migración no forman parte de esta limpieza: AngularJS 1.5,
   `angular-ui-router` 0.4, `angular-ui-grid` (la 4.12.7 cambia el punto de entrada del paquete), Highcharts y
   jQuery/Bootstrap (#755, #772), Redux Toolkit 2 (#807) y React 19.
+- **`html-react-parser` 6 trae paquetes solo ESM** al cliente React. Webpack no necesita cambios, pero los tests Jest de
+  una aplicación que lo carguen con jsdom fallan con `Must use import to load ES Module`: añada `domhandler` y
+  `domelementtype` a los paquetes que `transformIgnorePatterns` deja transpilar a Babel.
 
 ### El cliente React carga sus paquetes pesados bajo demanda {#react-on-demand-packages}
 

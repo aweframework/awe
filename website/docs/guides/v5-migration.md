@@ -245,6 +245,9 @@ Issue #769 cleaned up the npm dependencies of both clients:
 - Major upgrades that need their own migration are not part of this clean-up: AngularJS 1.5, `angular-ui-router` 0.4,
   `angular-ui-grid` (4.12.7 changes the package entry point), Highcharts and jQuery/Bootstrap (#755, #772), Redux Toolkit 2
   (#807) and React 19.
+- **`html-react-parser` 6 brings ESM only packages** to the React client. Webpack needs no change, but the Jest tests of
+  an application that load it with jsdom fail with `Must use import to load ES Module`: add `domhandler` and
+  `domelementtype` to the packages that `transformIgnorePatterns` lets Babel transpile.
 
 ### The React client loads its heavy packages on demand {#react-on-demand-packages}
 
