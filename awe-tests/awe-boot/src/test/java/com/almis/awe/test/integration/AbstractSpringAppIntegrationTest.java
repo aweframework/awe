@@ -1,5 +1,6 @@
 package com.almis.awe.test.integration;
 
+import com.almis.awe.component.AwePropagationCleanupFilter;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,8 @@ public abstract class AbstractSpringAppIntegrationTest {
   @BeforeEach
   public void setup() {
     mockMvc = MockMvcBuilders.webAppContextSetup(context)
+            // As the servlet container does: clears the parameters propagated by each request (#1074)
+            .addFilters(context.getBean(AwePropagationCleanupFilter.class))
             .apply(springSecurity())
             .build();
   }
