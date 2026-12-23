@@ -19,6 +19,10 @@ const fromContextRoot = link => (KEPT_LINK.test(link) ? link : `/${link.replace(
 const linkResources = (html, attribute, extension) => html.replace(new RegExp(`(\\s)${attribute}="([^"]*)"`, 'g'),
   (match, space, link) => (link.endsWith(extension) ? `${space}th:${attribute}="@{${fromContextRoot(link)}}"` : match));
 
+/**
+ * Links the resources of the page of HtmlWebpackPlugin with Thymeleaf
+ * @deprecated Use awe-page-plugin, which builds the page without html-webpack-plugin
+ */
 class ThymeleafPlugin {
   constructor(options = {}) {
     this.htmlWebpackPlugin = options.htmlWebpackPlugin || null;
