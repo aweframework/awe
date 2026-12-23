@@ -278,9 +278,48 @@ splitChunks: {
 }
 ```
 
+Este es el cambio que acelera la primera carga de una aplicación antigua: en una de ellas, pasar a esta configuración
+redujo el CSS y el JavaScript iniciales de 1521 KB a 1134 KB con gzip (un 25 % menos).
+
 Con `chunks: 'all'` los paquetes bajo demanda vuelven a `commons.js`, que cargan todas las páginas. Con el `name: "main"`
 global van todos a un único chunk `main.js`, así que el primer gráfico descarga también los mapas y los editores. Los
 widgets pesados de la propia aplicación se pueden cargar igual (consulte [widgets React propios](custom-widgets-react.md#3-register-the-component)).
+
+### La página de React se construye con AwePagePlugin {#react-page-plugin}
+
+La issue #1072 quita `html-webpack-plugin` de las dependencias de `awe-react-client`: está obsoleto y trae un `domutils`
+antiguo con avisos de seguridad altos en npm. En su lugar, `AwePagePlugin`, que forma parte del cliente, escribe la página
+(`templates/index.html`) con los mismos enlaces. En el `webpack.config.js` de la aplicación:
+
+```js
+// Antes
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ThymeLeafPlugin = require('awe-react-client/plugins/thymeleaf-plugin');
+
+new HtmlWebpackPlugin({
+  template: require.resolve('awe-react-client/template.html'),
+  filename: '../templates/index.html',
+  inject: "body",
+  publicPath: './'
+}),
+new ThymeLeafPlugin({ htmlWebpackPlugin: HtmlWebpackPlugin }),
+
+// Después
+const AwePagePlugin = require('awe-react-client/plugins/awe-page-plugin');
+
+new AwePagePlugin(),
+```
+
+Después, quita `html-webpack-plugin` y `html-webpack-plugin-inject-thyme-leaf-tags` de su `package.json`.
+
+| La aplicación | Tras la actualización |
+|---|---|
+| Declara `html-webpack-plugin` en su `package.json` y no cambia nada | Funciona como antes, y conserva los avisos de seguridad. `thymeleaf-plugin` está obsoleto |
+| Usa `html-webpack-plugin` sin declararlo | El build falla con `Cannot find module 'html-webpack-plugin'`: pasa a `AwePagePlugin` o decláralo |
+| Tiene su propia plantilla de página | `new AwePagePlugin({template: path.resolve(__dirname, 'src/page.html')})`. La plantilla se copia tal cual, sin las expresiones `<%= %>` de `html-webpack-plugin`, y necesita `</head>` y `</body>` |
+
+La opción `filename` cambia el fichero que se escribe, relativo a la ruta de salida de webpack (`../templates/index.html`
+por defecto). El modo watch (`npm run start:hot-reload`) funciona como antes.
 
 ### El JavaScript de Bootstrap ya no se publica {#bootstrap-javascript-is-no-longer-shipped}
 
@@ -1535,6 +1574,7 @@ Copie esta lista a la incidencia de su actualización y márquela a medida que a
 - [ ] Las opciones de menú propias que abren las pantallas deprecadas `ScrAccRes`, `menu-access` o `screen-access` apuntan a `access-admin`
 - [ ] Se quitaron `server.compression.*` y `spring.web.resources.chain.compressed` de `application.properties` (o la lista propia incluye `text/javascript` e `image/svg+xml`), y el `webpack.prod.js` de React tiene las entradas `CompressionPlugin` del arquetipo
 - [ ] The `splitChunks` of the React `webpack.dev.js` and `webpack.prod.js` have no global `name: "main"` and the `commons` cache group uses `chunks: 'initial'`, as the archetype does
+- [ ] The React `webpack.config.js` builds the page with `AwePagePlugin`, and `package.json` no longer declares `html-webpack-plugin` nor `html-webpack-plugin-inject-thyme-leaf-tags`
 - [ ] Las opciones de menú, perfiles, restricciones y pruebas de navegador propias ya no nombran las pantallas antiguas del planificador (`scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars`...)
 - [ ] Las acciones, pantallas y pruebas propias ya no lanzan los targets eliminados del planificador (`NewSchedulerTask`, `UpdateSchedulerTask`, `SchSrvLst`...; consulte [Rediseño del planificador](#scheduler-redesign))
 - [ ] Las opciones de menú, perfiles y restricciones propios ya no nombran las pantallas eliminadas del módulo developer (`path-manager`, `new-local`; consulte [Rediseño del módulo developer](#developer-redesign))

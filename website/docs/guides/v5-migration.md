@@ -271,9 +271,48 @@ splitChunks: {
 }
 ```
 
+This is the change that makes the first load of an older application faster: in one of them, moving to this configuration
+cut the initial CSS and JavaScript from 1521 KB to 1134 KB with gzip (25% less).
+
 With `chunks: 'all'` the on-demand packages go back into `commons.js`, which every page loads. With the global
 `name: "main"` they all go into one `main.js` chunk, so the first chart also downloads the maps and editors. Heavy widgets of the
 application itself can be loaded the same way (see [custom React widgets](custom-widgets-react.md#3-register-the-component)).
+
+### The React page is built with AwePagePlugin {#react-page-plugin}
+
+Issue #1072 removes `html-webpack-plugin` from the dependencies of `awe-react-client`: it is deprecated and brings an old
+`domutils` with high npm advisories. `AwePagePlugin`, part of the client, writes the page (`templates/index.html`)
+instead, with the same links. In the `webpack.config.js` of the application:
+
+```js
+// Before
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ThymeLeafPlugin = require('awe-react-client/plugins/thymeleaf-plugin');
+
+new HtmlWebpackPlugin({
+  template: require.resolve('awe-react-client/template.html'),
+  filename: '../templates/index.html',
+  inject: "body",
+  publicPath: './'
+}),
+new ThymeLeafPlugin({ htmlWebpackPlugin: HtmlWebpackPlugin }),
+
+// After
+const AwePagePlugin = require('awe-react-client/plugins/awe-page-plugin');
+
+new AwePagePlugin(),
+```
+
+Then remove `html-webpack-plugin` and `html-webpack-plugin-inject-thyme-leaf-tags` from its `package.json`.
+
+| The application | After the update |
+|---|---|
+| Declares `html-webpack-plugin` in its `package.json` and changes nothing | Works as before, and keeps the advisories. `thymeleaf-plugin` is deprecated |
+| Uses `html-webpack-plugin` without declaring it | The build fails with `Cannot find module 'html-webpack-plugin'`: move to `AwePagePlugin`, or declare it |
+| Has its own page template | `new AwePagePlugin({template: path.resolve(__dirname, 'src/page.html')})`. The template is copied as it is, without the `<%= %>` expressions of `html-webpack-plugin`, and needs `</head>` and `</body>` |
+
+The `filename` option changes the file to write, relative to the output path of webpack (`../templates/index.html` by
+default). The watch mode (`npm run start:hot-reload`) works as before.
 
 ### Bootstrap JavaScript is no longer shipped {#bootstrap-javascript-is-no-longer-shipped}
 
@@ -1494,6 +1533,7 @@ Copy this list to the issue of your upgrade and tick it as you go.
 - [ ] Own menu options that open the deprecated `ScrAccRes`, `menu-access` or `screen-access` screens point to `access-admin`
 - [ ] `server.compression.*` and `spring.web.resources.chain.compressed` were removed from `application.properties` (or the own list has `text/javascript` and `image/svg+xml`), and the React `webpack.prod.js` has the `CompressionPlugin` entries of the archetype
 - [ ] The `splitChunks` of the React `webpack.dev.js` and `webpack.prod.js` have no global `name: "main"` and the `commons` cache group uses `chunks: 'initial'`, as the archetype does
+- [ ] The React `webpack.config.js` builds the page with `AwePagePlugin`, and `package.json` no longer declares `html-webpack-plugin` nor `html-webpack-plugin-inject-thyme-leaf-tags`
 - [ ] Own menu options, profiles, restrictions and browser tests no longer name the old scheduler screens (`scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars`...)
 - [ ] Own actions, screens and tests no longer launch the removed scheduler targets (`NewSchedulerTask`, `UpdateSchedulerTask`, `SchSrvLst`...; see [Scheduler redesign](#scheduler-redesign))
 - [ ] Own menu options, profiles and restrictions no longer name the removed developer screens (`path-manager`, `new-local`; see [Developer redesign](#developer-redesign))
