@@ -15,11 +15,6 @@
             <dependency target-type="show" initial="true">
                 <dependency-element id="currentOption"/>
             </dependency>
-            <dependency>
-                <dependency-element id="currentOption"/>
-                <dependency-action type="server" server-action="maintain-silent" target-action="checkFavourites"
-                                   silent="true"/>
-            </dependency>
         </info-button>
     </tag>
     <tag source="siteModuleDatabase">

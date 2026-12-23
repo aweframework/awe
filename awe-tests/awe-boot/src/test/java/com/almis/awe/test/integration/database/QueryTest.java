@@ -3356,7 +3356,9 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
     logger.warn(result);
     ObjectNode screenData = (ObjectNode) objectMapper.readTree(result);
 
-    assertEquals(0, screenData.get("actions").size());
+    // Only the state of the favourite button of the header (#1075)
+    assertEquals(3, screenData.get("actions").size());
+    assertEquals("favourite", screenData.get("actions").get(0).get("address").get("component").stringValue());
     assertEquals(0, screenData.get("messages").size());
     ArrayNode screenDataComponents = (ArrayNode) screenData.get("components");
     // The print dialog (PrnOpt) included in the screen has the rows to print criterion (#994)

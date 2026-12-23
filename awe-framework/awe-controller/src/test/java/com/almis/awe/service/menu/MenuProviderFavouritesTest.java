@@ -67,7 +67,8 @@ class MenuProviderFavouritesTest {
     when(aweSession.getUser()).thenReturn("test");
 
     Menu menu = new Menu();
-    menu.setElementList(new ArrayList<>(List.of(option("users"), option("profiles"))));
+    menu.setElementList(new ArrayList<>(List.of(option("users"), option("profiles"),
+      option("hidden").setInvisible(true))));
     when(aweElements.getMenu(baseConfigProperties.getFiles().getMenuPrivate())).thenReturn(menu);
   }
 
@@ -77,17 +78,18 @@ class MenuProviderFavouritesTest {
 
     Menu menu = menuProvider.getMenu();
 
-    assertThat(names(menu.getElementList())).containsExactly("favourites", "favourites-separator", "users", "profiles");
+    assertThat(names(menu.getElementList())).containsExactly("favourites", "favourites-separator", "users", "profiles", "hidden");
     assertThat(names(menu.getElementList().getFirst().getElementList())).containsExactly("users");
   }
 
   @Test
-  void omitsFavouritesGroupWhenNoFavouriteIsInMenu() throws Exception {
-    when(favouriteService.getFavourites("test")).thenReturn(List.of(favourite("removed")));
+  void omitsFavouritesGroupWhenNoFavouriteIsShownInMenu() throws Exception {
+    // A group with only hidden options opened a screen that does not exist
+    when(favouriteService.getFavourites("test")).thenReturn(List.of(favourite("removed"), favourite("hidden")));
 
     Menu menu = menuProvider.getMenu();
 
-    assertThat(names(menu.getElementList())).containsExactly("users", "profiles");
+    assertThat(names(menu.getElementList())).containsExactly("users", "profiles", "hidden");
   }
 
   @Test
@@ -107,7 +109,7 @@ class MenuProviderFavouritesTest {
     List<Option> options = (List<Option>) menuProvider.refreshMenu()
       .getVariable(AweConstants.ACTION_MENU_OPTIONS).getObjectValue();
 
-    assertThat(names(options)).containsExactly("favourites", "favourites-separator", "users", "profiles");
+    assertThat(names(options)).containsExactly("favourites", "favourites-separator", "users", "profiles", "hidden");
     assertThat(options).allSatisfy(option -> assertThat(option.getActionList()).as(option.getName()).isNotNull());
   }
 
