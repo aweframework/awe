@@ -236,7 +236,7 @@ module.exports = {
   },
   // Allow babel-jest to transpile ESM-only packages inside node_modules
   transformIgnorePatterns: [
-    'node_modules/(?!(quill|lodash-es|parchment|echarts|zrender)/)'
+    'node_modules/(?!(quill|lodash-es|parchment|echarts|zrender|domhandler|domelementtype)/)'
   ],
   testPathIgnorePatterns: [
     '/node_modules/'
