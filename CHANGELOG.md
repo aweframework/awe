@@ -1,7 +1,17 @@
-# Release notes for AWE 4.13.2 (unreleased)
+# Release notes for AWE 4.13.2
+*23/12/2026*
+ 
+✨ Features:
+- feat(ci): replace the unreleased changelog draft at release time (4.x). [MR #1330](https://gitlab.com/aweframework/awe/-/merge_requests/1330) (Pablo Vidal Otero)
+- feat(awe-testing): add selectRowContents to select a grid row without toggling it (4.x). [MR #1327](https://gitlab.com/aweframework/awe/-/merge_requests/1327) (Pablo Javier García Mora)
+- feat(email): email server port, TLS/SSL and OAuth2 (XOAUTH2) authentication [4.x]. [MR #1295](https://gitlab.com/aweframework/awe/-/merge_requests/1295) (Pablo Vidal Otero)
 
-**[HAS IMPACTS]** Changed:
-- Password change and user information definitions now require a session (#852). The `ChdPwd` maintain target changes the password of the logged in user only; the public change-password screens (`ChdPwdPub`, `change-password`) use the new public `ChdPwdPub` target, which changes the password only when the current password (`OldPas`) matches. The `UsrInf`, `AutUsr`, `GetEmlSrvByOpe` and `JmsConnections` queries and the `UpdCntLog` and `UpdPwdLck` maintain targets are no longer public, and `UsrInf` and `AutUsr` no longer return password fields. Applications that launched any of them without a session must sign the user in first (or use `ChdPwdPub` with the current password).
+🐛 Bug fixes:
+- **[HAS IMPACTS]** fix(awe-framework): a favourite follows the access restrictions of its menu group (4.x). [MR #1495](https://gitlab.com/aweframework/awe/-/merge_requests/1495) (Pablo Vidal Otero)
+- fix(awe-testing): tolerate a repainted input in checkCriterionContents (#969). [MR #1316](https://gitlab.com/aweframework/awe/-/merge_requests/1316) (Pablo Javier García Mora)
+- fix(numeric): make NumericService thread safe (#950). [MR #1297](https://gitlab.com/aweframework/awe/-/merge_requests/1297) (Pablo Vidal Otero)
+- fix(deps): update guava to 33.7.2-jre [security]. [MR #1237](https://gitlab.com/aweframework/awe/-/merge_requests/1237) (Pablo Javier García Mora)
+- **[HAS IMPACTS]** fix(security): require a session to change a password and drop credentials from user information (#852). [MR #917](https://gitlab.com/aweframework/awe/-/merge_requests/917) (Pablo Javier García Mora)
 
 # Release notes for AWE 4.13.1
 *09/10/2026*
