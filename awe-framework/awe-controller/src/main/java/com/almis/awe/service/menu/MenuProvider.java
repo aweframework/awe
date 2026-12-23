@@ -256,26 +256,27 @@ public class MenuProvider extends ServiceConfig {
       // Generate favourite option
       Option favourite = (Option) new Option()
         .setIcon("star")
-        .setName("favourites")
+        .setName(AweConstants.FAVOURITES_OPTION)
         .setLabel("MENU_FAVOURITES");
 
       // Generate favourite separator
       Option separator = (Option) new Option()
         .setSeparator(true)
-        .setName("favourites-separator");
+        .setName(AweConstants.FAVOURITES_SEPARATOR_OPTION);
 
       // Add favourites
       favourite.setElementList(favouriteOptions.stream()
         .map(option -> option.copy()
           .setParent(favourite)
           .setElementList(Collections.emptyList())
-          .setId("favourite-" + option.getName()))
+          .setId(AweConstants.FAVOURITE_ID_PREFIX + option.getName()))
         .toList());
 
       // Update menu
       newMenu.setElementList(Stream.concat(Stream.of(favourite, separator), newMenu.getElementList().stream()
         .filter(o -> !(o instanceof Option option)
-          || !Arrays.asList("favourites", "favourites-separator").contains((option).getName())))
+          || !Arrays.asList(AweConstants.FAVOURITES_OPTION, AweConstants.FAVOURITES_SEPARATOR_OPTION)
+          .contains(option.getName())))
         .toList());
     }
 
