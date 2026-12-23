@@ -12,8 +12,10 @@ import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.entities.Element;
 import com.almis.awe.model.entities.Global;
 import com.almis.awe.model.entities.actions.ClientAction;
+import com.almis.awe.model.entities.actions.ComponentAddress;
 import com.almis.awe.model.entities.enumerated.EnumeratedGroup;
 import com.almis.awe.model.entities.menu.Menu;
+import com.almis.awe.model.entities.menu.Option;
 import com.almis.awe.model.entities.screen.Message;
 import com.almis.awe.model.entities.screen.Screen;
 import com.almis.awe.model.entities.screen.component.Component;
@@ -38,6 +40,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -59,6 +62,10 @@ public class ScreenService extends ServiceConfig {
   private static final String DEFERRED_VALUED_PARAMETER = "deferredValued";
   // Client action sent when the initial load of a deferred container failed: the client must ask for it again
   private static final String DEFERRED_FAILED_ACTION = "deferred-failed";
+  // View of the main frame (menu and header), and its button that shows whether the screen opened is a favourite
+  private static final String BASE_VIEW = "base";
+  private static final String FAVOURITE_BUTTON = "favourite";
+  private static final String FAVOURITE_OPTION = "currentOption";
 
   // Autowired services
   private final MenuService menuService;
@@ -72,6 +79,9 @@ public class ScreenService extends ServiceConfig {
 
   // Default saved searches of the windows (#915). Optional: without it the windows start without their default search
   private SavedSearchService savedSearchService;
+
+  // Favourites of the user (#1075). Optional: without it the screens do not bring the state of the favourite button
+  private FavouriteService favouriteService;
 
   /**
    * Autowired constructor
@@ -108,6 +118,16 @@ public class ScreenService extends ServiceConfig {
   @Autowired(required = false)
   public void setSavedSearchService(SavedSearchService savedSearchService) {
     this.savedSearchService = savedSearchService;
+  }
+
+  /**
+   * Set the service of the favourites, which gives the state of the favourite button of the header
+   *
+   * @param favouriteService Favourite service
+   */
+  @Autowired(required = false)
+  public void setFavouriteService(FavouriteService favouriteService) {
+    this.favouriteService = favouriteService;
   }
 
   /**
@@ -401,6 +421,9 @@ public class ScreenService extends ServiceConfig {
     // Add screen information to screen data
     addScreenInformationToScreenData(screen, data, optionId);
 
+    // Add the state of the favourite button to screen data
+    addFavouriteStateToScreenData(data, menu);
+
     // Add messages to screen data
     addMessagesToScreenData(screen, data);
 
@@ -490,6 +513,43 @@ public class ScreenService extends ServiceConfig {
       if (screen.getOnUnload() != null) {
         data.addScreenProperty("onunload", screen.getOnUnload());
       }
+    }
+  }
+
+  /**
+   * Add the actions that show the option of the screen as a favourite or not in the button of the header. They go with
+   * the screen, as a request to check it on every navigation is a maintain, which evicts the query cache (#1075).
+   * The main frame is left out by its name, as the React client does not send the name of the view.
+   * The screen of an invisible option has no button, as the menu does not show its favourites
+   *
+   * @param data Screen data
+   * @param menu Menu
+   * @throws AWException Error reading the favourites
+   */
+  private void addFavouriteStateToScreenData(ScreenData data, Menu menu) throws AWException {
+    String option = data.getScreen().get(AweConstants.JSON_OPTION);
+    String user = getSession().getUser();
+    if (favouriteService == null || option == null || user == null
+      || BASE_VIEW.equals(getRequest().getParameterAsString(AweConstants.PARAMETER_VIEW))) {
+      return;
+    }
+
+    // The button is shown while the criterion with the option of the screen has a value
+    Option menuOption = menu.getOptionByName(option);
+    if (menuOption != null && menuOption.isInvisible()) {
+      data.addAction(new ClientAction("select")
+        .setAddress(new ComponentAddress(BASE_VIEW, FAVOURITE_OPTION, null, null))
+        .addParameter("values", new ArrayList<>())
+        .setAsync(true)
+        .setSilent(true));
+      return;
+    }
+
+    for (ClientAction action : favouriteService.checkFavourites(user, option).getClientActionList()) {
+      if (action.getTarget() == null) {
+        action.setAddress(new ComponentAddress(BASE_VIEW, FAVOURITE_BUTTON, null, null));
+      }
+      data.addAction(action.setAsync(true));
     }
   }
 

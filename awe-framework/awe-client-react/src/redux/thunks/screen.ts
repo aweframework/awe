@@ -220,7 +220,11 @@ export const loadScreen = (view: string, option: string, t: Translate, fresh = f
     }
     if (response.actions?.length) {
       // Dispatch server-provided actions (e.g. initial messages) after the screen is fully registered.
-      dispatch(addActionsTop(response.actions));
+      // The components are found by their identifier alone: an action for a component of another view (the favourite
+      // button of the header) must not reach one of this screen with the same identifier (#1075)
+      const actions = (response.actions as ClientAction[]).filter(({ address }) => !address?.component || !address.view || address.view === view
+        || makeGetComponent()(getState(), address.component).address?.view === address.view);
+      dispatch(addActionsTop(actions as unknown as ActionItem[]));
     }
 
     if (settings.debug === "INFO" || settings.debug === "DEBUG") {

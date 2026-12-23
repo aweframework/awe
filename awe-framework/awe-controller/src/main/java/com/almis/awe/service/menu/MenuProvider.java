@@ -244,11 +244,13 @@ public class MenuProvider extends ServiceConfig {
       return newMenu;
     }
 
-    // Add favourites (if exists). A favourite of an option that is no longer in the menu is ignored
+    // Add favourites (if exists). A favourite of an option that is no longer in the menu, or that the menu
+    // does not show, is ignored: a group with only hidden options would open a screen that does not exist
     List<Option> favouriteOptions = favouriteService.getFavourites(user).stream()
       .map(Favourite::getOption)
       .map(menu::getOptionByName)
       .filter(Objects::nonNull)
+      .filter(Option::isVisible)
       .toList();
     if (!favouriteOptions.isEmpty()) {
       // Generate favourite option

@@ -402,6 +402,27 @@ describe('awe-react-client/test/js/redux/thunks/screenThunkTest.js', () => {
       ComponentRegistry.unregister('currentOption');
     });
 
+    it.each([['base', 1], ['report', 0]])('gives the favourite state only to the button of the base view: a favourite of %s gets %i actions (#1075)', async (view, expected) => {
+      const action = { type: 'update-controller', address: { view: 'base', component: 'favourite' }, parameters: { attribute: 'icon', value: 'star-o' } };
+      const message = { type: 'message' };
+      jest.spyOn(window, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => ({ structure: {}, messages: [], screen: { option: 'users' }, components: [], actions: [action, message] })
+      });
+      // The load of the report clears its components: this one is added by the screen loaded
+      const register = jest.spyOn(componentThunks, 'updateViewComponentsWithDependencies').mockImplementation(() => {
+        ComponentRegistry.register('favourite', { uid: 'favourite', address: { view, component: 'favourite' } });
+        return { type: 'TEST' };
+      });
+
+      await screenThunks.loadScreen('report', 'users', (k) => k)(dispatch, () => ({ settings: { token: 'TOK' }, components: {} }));
+
+      const { payload } = dispatch.mock.calls.map(a => a[0]).find(a => a.type === ADD_ACTIONS_TOP);
+      expect(payload).toEqual([...(expected ? [action] : []), message]);
+      register.mockRestore();
+      ComponentRegistry.unregister('favourite');
+    });
+
     describe('refused screen data (#935)', () => {
       const answer = (status, text) => window.fetch.mockResolvedValue({ok: false, status, text: () => Promise.resolve(text)});
 

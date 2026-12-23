@@ -80,6 +80,7 @@ Each row says what you notice, what to do and where to read more. "MR" is a merg
 | Login redirects (#783) | An unauthenticated browser request is redirected to `Location: /` instead of an absolute URL. | Nothing, unless something parses the absolute URL: accept a relative one. Custom `AuthorizationManager` implementations must take `Supplier<? extends Authentication>`. | [Spring Security 7](#spring-security-7) |
 | Build plugins (#783) | Your `pom.xml` declares `lombok-maven-plugin` through the AWE plugin management and the build cannot resolve its version; `selenium-server` has no managed version. | Declare `maven-antrun-plugin` for delombok (AWE's `delombok` execution) or drop it; declare the `selenium-server` version yourself. | [Java 21 and Spring Boot 4.1](#java-21-and-spring-boot-41) |
 | Maintain transactions (#781) | A maintain that fails now leaves nothing behind: maintains launched from Java services and `retrieve-data` join the outer maintain, a step that returns `ERROR` rolls back, and a maintain launched inside an application `@Transactional` joins that transaction. A test that reads with its own JDBC connection inside a `@Transactional` test does not see the rows (or waits on a lock). | Nothing for correct maintains. If the application relies on partial commits, set `awe.maintain.transaction.enabled=false` or move that work to its own maintain. In tests, read through the transaction (`JdbcTemplate`, `TransactionAwareDataSourceProxy`). | [Maintain transactions](#maintain-transactions), [Transactions](../api/maintain-definition.md#transactions) |
+| Favourite button (#1075) | The favourite star does not show on the screens of an `invisible` menu option, and the `Favourites` menu leaves those options out. An override of the `checkFavourites` target or service is no longer called by the AWE `info-buttons.xml`. The `actions` of the `screen-data` answer are no longer empty for a logged-in user. | With an own copy of `info-buttons.xml`, remove the `checkFavourites` dependency and keep the `favourite` and `currentOption` identifiers. Move an own favourite check to a `FavouriteService` bean. Tests and custom clients of `screen-data` must accept the new actions. | [Favourite button](#favourite-button) |
 | Server-only maintain targets (#886, new) | A client request (`/action/maintain`, the file maintain endpoints, `/api/maintain`) that launches one of the framework targets that only Java launches (for example `addToFavourites`, `updateUserMode`, `store2faSecret`, `UpdPwdLck`, `UpdCntLog`, `insert-user-subscription`) now fails with the *access denied* error, even with a session. | Launch the client target that wraps it (`clickFavourite`, `selectDarkMode`, `toggle-web-subscription`...) or call the Java service. Mark your own Java-only targets with `server-only="true"`. | [Server-only maintain targets](#server-only-maintain-targets), [Server-only targets](../api/maintain-definition.md#server-only-targets) |
 | Server-only queries (new) | A client request (`/action/data`, `/api/data`, `/api/public/data`) that launches one of the framework login queries (`userDetails`, `userDetailsByEmail`, `userDetailsByProfile`, `checkProfileExists`...) now fails with the *access denied* error, even with a session. | Define your own query with the fields the client needs, reading the user from the session. Mark your own Java-only queries with `server-only="true"`. | [Server-only queries](#server-only-queries), [Server-only queries](../api/query-definition.md#server-only-queries) |
 | Access by screen (#914, new) | A client request that launches a maintain target or a query used by a menu screen (`/action/...`, the file maintain endpoints) is refused unless the session user can open at least one of the options whose screen uses it. The REST API (`/api/...`) is not checked by screen access, only by the permissions, and answers `403` to a refused request. | Run with `awe.security.authorization.mode=warn`, read the log and the `ACCESS_DENIED` events, fix screens and restrictions, then leave the default `enforce`. `off` keeps the AWE 4 behaviour. | [Access by screen](#access-by-screen), [Screen access](../security/screen-access.md) |
@@ -488,6 +489,35 @@ default). Compared with AWE 4:
   should not be `@Transactional`.
 
 Set `awe.maintain.transaction.enabled=false` to get the AWE 4 behavior. See [Transactions](../api/maintain-definition.md#transactions).
+
+### Favourite button {#favourite-button}
+
+Issue #1075 sends the state of the favourite button with the `screen-data` of each screen.
+`info-buttons.xml` no longer launches the `checkFavourites` maintain on every navigation, which evicted the query cache
+of the whole application. The target still exists, so an application with its own copy of `info-buttons.xml` keeps
+working, but it only gets the improvement once it removes this dependency from the `favourite` button:
+
+```xml
+<dependency>
+  <dependency-element id="currentOption"/>
+  <dependency-action type="server" server-action="maintain-silent" target-action="checkFavourites" silent="true"/>
+</dependency>
+```
+
+Keep `favourite` as the identifier of the button and `currentOption` as the one of the hidden criterion that shows it:
+the state is sent to them. The screens of an `invisible` menu option no longer show the button, and the `Favourites`
+menu leaves those options out.
+
+Other effects on an existing application:
+
+- **Favourites already saved** for an `invisible` option stay in `AweUsrFav`, but they no longer show in the menu.
+- **Own `checkFavourites`**: AWE no longer launches the target nor its service. The state comes from
+  `FavouriteService.checkFavourites(user, option)`, so define your own `FavouriteService` bean to change it.
+- **Clients and tests of `screen-data`**: the `actions` of a screen with a label include `update-controller` and
+  `add-class` or `remove-class` for the button, or `select` on `currentOption` when the option is `invisible`. A client
+  must ignore the actions for components it does not have.
+- **`currentOption` used for something else**: this criterion of the main frame is empty on the screens of an
+  `invisible` option.
 
 ### Server-only maintain targets
 
@@ -1503,6 +1533,7 @@ Copy this list to the issue of your upgrade and tick it as you go.
 - [ ] Own `logback-spring.xml` no longer declares the `applicationName` conversion rule
 - [ ] Maintains that relied on partial commits were reviewed, or `awe.maintain.transaction.enabled=false` is set
 - [ ] No client code, screen or REST client of the application launches a framework target that is now `server-only`; own Java-only targets are marked `server-only="true"`
+- [ ] An own copy of `info-buttons.xml` no longer launches `checkFavourites` (see [Favourite button](#favourite-button))
 - [ ] `awe.security.authorization.mode=warn` was run, the `ACCESS_DENIED` events were reviewed and the application uses `enforce` (or `off` on purpose)
 - [ ] `AweOpeRol` and `HISAweOpeRol` exist (Flyway `AWE_V1.6.0` or own scripts), and a custom `UserDAO` overrides `supportsAdditionalProfiles`, `findAdditionalProfiles` and `findProfileId` if the application uses additional profiles
 - [ ] `AweProPer` exists, the profiles other than the administrator that manage users or profiles have their permissions in it (`users.*`, `profiles.*`...), the `PERMISSION` refusals of a run with `warn` were reviewed, and a custom `UserDAO` overrides `findPermissions` and `findAllPermissions`
