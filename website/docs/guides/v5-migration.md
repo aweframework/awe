@@ -511,6 +511,8 @@ menu leaves those options out.
 Other effects on an existing application:
 
 - **Favourites already saved** for an `invisible` option stay in `AweUsrFav`, but they no longer show in the menu.
+- **Favourites follow their option**: a favourite is available only while its option is, with the access
+  restrictions of its menu groups, and the `Favourites` menu does not show without any available favourite.
 - **Own `checkFavourites`**: AWE no longer launches the target nor its service. The state comes from
   `FavouriteService.checkFavourites(user, option)`, so define your own `FavouriteService` bean to change it.
 - **Clients and tests of `screen-data`**: the `actions` of a screen with a label include `update-controller` and

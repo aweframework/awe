@@ -525,6 +525,8 @@ omite esas opciones.
 Otros efectos en una aplicación existente:
 
 - **Los favoritos ya guardados** de una opción `invisible` siguen en `AweUsrFav`, pero ya no aparecen en el menú.
+- **Los favoritos siguen a su opción**: un favorito solo está disponible mientras lo está su opción, con las restricciones
+  de acceso de sus grupos de menú, y el menú `Favourites` no aparece sin ningún favorito disponible.
 - **`checkFavourites` propio**: AWE ya no lanza el target ni su servicio. El estado sale de
   `FavouriteService.checkFavourites(user, option)`, así que defina su propio bean `FavouriteService` para cambiarlo.
 - **Clientes y tests de `screen-data`**: las `actions` de una pantalla con etiqueta incluyen `update-controller` y
