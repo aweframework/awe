@@ -11,12 +11,15 @@ import com.almis.awe.model.entities.menu.Menu;
 import com.almis.awe.model.entities.menu.Option;
 import com.almis.awe.model.type.AnswerType;
 import com.almis.awe.model.util.data.DataListUtil;
+import com.almis.awe.service.screen.ScreenComponentGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -57,6 +60,8 @@ class MenuServiceTest {
   private BaseConfigProperties baseConfigProperties;
   @Mock
   private FavouriteService favouriteService;
+  @Mock
+  private ScreenComponentGenerator screenComponentGenerator;
 
   @Mock
   private BaseConfigProperties.Files files;
@@ -372,6 +377,39 @@ class MenuServiceTest {
     assertEquals(8, menu.getElementsByType(Option.class).size());
     assertEquals("favourites - favourite-test - favourite-test4 - favourites-separator - test - test2 - test3 - test4",
       menu.getElementsByType(Option.class).stream().map(Option::getId).collect(Collectors.joining(" - ")));
+  }
+
+  /**
+   * A favourite is available only while its option is: the restriction of the group of the option reaches it, and the
+   * favourites group goes away without any available option. Allowing the group does not allow its favourites
+   */
+  @ParameterizedTest
+  @CsvSource({"users, false", "sites, true"})
+  void aFavouriteFollowsTheRestrictionOfTheGroupOfItsOption(String otherFavourite, boolean groupRestricted) throws AWException {
+    when(context.getBean(AweSession.class)).thenReturn(aweSession);
+    when(context.getBean(AweElements.class)).thenReturn(aweElements);
+    when(aweSession.isAuthenticated()).thenReturn(true);
+    when(aweSession.getUser()).thenReturn("user");
+    when(baseConfigProperties.getFiles()).thenReturn(files);
+    when(files.getMenuPrivate()).thenReturn("private");
+    when(aweElements.getMenu(anyString())).thenReturn(new Menu()
+      .addElement(new Option().setName("users"))
+      .addElement(new Option().setName("tools").addElement(new Option().setName("sites"))));
+    when(favouriteService.getFavourites(anyString())).thenReturn(Arrays.asList(
+      new Favourite().setOption("sites"), new Favourite().setOption(otherFavourite)));
+    when(queryService.launchPrivateQuery(AweConstants.SCREEN_RESTRICTION_QUERY, "1", "0")).thenReturn(new ServiceData()
+      .setDataList(DataListUtil.fromBeanList(List.of(new ScreenRestriction().setOption("tools").setRestricted(true),
+        new ScreenRestriction().setOption("favourites").setUser("user").setRestricted(false)))));
+
+    // The menu sent to the client
+    @SuppressWarnings("unchecked")
+    List<Option> options = (List<Option>) menuService.refreshMenu()
+      .getVariable(AweConstants.ACTION_MENU_OPTIONS).getObjectValue();
+
+    assertEquals("favourites", options.get(0).getName());
+    assertEquals(groupRestricted, options.get(0).isRestricted());
+    assertEquals(groupRestricted, options.get(1).isRestricted());
+    options.get(0).getOptions().forEach(option -> assertEquals("sites".equals(option.getName()), option.isRestricted()));
   }
 
   @Test
