@@ -208,6 +208,10 @@ El bloqueo solo se aplica a los inicios de sesión locales (formulario, `/action
 el bloqueo corresponde al proveedor de identidad. Funciona aunque la auditoría esté desactivada. Un fallo al contar
 nunca cambia el resultado del inicio de sesión.
 
+Con `awe.security.auth-mode=ldap` también cuentan las contraseñas incorrectas, y una cuenta bloqueada se tiene que
+desbloquear en AWE aunque el directorio no la bloquee. Si el directorio ya limita los inicios de sesión fallidos, deje
+desactivado el bloqueo de AWE.
+
 ## Privacidad {#privacy}
 
 - **Anonimización de la IP.** `awe.security.audit.anonymize-ip=true` guarda la dirección del cliente con el último

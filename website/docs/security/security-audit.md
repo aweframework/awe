@@ -204,6 +204,9 @@ The lockout only applies to local logins (form, `/action/login` and `/api/authen
 identity provider's job. It works even when the audit is switched off. A failure while counting never changes the
 result of the login.
 
+With `awe.security.auth-mode=ldap` the wrong passwords count too, and a locked account has to be unlocked in AWE even if
+the directory does not lock it. If the directory already limits the failed logins, leave the lockout of AWE off.
+
 ## Privacy
 
 - **IP anonymization.** `awe.security.audit.anonymize-ip=true` stores the client address with the last octet of IPv4
