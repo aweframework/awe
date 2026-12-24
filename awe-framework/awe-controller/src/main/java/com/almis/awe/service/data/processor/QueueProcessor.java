@@ -374,7 +374,7 @@ public class QueueProcessor extends ServiceConfig {
       for (String key : mapKeys) {
         currentKey = key;
         if (myAccessor.isWritableProperty(key)) {
-          myAccessor.setPropertyValue(key, message.getObject(key));
+          myAccessor.setPropertyValue(key, message.getObject(key)); // NOSONAR java:S4512 only the fields of the wrapper class set in the queue XML
         }
       }
     } catch (Exception exc) {

@@ -170,13 +170,13 @@ public class ScreenConfigurationGenerator extends ServiceConfig {
       // Visible / Hidden in columns
       case VISIBLE:
         if (component instanceof Column) {
-          myAccessor.setPropertyValue(AttributeRestrictionType.HIDDEN.toString(), String.valueOf(!Boolean.parseBoolean(value)));
+          myAccessor.setPropertyValue(AttributeRestrictionType.HIDDEN.toString(), String.valueOf(!Boolean.parseBoolean(value))); // NOSONAR java:S4512 constant name
         } else {
           myAccessor.setPropertyValue(attributeRestriction.getValue(), value); // NOSONAR java:S4512 name from the AttributeRestrictionType whitelist
         }
         break;
       case REQUIRED:
-        myAccessor.setPropertyValue(AttributeRestrictionType.VALIDATION.toString(), String.format("{required:%b}", Boolean.parseBoolean(value)));
+        myAccessor.setPropertyValue(AttributeRestrictionType.VALIDATION.toString(), String.format("{required:%b}", Boolean.parseBoolean(value))); // NOSONAR java:S4512 constant name
         break;
       default:
         // Set property value (by the field name, as the stored attribute may differ in case)

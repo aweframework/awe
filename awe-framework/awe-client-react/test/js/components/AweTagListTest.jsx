@@ -114,6 +114,27 @@ describe('awe-react-client/test/js/components/AweTagListTest.jsx', () => {
     expect(root.className).toContain('hidden');
   });
 
+  // The values go into the JSON of the template: they must be shown as they are, without breaking it or adding attributes
+  it.each([
+    ['quotes', 'The "Alpha" file'],
+    ['a line break', 'First\nSecond'],
+    ['a backslash', String.raw`one\new`],
+    ['a replacement pattern', 'Total $& $1'],
+    ['attributes', 'x","style":"injected'],
+    ['a number', 25],
+    ['null', null]
+  ])('shows a value with %s as it is', (_, name) => {
+    const state = baseState();
+    state.components.tag1.model.values = [{id: 'A', name}];
+
+    const {container} = renderWithProviders(
+      <AweTagList id="tag1" elementList={[{elementType: 'Tag', type: 'div', style: 'row', label: '[name]'}]}/>,
+      {preloadedState: state});
+
+    expect(container.querySelector('#tag1 > .row').textContent).toBe(String(name));
+    expect(container.querySelector('.injected')).toBeNull();
+  });
+
   // A tag list without model renders no rows instead of looping on a new empty list every render (#1033)
   it.each([["no model", undefined], ["a model without values", {}]])('renders with %s', (_, model) => {
     const state = baseState();

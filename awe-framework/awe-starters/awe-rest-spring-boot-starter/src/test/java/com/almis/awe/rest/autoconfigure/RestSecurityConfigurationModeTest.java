@@ -255,6 +255,17 @@ class RestSecurityConfigurationModeTest {
         .andExpect(jsonPath("$.message").value("Bad credentials")));
   }
 
+  @Test
+  void shouldRefuseAnAuthenticationThatCannotBeRead() {
+    contextRunner
+      .withPropertyValues("awe.application.module-list[0]=awe")
+      .run(context -> buildMockMvc(context).perform(post("/api/authenticate")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("not a json"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.message").value("Bad credentials")));
+  }
+
   private MockMvc buildMockMvc(org.springframework.boot.test.context.assertj.AssertableWebApplicationContext context) {
     return MockMvcBuilders.webAppContextSetup((WebApplicationContext) context.getSourceApplicationContext())
       .addFilters(context.getBean(FilterChainProxy.class))

@@ -61,7 +61,7 @@ public class SchedulerSecurityConfig extends ServiceConfig {
     httpSecurity.securityMatcher("/scheduler/api/**")
         .authorizeHttpRequests(httpRequest -> httpRequest.anyRequest().authenticated())
         // Disable csrf
-        .csrf(AbstractHttpConfigurer::disable)
+        .csrf(AbstractHttpConfigurer::disable) // NOSONAR java:S4502 stateless, the bearer token authenticates
         // No session cookie for API endpoints
         .sessionManagement(sessionManagement ->
             sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS));

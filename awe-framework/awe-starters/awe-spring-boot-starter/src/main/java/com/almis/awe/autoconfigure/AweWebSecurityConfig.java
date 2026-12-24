@@ -317,7 +317,7 @@ public class AweWebSecurityConfig {
 				.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 				.csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
 				// Ignore logout action to allow CSRF protection in SPA applications
-				.ignoringRequestMatchers("/action/logout")
+				.ignoringRequestMatchers("/action/logout") // NOSONAR java:S4502 a logout only ends the session of the user
 		);
 
 		if (ssoEnabled) {

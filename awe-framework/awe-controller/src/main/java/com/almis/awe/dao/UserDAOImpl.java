@@ -72,7 +72,7 @@ public class UserDAOImpl extends ServiceConfig implements UserDAO {
         .orElseThrow(() -> new UsernameNotFoundException(userName));
     } catch (Exception exc) {
       log.error("Error retrieving user details", exc);
-      throw new UsernameNotFoundException(userName, exc);
+      throw new UsernameNotFoundException(userName, exc); // NOSONAR java:S5804 the login gives an unknown user the answer of a wrong password
     }
   }
 
