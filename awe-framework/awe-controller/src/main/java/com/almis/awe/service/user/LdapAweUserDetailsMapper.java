@@ -5,6 +5,8 @@ import com.almis.awe.model.component.AweUserDetails;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -45,6 +47,7 @@ public class LdapAweUserDetailsMapper extends ServiceConfig implements UserDetai
 
     // Get user info
     AweUserDetails userDetails = (AweUserDetails) userDetailService.loadUserByUsername(username);
+    checkAccountStatus(userDetails);
     String dn = ctx.getNameInNamespace();
 
     log.debug("Mapping user details from context with DN: {}", dn);
@@ -80,6 +83,21 @@ public class LdapAweUserDetailsMapper extends ServiceConfig implements UserDetai
     }
 
     return userDetails;
+  }
+
+  /**
+   * Refuse a user locked or disabled in AWE: LDAP only verifies the password, and its provider does not check these
+   * flags. The expired password of AWE does not apply, because the password is the one of LDAP
+   *
+   * @param userDetails AWE user
+   */
+  private void checkAccountStatus(AweUserDetails userDetails) {
+    if (!userDetails.isAccountNonLocked()) {
+      throw new LockedException("User account is locked");
+    }
+    if (!userDetails.isEnabled()) {
+      throw new DisabledException("User is disabled");
+    }
   }
 
   @Override
