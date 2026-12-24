@@ -16,6 +16,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 import java.io.IOException;
@@ -75,10 +76,7 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
         String token = jwtTokenService.extractToken(authorizationHeader);
         DecodedJWT decodedJWT = jwtTokenService.verifyToken(token);
         if (decodedJWT != null) {
-          AweUserDetails userDetails = (AweUserDetails) userDetailsService.loadUserByUsername(decodedJWT.getSubject());
-          // One role per profile of the user (main and additional), as in a web session
-          authenticationToken = new UsernamePasswordAuthenticationToken(userDetails, null,
-            userDetails.getAuthorities() == null ? new ArrayList<>() : userDetails.getAuthorities());
+          authenticationToken = authenticateUser(decodedJWT.getSubject());
         }
       }
 
@@ -90,5 +88,36 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
       return null;
     }
     return authenticationToken;
+  }
+
+  /**
+   * Authenticate the user of a verified token. The token is valid until it expires, but the user may have been locked,
+   * disabled or deleted since
+   *
+   * @param username User of the token
+   * @return Authentication, null when the user is refused
+   */
+  private UsernamePasswordAuthenticationToken authenticateUser(String username) {
+    AweUserDetails userDetails;
+    try {
+      userDetails = (AweUserDetails) userDetailsService.loadUserByUsername(username);
+    } catch (UsernameNotFoundException ex) {
+      logger.debug("The user of the JWT token was not found", ex);
+      return rejectUser(username, SecurityAuditCause.INVALID_TOKEN);
+    }
+    if (!userDetails.isAccountNonLocked()) {
+      return rejectUser(username, SecurityAuditCause.LOCKED);
+    }
+    if (!userDetails.isEnabled()) {
+      return rejectUser(username, SecurityAuditCause.DISABLED);
+    }
+    // One role per profile of the user (main and additional), as in a web session
+    return new UsernamePasswordAuthenticationToken(userDetails, null,
+      userDetails.getAuthorities() == null ? new ArrayList<>() : userDetails.getAuthorities());
+  }
+
+  private UsernamePasswordAuthenticationToken rejectUser(String username, SecurityAuditCause cause) {
+    securityAuditService.failure(SecurityAuditEventType.TOKEN_REJECTED, username, cause, null);
+    return null;
   }
 }

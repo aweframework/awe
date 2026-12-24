@@ -90,7 +90,7 @@ channel of the request unless a value is given.
 | `ACCESS_DENIED` | A client launches a query, a maintain target or a service without a [permission](permissions.md) it requires | `FAILURE`, `PERMISSION` (detail: `query: <id>`, `maintain: <id>` or `service: <id>`) | Request channel |
 | `ACCESS_DENIED` | Spring Security refuses a URL to an authenticated user | `FAILURE`, `FORBIDDEN` (detail: `url: <path>`) | Request channel |
 | `TOKEN_ISSUED` | `POST /api/authenticate` issues a JWT | `SUCCESS` | `REST` |
-| `TOKEN_REJECTED` | A REST request carries a malformed, wrongly signed or expired JWT | `FAILURE`, `INVALID_TOKEN` or `TOKEN_EXPIRED` | `REST` |
+| `TOKEN_REJECTED` | A REST request carries a malformed, wrongly signed or expired JWT, or the one of a user that is locked, disabled or deleted | `FAILURE`, `INVALID_TOKEN` (also a deleted user), `TOKEN_EXPIRED`, `LOCKED` or `DISABLED` | `REST` |
 
 With `awe.security.authorization.mode=warn` the launches without screen access or without permission run, and their
 `ACCESS_DENIED` event is still recorded: its detail ends with `(allowed: warn)`, for example
