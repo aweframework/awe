@@ -107,6 +107,9 @@ public class MaintainService extends ServiceConfig {
     this.maintainTransactionManagerProvider = maintainTransactionManagerProvider;
   }
 
+  // Connection of the maintain step running in this thread, offered to the maintains nested in it
+  private final ThreadLocal<DatabaseConnection> stepConnection = new ThreadLocal<>();
+
   // Constants
   private static final String QUERY_DATA_CACHE = "queryData";
   private static final String ERROR_TITLE_LAUNCHING_MAINTAIN = "ERROR_TITLE_LAUNCHING_MAINTAIN";
@@ -315,6 +318,30 @@ public class MaintainService extends ServiceConfig {
 
     return launchMaintain(maintainTarget, parameters, databaseConnection, keepAliveConnection);
     }
+
+  /**
+   * Launches a maintain without checking session as part of the maintain that is running in this thread: always on the
+   * connection of the outer maintain, which commits or rolls back both, also when the maintain transactions are
+   * disabled. For the Java services (serve) whose maintains depend on the rows the outer maintain has not committed
+   * yet. Without an outer maintain it is the same as {@link #launchPrivateMaintain(String, ObjectNode)}
+   *
+   * @param maintainId Maintain identifier
+   * @param parameters Launch parameters
+   * @return Service output
+   * @throws AWException Error launching maintain
+   */
+  public ServiceData launchNestedMaintain(String maintainId, ObjectNode parameters) throws AWException {
+    DatabaseConnection outer = stepConnection.get();
+    if (outer == null || !outer.hasConnection()) {
+      return launchPrivateMaintain(maintainId, parameters);
+    }
+    // In a maintain transaction it joins that transaction, so its failures and ERROR results roll it back
+    DatabaseConnection joined = new DatabaseConnection(outer.getConnectionType(), outer.getDataSource(), outer.getDatabaseAlias());
+    if (isTransactional(joined, false) && DataSourceUtils.isConnectionTransactional(outer.getConnection(), outer.getDataSource())) {
+      return launchMaintain(prepareMaintain(maintainId, false), parameters, joined, false);
+    }
+    return launchPrivateMaintain(maintainId, parameters, outer, true);
+  }
 
   /**
    * Retrieve database connection from alias checking nulls
@@ -727,7 +754,18 @@ public class MaintainService extends ServiceConfig {
    */
   private ServiceData launchMaintainStep(MaintainQuery maintainQuery, DatabaseConnection databaseConnection, ObjectNode parameters,
                                          ServiceData previous, List<MaintainResultDetails> resultDetails) throws AWException {
-    ServiceData resultingServiceData = maintainLauncher.launchMaintain(maintainQuery, databaseConnection, parameters);
+    ServiceData resultingServiceData;
+    DatabaseConnection outerConnection = stepConnection.get();
+    stepConnection.set(databaseConnection);
+    try {
+      resultingServiceData = maintainLauncher.launchMaintain(maintainQuery, databaseConnection, parameters);
+    } finally {
+      if (outerConnection == null) {
+        stepConnection.remove();
+      } else {
+        stepConnection.set(outerConnection);
+      }
+    }
     if (resultingServiceData == null) {
       return previous;
     }

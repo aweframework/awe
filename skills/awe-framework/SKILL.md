@@ -17,20 +17,6 @@ AWE (Almis Web Engine) is a Java/Spring Boot web application framework where UI,
 and business logic are defined through XML descriptors rather than handwritten code. This skill
 teaches you the descriptor system, project layout, Java service patterns, and development workflow.
 
-## When to Use This Skill
-
-| Trigger | Example |
-|---------|---------|
-| Creating or modifying a screen | "Add a new user management screen" |
-| Writing or editing a query | "Create a query that joins users and profiles" |
-| Defining maintain operations | "Add insert/update/delete for the orders table" |
-| Wiring a Java service | "Expose a service method through XML" |
-| Defining server actions | "Create an action that calls a maintain target" |
-| Understanding project structure | "Where do I put screen XML files?" |
-| Build or test commands | "How do I build and run the application?" |
-| Adding UI dependencies | "Show/hide a field based on a dropdown value" |
-| CRUD workflow (end-to-end) | "Create a full CRUD screen for customers" |
-
 ## AWE Project Structure
 
 ### AWE project archetype
@@ -62,11 +48,13 @@ AWE projects follow a standard multi-module Maven structure.
 ```
 awe/
   pom.xml                    # Parent POM
-  awe-framework/             # Core framework (10 sub-modules)
+  awe-framework/             # Core framework
     awe-dependencies/        # BOM — centralizes dependency versions
     awe-model/               # Domain model, DTOs (ServiceData, DataList)
     awe-generic-screens/     # Built-in screens and global XML descriptors
     awe-client-angular/      # AngularJS 1.5.8 frontend
+    awe-client-react/        # React frontend
+    awe-design-tokens/       # Design token file shared by both clients
     awe-controller/          # Spring MVC controllers and services
     awe-testing/             # Test utilities and base test classes
     awe-modules/             # Optional feature modules
@@ -74,6 +62,9 @@ awe/
       awe-notifier/          # Email/notification module
       awe-developer/         # Developer tools module
       awe-builder/           # Application builder module
+      awe-annotation/        # Annotations module
+      awe-rest/              # REST module
+      awe-tools/             # Tools module
     awe-starters/            # Spring Boot auto-configuration starters
     awe-boot-angular-archetype/  # Maven archetype for Angular apps
     awe-boot-react-archetype/    # Maven archetype for React apps
@@ -658,13 +649,13 @@ public class SystemService extends ServiceConfig {
 - Every public service method must return `ServiceData`
 - Use `DataListUtil` to build the `DataList` — never construct `CellData` manually
 - Column names in `DataList` must match `<field id="...">` in the query XML
-- All services in AWE extend `ServiceConfig` (confirmed across 25+ services in the codebase)
+- Extend `ServiceConfig` when the service needs the AWE context (session, request, locale, beans); most AWE services do
 
 ## Build, Test & Run
 
 ### Prerequisites
 
-- Java 17 (JDK)
+- Java 21 (JDK)
 - Maven 3.8+
 - Node.js (for frontend builds)
 
@@ -676,7 +667,7 @@ public class SystemService extends ServiceConfig {
 | `mvn clean install -pl awe-framework/awe-controller -am` | Build a specific module with dependencies |
 | `mvn clean install -DskipTests` | Build without running tests |
 | `mvn test` | Run unit tests only |
-| `mvn verify` | Run unit + integration tests |
+| `mvn verify` | Run unit + Spring integration tests (browser suites are skipped by default) |
 | `mvn clean install -pl awe-tests/awe-boot -am` | Build and run integration tests |
 | `mvn site` | Generate project reports |
 | `mvn versions:set -DnewVersion=X.Y.Z` | Update project version |
@@ -695,8 +686,8 @@ public class SystemService extends ServiceConfig {
 # Build the framework first
 mvn clean install -DskipTests
 
-# Then run a sample app
-cd awe-samples/
+# Then run a sample app (vet-clinic, fleet-logistics or help-desk)
+cd awe-samples/vet-clinic
 mvn spring-boot:run
 ```
 
@@ -705,7 +696,7 @@ mvn spring-boot:run
 | Property | Default | Purpose |
 |----------|---------|---------|
 | `application.acronym` | `awe` | Module acronym (used in XML paths) |
-| `java.version` | `17` | Java source/target version |
+| `java.version` | `21` | Java source/target version |
 | `check.xml.directory` | `src/main/resources/application/` | XML validation path |
 
 ## Development Workflow
@@ -728,7 +719,7 @@ AWE uses Gitflow. All branch operations follow this model:
 2. **Separate logical commits** — unrelated changes in different commits
 3. **Pipeline must pass** — do not attempt to merge with failing CI
 4. **Remove WIP/Draft status** when development is complete
-5. **Fill the template** — use `features` or `bug` templates in the MR description
+5. **Fill the merge request template** (`.gitlab/merge_request_templates/Merge_request.md`)
 
 ### Testing Requirements
 

@@ -79,6 +79,7 @@ channel of the request unless a value is given.
 | `PASSWORD_CHANGE` | The user changes the password in the change password screens | `SUCCESS`; `FAILURE`, `BAD_CREDENTIALS` (wrong current password) | `WEB` |
 | `PASSWORD_CHANGE` | The user replaces an expired password from the login | `SUCCESS`, `CREDENTIALS_EXPIRED` | `WEB` |
 | `PASSWORD_RESET` | An administrator sets a new password in the users screen | `SUCCESS`, `ADMINISTRATOR` | `WEB` |
+| `USER_UPDATED` | An administrator changes the data of a user in the users screen (`UsrUpd`): status, profile, name, email, language, theme, initial screen, restriction, email server or printers. Nothing is recorded when no field changes; the lock and a password reset keep their own events and are not fields | `SUCCESS`, `ADMINISTRATOR` (detail: `administrator: <user>; fields: <names>`, for example `administrator: admin; fields: status, profile, email`; the names of the changed fields, never their values) | `WEB` |
 | `TOTP_ENROLLMENT` | A second factor secret is generated and stored | `SUCCESS`; `FAILURE` with `FORBIDDEN` (a session waiting for its TOTP code tries to rotate the secret) or `ERROR` (the secret could not be stored) | `WEB` |
 | `TOTP_VERIFICATION` | The user types the TOTP code after the login | `SUCCESS`; `FAILURE`, `INVALID_CODE` | `WEB` |
 | `TOTP_RESET` | The user switches the second factor off, or an administrator resets it | `SUCCESS` (no cause, or `ADMINISTRATOR`) | `WEB` |

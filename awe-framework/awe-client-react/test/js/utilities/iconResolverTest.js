@@ -26,6 +26,8 @@ describe('resolveIcon (#885)', () => {
     expect(resolveIcon('gear')).toEqual(lucide('settings'));
     expect(resolveIcon('trash-o')).toEqual(lucide('trash'));
     expect(resolveIcon('navicon')).toEqual(lucide('menu'));
+    // The favourite star (#1061): the filled star of Font Awesome is the Lucide star
+    expect(resolveIcon('star')).toEqual(lucide('star'));
   });
 
   it('follows the table of the foundations page', () => {

@@ -660,21 +660,25 @@ public class SQLQueryBuilder extends SQLBuilder {
    */
   private BooleanExpression getColumnFilterValuesCondition(ColumnFilter columnFilter, Expression<?> field) throws AWException {
     List<Expression> values = new ArrayList<>();
+    List<BooleanExpression> conditions = new ArrayList<>();
+    boolean date = columnFilter.getType() == ColumnFilterType.DATE;
     boolean empty = columnFilter.isEmpty();
     for (JsonNode value : columnFilter.getValues() == null ? List.<JsonNode>of() : columnFilter.getValues()) {
       if (value.isNull()) {
         empty = true;
+      } else if (date) {
+        // A date value is a whole day, like the operators: an IN on its dd/MM/yyyy text never matches a date column
+        conditions.add(getDayRange(field, value.asString(), value.asString()));
       } else {
         values.add(getVariableAsExpression(value, getValueType(value)));
       }
     }
 
     // Every value unchecked in the list of values keeps no row
-    if (columnFilter.getValues() != null && values.isEmpty() && !empty) {
+    if (columnFilter.getValues() != null && values.isEmpty() && conditions.isEmpty() && !empty) {
       return Expressions.booleanTemplate("1 = 0");
     }
 
-    List<BooleanExpression> conditions = new ArrayList<>();
     if (!values.isEmpty()) {
       Expression<?> list = values.size() == 1 ? values.get(0) : Expressions.list(values.toArray(new Expression[0]));
       conditions.add(SqlFilterConditions.condition("in", false, field, list));

@@ -25,12 +25,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Keeps the React browser jobs of {@code .gitlab-ci.yml} honest: they run the IT classes listed in {@code TEST_CLASSES}
- * ({@code -Dit.test=}), and a name that is misspelled or that no longer exists would make the job run fewer tests (or none)
- * without failing. Every class listed there must have its source in this application.
+ * Keeps the browser jobs of {@code .gitlab-ci.yml} honest: the jobs that run the IT classes listed in {@code TEST_CLASSES}
+ * ({@code -Dit.test=}) must run a browser suite of one of the two engines, and a class name that is misspelled or that no
+ * longer exists would make the job run fewer tests (or none) without failing. Every class listed there must have its source
+ * in the test application of the engine of the job: {@code awe-tests/awe-boot-react} for the React jobs, {@code
+ * awe-tests/awe-boot} for the AngularJS ones.
  *
- * <p>Only the React jobs (the ones that extend {@code .react-testing}) list classes today: the AngularJS jobs select by tag
- * ({@code TEST_TAGS}). A job that lists {@code TEST_CLASSES} without being a React job fails the check with its own
+ * <p>A job that lists {@code TEST_CLASSES} without running a browser suite of a known engine fails the check with its own
  * message, so it is not mistaken for a missing class.</p>
  *
  * <p>It is a unit test over the sources, so it runs with the unit tests and does not need a browser. When the module is
@@ -48,6 +49,9 @@ class CiBrowserClassesGuardTest {
   private static final String QUARANTINE_TEMPLATE = ".quarantine-testing";
   private static final Pattern QUARANTINE_JOB = Pattern.compile("(?:E2E|Selenium) quarantine · .*+");
   private static final Path ANGULAR_TESTS = BASEDIR.resolve("../awe-boot/src/test/java/com/almis/awe/test/selenium").normalize();
+  private static final String REACT_APP_MODULE = "awe-tests/awe-boot-react";
+  private static final String REACT_TARGET_SUFFIX = "-react";
+  private static final String ANGULAR_TARGET_SUFFIX = "-angularjs";
   private static final String CHAIN_RETRY_TEMPLATE = ".chain-retry";
   private static final String SONAR_JOB = "Analysis · Sonar";
   private static final String FIREFOX_CACHE_JOB = "Build · Firefox cache";
@@ -69,38 +73,101 @@ class CiBrowserClassesGuardTest {
   private static final Pattern TEST_CLASSES = Pattern.compile("^[ \\t]*+(?:-[ \\t]*+)?TEST_CLASSES:[ \\t]*+([^\\s#]++)", Pattern.MULTILINE);
 
   @Test
-  void shouldListClassesOnlyInReactJobs() throws IOException {
+  void shouldRunTheListedClassesInTheBrowserSuiteOfTheirEngine() throws IOException {
     assumeTrue(Files.isRegularFile(PIPELINE), PIPELINE + " is not reachable from this module: CI classes check skipped");
 
-    Map<String, String> allJobs = jobs(Files.readString(PIPELINE));
-    Map<String, String> jobsWithClasses = allJobs.entrySet().stream()
-      .filter(job -> TEST_CLASSES.matcher(job.getValue()).find())
-      .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> first, LinkedHashMap::new));
-    assertThat(jobsWithClasses).as("Jobs of %s that list TEST_CLASSES", PIPELINE).isNotEmpty();
-
-    List<String> notReact = jobsWithClasses.entrySet().stream()
-      .filter(job -> !allExtends(allJobs, job.getKey()).contains(REACT_TEMPLATE))
-      .map(Map.Entry::getKey)
-      .toList();
-    assertThat(notReact)
-      .as("Jobs that list TEST_CLASSES without extending %s: only the React jobs run classes of this application,"
-        + " the AngularJS jobs select by tag. Extend the template or extend this guard", REACT_TEMPLATE)
+    String pipeline = Files.readString(PIPELINE);
+    assertThat(listedClasses(pipeline)).as("Classes listed in the TEST_CLASSES of %s", PIPELINE).isNotEmpty();
+    assertThat(classSelectionProblems(pipeline))
+      .as("Jobs of %s that list TEST_CLASSES", PIPELINE)
       .isEmpty();
   }
 
   @Test
-  void shouldHaveASourceForEveryClassThatTheReactBrowserJobsRun() throws IOException {
-    assumeTrue(Files.isRegularFile(PIPELINE), PIPELINE + " is not reachable from this module: CI classes check skipped");
+  void shouldReportAJobThatMixesTheTwoEngineSignals() {
+    String pipeline = """
+      .playwright-angularjs-chromium:
+        extends: .playwright-chromium-testing
+        variables:
+          TARGET: chromium-angularjs
+      E2E · AngularJS · Chromium · CRUD · Matrix:
+        extends:
+          - .playwright-angularjs-chromium
+          - .react-testing
+        variables:
+          TEST_CLASSES: MatrixTestsIT
+      """;
 
-    Set<String> listed = listedClasses(Files.readString(PIPELINE));
-    assertThat(listed).as("Classes listed in the TEST_CLASSES of %s", PIPELINE).isNotEmpty();
+    assertThat(classSelectionProblems(pipeline)).singleElement().asString()
+      .contains("mixes the React and AngularJS engine signals");
+  }
 
-    List<String> missing = listed.stream()
-      .filter(name -> !Files.isRegularFile(SELENIUM_TESTS.resolve(name + ".java")))
-      .toList();
-    assertThat(missing)
-      .as("Classes of TEST_CLASSES without a source in %s (a misspelled or removed class is silently not run)", SELENIUM_TESTS)
+  @Test
+  void shouldRunEveryClassOfTheCrudTagGroupOnceInTheSplitCrudJobs() throws IOException {
+    assumeTrue(Files.isRegularFile(PIPELINE), PIPELINE + " is not reachable from this module: CI CRUD split check skipped");
+    assumeTrue(Files.isDirectory(ANGULAR_TESTS), ANGULAR_TESTS + " is not reachable from this module: CI CRUD split check skipped");
+
+    String pipeline = Files.readString(PIPELINE);
+
+    assertThat(crudTaggedClasses(ANGULAR_TESTS)).as("Classes tagged CRUDCriteriaMatrixIT in awe-boot").isNotEmpty();
+    assertThat(crudTaggedClasses(SELENIUM_TESTS)).as("Classes tagged CRUDCriteriaMatrixIT in awe-boot-react").isNotEmpty();
+    assertThat(crudSplitProblems(pipeline))
+      .as("The Chromium CRUD jobs of each engine must run every class tagged CRUDCriteriaMatrixIT exactly once")
       .isEmpty();
+  }
+
+  @Test
+  void shouldReportAJobThatListsClassesWithoutRunningABrowserSuiteOfAKnownEngine() {
+    String pipeline = """
+      .playwright-angularjs-chromium:
+        extends: .playwright-chromium-testing
+        variables:
+          TARGET: chromium-angularjs
+      Not a browser job:
+        variables:
+          TEST_CLASSES: ATestsIT
+      AngularJS class job:
+        extends: .playwright-angularjs-chromium
+        variables:
+          TEST_CLASSES: MatrixTestsIT
+      React job by target only:
+        extends: .playwright-chromium-testing
+        variables:
+          TARGET: chromium-react
+          TEST_CLASSES: MatrixTestsIT
+      """;
+
+    assertThat(classSelectionProblems(pipeline))
+      .as("A job that lists TEST_CLASSES must run a browser suite of a known engine, by TARGET or by template")
+      .singleElement().asString()
+      .startsWith("Not a browser job lists TEST_CLASSES without running a browser suite of a known engine");
+  }
+
+  @Test
+  void shouldReportAClassWithoutASourceInTheTestApplicationOfItsEngine() {
+    String pipeline = """
+      .playwright-angularjs-chromium:
+        extends: .playwright-chromium-testing
+        variables:
+          TARGET: chromium-angularjs
+      E2E · AngularJS · Chromium · CRUD · Matrix:
+        extends: .playwright-angularjs-chromium
+        variables:
+          TEST_CLASSES: MatricesTestsIT
+      E2E · React · Chromium · CRUD · Matrix:
+        extends:
+          - .playwright-chromium-testing
+          - .react-testing
+        variables:
+          TARGET: chromium-react
+          TEST_CLASSES: MatrixTestsIT,MatricesTestsIT
+      """;
+
+    assertThat(classSelectionProblems(pipeline)).hasSize(2)
+      .anyMatch(problem -> problem.startsWith("E2E · AngularJS · Chromium · CRUD · Matrix lists classes of TEST_CLASSES"
+        + " without a source in " + ANGULAR_TESTS) && problem.contains("MatricesTestsIT"))
+      .anyMatch(problem -> problem.startsWith("E2E · React · Chromium · CRUD · Matrix lists classes of TEST_CLASSES"
+        + " without a source in " + SELENIUM_TESTS) && problem.contains("MatricesTestsIT"));
   }
 
   @Test
@@ -341,7 +408,7 @@ class CiBrowserClassesGuardTest {
 
     String pipeline = Files.readString(PIPELINE);
 
-    assertThat(browserJobs(pipeline)).as("Browser jobs of %s", PIPELINE).hasSize(28);
+    assertThat(browserJobs(pipeline)).as("Browser jobs of %s", PIPELINE).hasSize(30);
     assertThat(browserJobProblems(pipeline)).isEmpty();
   }
 
@@ -1034,8 +1101,63 @@ class CiBrowserClassesGuardTest {
   }
 
   private static Set<String> listedClasses(String pipeline) {
-    Set<String> classes = new TreeSet<>();
-    Matcher matcher = TEST_CLASSES.matcher(pipeline);
+    return new TreeSet<>(classesIn(pipeline));
+  }
+
+  /**
+   * The classes tagged {@code CRUDCriteriaMatrixIT} in a test application: the CRUD suite of its engine
+   */
+  private static Set<String> crudTaggedClasses(Path sources) {
+    try (Stream<Path> files = Files.list(sources)) {
+      return files.filter(file -> file.getFileName().toString().endsWith("IT.java"))
+        .filter(file -> read(file).contains("@Tag(\"CRUDCriteriaMatrixIT\")"))
+        .map(file -> file.getFileName().toString().replace(".java", ""))
+        .collect(Collectors.toCollection(TreeSet::new));
+    } catch (IOException exception) {
+      throw new UncheckedIOException(exception);
+    }
+  }
+
+  /**
+   * The Chromium CRUD jobs that the pipeline splits by class ("E2E · <engine> · Chromium · CRUD · <part>") must run every
+   * class tagged CRUDCriteriaMatrixIT of their engine exactly once: a class left out would silently lose its browser coverage,
+   * and one run by two jobs would spend the time twice
+   */
+  private static List<String> crudSplitProblems(String pipeline) {
+    List<String> problems = new ArrayList<>();
+    Map<String, String> jobs = jobs(pipeline);
+    for (String engine : List.of("AngularJS", "React")) {
+      Path sources = "AngularJS".equals(engine) ? ANGULAR_TESTS : SELENIUM_TESTS;
+      Set<String> expected = crudTaggedClasses(sources);
+      Set<String> covered = new TreeSet<>();
+      jobs.forEach((name, job) -> {
+        if (!name.startsWith("E2E · " + engine + " · Chromium · CRUD · ")) {
+          return;
+        }
+        for (String className : classesIn(job)) {
+          if (!covered.add(className)) {
+            problems.add(name + " runs " + className + " a second time: every class of the CRUD suite belongs to one job");
+          }
+        }
+      });
+      Set<String> missing = new TreeSet<>(expected);
+      missing.removeAll(covered);
+      Set<String> extra = new TreeSet<>(covered);
+      extra.removeAll(expected);
+      if (!missing.isEmpty()) {
+        problems.add("The Chromium CRUD jobs of " + engine + " do not run: " + String.join(", ", missing));
+      }
+      if (!extra.isEmpty()) {
+        problems.add("The Chromium CRUD jobs of " + engine + " run classes outside the CRUDCriteriaMatrixIT tag: "
+          + String.join(", ", extra));
+      }
+    }
+    return problems;
+  }
+
+  private static List<String> classesIn(String job) {
+    List<String> classes = new ArrayList<>();
+    Matcher matcher = TEST_CLASSES.matcher(job);
     while (matcher.find()) {
       for (String name : matcher.group(1).split(",")) {
         String clean = name.replaceAll("[\"']", "").trim();
@@ -1045,5 +1167,50 @@ class CiBrowserClassesGuardTest {
       }
     }
     return classes;
+  }
+
+  /**
+   * The jobs that list {@code TEST_CLASSES} must run a browser suite of one of the two engines: the effective TARGET of the
+   * job ends in {@code -react} or {@code -angularjs}, or it extends {@code .react-testing} (or points IT_APP_MODULE at the
+   * React application, as the quarantine jobs do). Every class that such a job lists must have its source in the test
+   * application of that engine: {@code awe-tests/awe-boot-react} for the React jobs, {@code awe-tests/awe-boot} for the
+   * AngularJS ones. A misspelled or removed class would make the job run fewer tests (or none) without failing, and a job
+   * that lists classes without running a browser suite of a known engine is reported with its own message.
+   */
+  private static List<String> classSelectionProblems(String pipeline) {
+    List<String> problems = new ArrayList<>();
+    Map<String, String> jobs = jobs(pipeline);
+    jobs.forEach((name, job) -> {
+      List<String> classes = classesIn(job);
+      if (classes.isEmpty()) {
+        return;
+      }
+      Set<String> templates = allExtends(jobs, name);
+      Optional<String> target = effective(jobs, name, TARGET);
+      boolean react = templates.contains(REACT_TEMPLATE)
+        || effective(jobs, name, IT_APP_MODULE).filter(REACT_APP_MODULE::equals).isPresent()
+        || target.filter(value -> value.endsWith(REACT_TARGET_SUFFIX)).isPresent();
+      boolean angularjs = target.filter(value -> value.endsWith(ANGULAR_TARGET_SUFFIX)).isPresent();
+      if (react && angularjs) {
+        problems.add(name + " mixes the React and AngularJS engine signals (a React template or IT_APP_MODULE with a "
+          + ANGULAR_TARGET_SUFFIX + " TARGET): the class list cannot be checked against either application");
+        return;
+      }
+      if (!react && !angularjs) {
+        problems.add(name + " lists TEST_CLASSES without running a browser suite of a known engine (no TARGET ending in "
+          + REACT_TARGET_SUFFIX + " or " + ANGULAR_TARGET_SUFFIX + ", no " + REACT_TEMPLATE + " and no " + REACT_APP_MODULE
+          + "): extend the template of a browser suite of one of the two engines, or drop the classes");
+        return;
+      }
+      Path sources = react ? SELENIUM_TESTS : ANGULAR_TESTS;
+      List<String> missing = classes.stream()
+        .filter(className -> !Files.isRegularFile(sources.resolve(className + ".java")))
+        .toList();
+      if (!missing.isEmpty()) {
+        problems.add(name + " lists classes of TEST_CLASSES without a source in " + sources + " (a misspelled or removed"
+          + " class is silently not run): " + String.join(", ", missing));
+      }
+    });
+    return problems;
   }
 }

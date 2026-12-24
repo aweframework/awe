@@ -7,7 +7,7 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-modules</artifactId>
-    <version>5.0.5</version>
+    <version>5.0.6</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
@@ -21,7 +21,6 @@
     <performancetest.host>localhost</performancetest.host>
     <performancetest.port>18080</performancetest.port>
     <performancetest.path/>
-    <skip.delombok>false</skip.delombok>
   </properties>
 
   <dependencies>

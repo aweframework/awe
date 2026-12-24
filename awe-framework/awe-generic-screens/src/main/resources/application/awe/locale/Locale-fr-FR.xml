@@ -464,6 +464,7 @@
   <locale name="ENUM_SECURITY_AUDIT_TOTP_ENROLLMENT" value="Enrôlement du second facteur"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_RESET" value="Réinitialisation du second facteur"/>
   <locale name="ENUM_SECURITY_AUDIT_TOTP_VERIFICATION" value="Vérification du second facteur"/>
+  <locale name="ENUM_SECURITY_AUDIT_USER_UPDATED" value="Utilisateur modifié"/>
   <locale name="ENUM_STATE_ACTIVE" value="Actif"/>
   <locale name="ENUM_STATE_INACTIVE" value="Inactif"/>
   <locale name="ENUM_STATUS_ERROR" value="Erreur"/>
@@ -544,6 +545,8 @@
   <locale name="ERROR_MESSAGE_GRID_LAYOUT_TOO_LARGE" value="La disposition de la grille comporte trop de colonnes pour être enregistrée"/>
   <locale name="ERROR_TITLE_PREDEFINED_PROFILE" value="Profil prédéfini"/>
   <locale name="ERROR_MESSAGE_PREDEFINED_PROFILE" value="Le profil prédéfini {0} ne peut être ni modifié ni supprimé. Dupliquez-le et modifiez la copie."/>
+  <locale name="ERROR_TITLE_USER_REQUIRED_DATA" value="Données de l'utilisateur manquantes"/>
+  <locale name="ERROR_MESSAGE_USER_REQUIRED_DATA" value="Le statut, le profil, le nom et la langue de l'utilisateur sont obligatoires. L'utilisateur n'a pas été modifié."/>
   <locale name="ERROR_TITLE_DUPLICATE_PROFILE" value="Dupliquer le profil"/>
   <locale name="ERROR_MESSAGE_DUPLICATE_PROFILE" value="Sélectionnez le profil à dupliquer"/>
   <locale name="ERROR_TITLE_INVALID_SAVED_SEARCH" value="Recherche enregistrée invalide"/>

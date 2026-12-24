@@ -1,3 +1,18 @@
+# Release notes for AWE 4.13.2
+*23/12/2026*
+ 
+✨ Features:
+- feat(ci): replace the unreleased changelog draft at release time (4.x). [MR #1330](https://gitlab.com/aweframework/awe/-/merge_requests/1330) (Pablo Vidal Otero)
+- feat(awe-testing): add selectRowContents to select a grid row without toggling it (4.x). [MR #1327](https://gitlab.com/aweframework/awe/-/merge_requests/1327) (Pablo Javier García Mora)
+- feat(email): email server port, TLS/SSL and OAuth2 (XOAUTH2) authentication [4.x]. [MR #1295](https://gitlab.com/aweframework/awe/-/merge_requests/1295) (Pablo Vidal Otero)
+
+🐛 Bug fixes:
+- **[HAS IMPACTS]** fix(awe-framework): a favourite follows the access restrictions of its menu group (4.x). [MR #1495](https://gitlab.com/aweframework/awe/-/merge_requests/1495) (Pablo Vidal Otero)
+- fix(awe-testing): tolerate a repainted input in checkCriterionContents (#969). [MR #1316](https://gitlab.com/aweframework/awe/-/merge_requests/1316) (Pablo Javier García Mora)
+- fix(numeric): make NumericService thread safe (#950). [MR #1297](https://gitlab.com/aweframework/awe/-/merge_requests/1297) (Pablo Vidal Otero)
+- fix(deps): update guava to 33.7.2-jre [security]. [MR #1237](https://gitlab.com/aweframework/awe/-/merge_requests/1237) (Pablo Javier García Mora)
+- **[HAS IMPACTS]** fix(security): require a session to change a password and drop credentials from user information (#852). [MR #917](https://gitlab.com/aweframework/awe/-/merge_requests/917) (Pablo Javier García Mora)
+
 # Release notes for AWE 4.13.1
 *09/10/2026*
  

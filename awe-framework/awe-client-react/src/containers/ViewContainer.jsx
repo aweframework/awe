@@ -38,7 +38,9 @@ function ViewContainer() {
   const settings = useSelector(selectSettings);
   const view = useView(VIEW);
   const hasSubView = Boolean(useOutlet());
-  const screenReloadToken = location.state?.screenReloadToken;
+  // A reload reloads only the deepest view, as AngularJS does: loading the base again would unmount the sub screen
+  // while it loads and load it twice, running its initial loads twice (#1068)
+  const screenReloadToken = hasSubView ? undefined : location.state?.screenReloadToken;
   useDocumentTitle(view.loading ? null : translateLabel(view.title, t), 0);
 
   const changeLanguage = useCallback((language) => {

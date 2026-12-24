@@ -82,6 +82,7 @@ petición salvo que se indique un valor.
 | `PASSWORD_CHANGE` | El usuario cambia la contraseña en las pantallas de cambio de contraseña | `SUCCESS`; `FAILURE`, `BAD_CREDENTIALS` (contraseña actual incorrecta) | `WEB` |
 | `PASSWORD_CHANGE` | El usuario sustituye una contraseña caducada desde el inicio de sesión | `SUCCESS`, `CREDENTIALS_EXPIRED` | `WEB` |
 | `PASSWORD_RESET` | Un administrador establece una contraseña nueva en la pantalla de usuarios | `SUCCESS`, `ADMINISTRATOR` | `WEB` |
+| `USER_UPDATED` | Un administrador modifica los datos de un usuario en la pantalla de usuarios (`UsrUpd`): estado, perfil, nombre, correo, idioma, tema, pantalla inicial, restricción, servidor de correo o impresoras. No se registra nada si ningún campo cambia; el bloqueo y el restablecimiento de contraseña tienen sus propios eventos y no son campos | `SUCCESS`, `ADMINISTRATOR` (detalle: `administrator: <usuario>; fields: <nombres>`, por ejemplo `administrator: admin; fields: status, profile, email`; los nombres de los campos cambiados, nunca sus valores) | `WEB` |
 | `TOTP_ENROLLMENT` | Se genera y guarda un secreto de segundo factor | `SUCCESS`; `FAILURE` con `FORBIDDEN` (una sesión pendiente de su código TOTP intenta rotar el secreto) o `ERROR` (no se pudo guardar el secreto) | `WEB` |
 | `TOTP_VERIFICATION` | El usuario introduce el código TOTP tras iniciar sesión | `SUCCESS`; `FAILURE`, `INVALID_CODE` | `WEB` |
 | `TOTP_RESET` | El usuario desactiva el segundo factor, o un administrador lo restablece | `SUCCESS` (sin causa, o `ADMINISTRATOR`) | `WEB` |

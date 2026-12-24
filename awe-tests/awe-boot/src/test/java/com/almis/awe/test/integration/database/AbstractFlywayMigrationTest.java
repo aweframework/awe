@@ -391,7 +391,7 @@ public abstract class AbstractFlywayMigrationTest extends AbstractSpringAppInteg
    *
    * @param version Migration version
    */
-  private void applyAgain(String version) throws SQLException {
+  protected void applyAgain(String version) throws SQLException {
     try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
       String quote = connection.getMetaData().getIdentifierQuoteString();
       statement.executeUpdate("DELETE FROM " + quote + "flyway_schema_AWE" + quote + " WHERE " + quote + "version"

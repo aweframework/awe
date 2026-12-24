@@ -1,5 +1,6 @@
 package com.almis.awe.test.integration.controller;
 
+import com.almis.awe.model.component.PrototypeRequestBeanHolder;
 import com.almis.awe.model.dto.FileData;
 import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.test.integration.AbstractSpringAppIntegrationTest;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -48,6 +50,9 @@ class PrintScreenActionTest extends AbstractSpringAppIntegrationTest {
   // The image the clients draw from the chart (SVG) and send with the print data
   private static final String CHART_IMAGE = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"200\">"
     + "<polyline points=\"0,150 100,80 200,120 300,40 400,90\" fill=\"none\" stroke=\"#0080FF\"/></svg>";
+
+  @Autowired
+  private PrototypeRequestBeanHolder prototypeRequestBeanHolder;
 
   /**
    * Each format the print dialog offers gives one file to download, not empty and with the signature of its format;
@@ -91,6 +96,8 @@ class PrintScreenActionTest extends AbstractSpringAppIntegrationTest {
       }
     }
     assertThat(messages).containsExactly("ok");
+    // The print parameters end with their request: they must not reach the next request of the thread (#1074)
+    assertThat(prototypeRequestBeanHolder.getPendingPropagationSnapshot()).isNull();
     assertThat(files).extracting(file -> file.getFileName().substring(file.getFileName().lastIndexOf('.') + 1))
       .containsExactly("pdf", "xlsx", "docx", "csv", "txt");
 

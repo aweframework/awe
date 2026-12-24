@@ -211,6 +211,7 @@ public class MenuProvider extends ServiceConfig {
    */
   public ServiceData refreshMenu() throws AWException {
     ServiceData serviceData = new ServiceData();
+    // The menu already has the favourites (getMenu), so the option actions apply to them as on the screen load (#1061)
     Menu menu = getMenuWithRestrictions();
 
     // Generate json data with model and controller
@@ -221,11 +222,8 @@ public class MenuProvider extends ServiceConfig {
       throw new AWException(getLocale("ERROR_TITLE_MENU"), getLocale("ERROR_MESSAGE_MENU_NOT_CLONEABLE"), exc);
     }
 
-    // Add favourites (if exists)
-    Menu favouritesMenu = addFavouritesToMenu(menu);
-
     // Store json data as javascript
-    serviceData.addVariable(AweConstants.ACTION_MENU_OPTIONS, new CellData(favouritesMenu.getElementList()));
+    serviceData.addVariable(AweConstants.ACTION_MENU_OPTIONS, new CellData(menu.getElementList()));
 
     // Return service data
     return serviceData;
@@ -246,36 +244,39 @@ public class MenuProvider extends ServiceConfig {
       return newMenu;
     }
 
-    // Add favourites (if exists). A favourite of an option that is no longer in the menu is ignored
+    // Add favourites (if exists). A favourite of an option that is no longer in the menu, or that the menu
+    // does not show, is ignored: a group with only hidden options would open a screen that does not exist
     List<Option> favouriteOptions = favouriteService.getFavourites(user).stream()
       .map(Favourite::getOption)
       .map(menu::getOptionByName)
       .filter(Objects::nonNull)
+      .filter(Option::isVisible)
       .toList();
     if (!favouriteOptions.isEmpty()) {
       // Generate favourite option
       Option favourite = (Option) new Option()
         .setIcon("star")
-        .setName("favourites")
+        .setName(AweConstants.FAVOURITES_OPTION)
         .setLabel("MENU_FAVOURITES");
 
       // Generate favourite separator
       Option separator = (Option) new Option()
         .setSeparator(true)
-        .setName("favourites-separator");
+        .setName(AweConstants.FAVOURITES_SEPARATOR_OPTION);
 
       // Add favourites
       favourite.setElementList(favouriteOptions.stream()
         .map(option -> option.copy()
           .setParent(favourite)
           .setElementList(Collections.emptyList())
-          .setId("favourite-" + option.getName()))
+          .setId(AweConstants.FAVOURITE_ID_PREFIX + option.getName()))
         .toList());
 
       // Update menu
       newMenu.setElementList(Stream.concat(Stream.of(favourite, separator), newMenu.getElementList().stream()
         .filter(o -> !(o instanceof Option option)
-          || !Arrays.asList("favourites", "favourites-separator").contains((option).getName())))
+          || !Arrays.asList(AweConstants.FAVOURITES_OPTION, AweConstants.FAVOURITES_SEPARATOR_OPTION)
+          .contains(option.getName())))
         .toList());
     }
 

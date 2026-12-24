@@ -6,7 +6,7 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-dependencies</artifactId>
-    <version>5.0.5</version>
+    <version>5.0.6</version>
     <relativePath>../awe-dependencies/pom.xml</relativePath>
   </parent>
 
@@ -21,7 +21,6 @@
     <phantomjsdriver.version>1.4.3</phantomjsdriver.version>
     <video-recorder-junit5.version>2.0</video-recorder-junit5.version>
     <sonar.exclusions>src/**</sonar.exclusions>
-    <skip.delombok>false</skip.delombok>
     <!-- API compatibility baseline: last published release whose public/protected API must stay
          compatible. Products (e.g. FMB) compile and subclass against it. Bump it after each release
          that is meant to become the new compatibility reference. Skip locally with -Djapicmp.skip=true. -->

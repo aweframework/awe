@@ -3,7 +3,7 @@ version: "2"
 services:
 
   tempo:
-    image: grafana/tempo:2.10.10@sha256:12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38
+    image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
     container_name: tempo
     command: [ "-config.file=/etc/tempo.yaml" ]
     restart: unless-stopped
@@ -83,6 +83,6 @@ services:
       - ALLOW_EMPTY_PASSWORD=yes
 
   redisinsight:
-    image: redislabs/redisinsight:latest@sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d
+    image: redislabs/redisinsight:latest@sha256:5a3015f1e220c8e3ffe9c4cab0677e118880a885ca584244fcc8c90a74b0e13f
     ports:
       - "5540:5540"

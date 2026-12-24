@@ -49,3 +49,11 @@
   margin: 0;
   list-style: none;
 }
+
+/* Phone: the header buttons wrap instead of overflowing the header (#1064) */
+@media (max-width: 640px) {
+  #page-home ul.navbar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}

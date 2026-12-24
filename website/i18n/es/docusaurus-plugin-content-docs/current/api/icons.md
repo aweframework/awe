@@ -229,6 +229,7 @@ los dos motores y las plantillas del servidor. Cubre todos los nombres de icono 
 | `sort-down`            | `chevron-down`         |
 | `sort-up`              | `chevron-up`           |
 | `spinner`              | `loader-circle`        |
+| `star`                 | `star`                 |
 | `star-o`               | `star`                 |
 | `step-forward`         | `step-forward`         |
 | `stop`                 | `square`               |

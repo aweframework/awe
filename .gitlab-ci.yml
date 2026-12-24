@@ -90,7 +90,9 @@ variables:
   KUBERNETES_PROJECT_ID: wired-armor-229610
   KUBERNETES_CLUSTER_NAME: awe-boot-cluster
   API_URL: "$CI_API_V4_URL/projects/$CI_PROJECT_ID"
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the sonar task.
+  # Shallow clone (20 commits): only the jobs that read history (Analysis · Sonar, Lint · Spotless, MR · Docs warning,
+  # Release · Start through bin/release.sh, which unshallows itself) ask for GIT_DEPTH: "0"
+  GIT_DEPTH: "20"
   # Security config
   DAST_WEBSITE: "https://staging.aweframework.com"
   # The staging deployment of the small runner takes a few minutes to answer: the scan waits for it instead of
@@ -269,7 +271,11 @@ stages:
 # "Selenium · <engine> · <Chrome|Firefox> · <suite>" for the Selenium suites, and "E2E quarantine · <engine> · Chromium" and
 # "Selenium quarantine · <engine> · Chrome" for the quarantine jobs. The engine is AngularJS or React; a name never repeats.
 # The suites: Application (application and integration), CRUD (CRUD, criteria and grids), Regression (regression, websocket
-# and print) and Scheduler (React only: the AngularJS scheduler screens have no browser suite). Each group of suites
+# and print) and Scheduler (React only: the AngularJS scheduler screens have no browser suite). The CRUD suite of the
+# everyday Chromium Playwright pipeline is split in two jobs per engine ("CRUD · Matrix" and "CRUD · Criteria", below):
+# MatrixTestsIT alone is most of the suite, and one slow job would gate "Analysis · Sonar" and the pipeline; the Firefox and
+# Selenium CRUD jobs keep the whole suite in one job (the quarantine jobs run only the tests quarantined out of the suites,
+# as the quarantine configuration below explains). Each group of suites
 # (tool, engine, browser) has a hidden template that sets TARGET (and the rules of the Playwright groups; the Selenium jobs take .rules-selenium from
 # .browser-testing); the job adds the selection (TEST_TAGS or TEST_CLASSES), TEST_PORT and TEST_NAME.
 # Two tools run the same suites and both block the pipeline wherever they run:
@@ -328,6 +334,9 @@ stages:
 # "Docs updated" or "No docs needed because: <reason>" item of the merge request template. Exit code 64 is allowed to fail.
 MR · Docs warning:
   extends: .mr-checks
+  # bin/mr-docs.sh diffs against CI_MERGE_REQUEST_DIFF_BASE_SHA, which a shallow clone does not hold
+  variables:
+    GIT_DEPTH: "0"
   script:
     - bin/mr-docs.sh
   allow_failure:
@@ -413,6 +422,9 @@ Lint · Spotless:
   tags: [ medium ]
   needs: [ ]
   timeout: 10m
+  # spotless.ratchetFrom reads CI_MERGE_REQUEST_DIFF_BASE_SHA, which a shallow clone does not hold
+  variables:
+    GIT_DEPTH: "0"
   script:
     - mvn $MAVEN_CLI_OPTS spotless:check -Dspotless.ratchetFrom=$CI_MERGE_REQUEST_DIFF_BASE_SHA
   rules:
@@ -756,6 +768,13 @@ Build · Maven:
         - develop
       paths:
         - .m2/repository/
+    # The compiled classes of this commit, for "Unit · Java" to reuse (it has needs: Build · Maven, so this cache is
+    # written before it starts). "Unit · Java" skips the main compile of every module when this cache is restored (see its
+    # script). No target/delombok: delombok is off by default (skip.delombok in awe-dependencies) and only the Javadoc reads it
+    - key: unit-classes-${CI_COMMIT_SHA}
+      policy: push
+      paths:
+        - "**/target/classes/"
 
 Build · Website:
   extends: .build-website
@@ -935,13 +954,36 @@ Unit · Java:
   # Untagged, so the GitLab SaaS small runners also take it. With awe-tests/awe-boot it took 17-20 minutes there and gated
   # Analysis · Sonar; the awe-boot tests (about 1,000 Spring tests, 7 minutes) now run in parallel in "Database · HSQL"
   timeout: 30m
+  # A job cache replaces the inherited ones, so the Maven repository and the Playwright browser are declared again (as
+  # .playwright-install does) and the classes compiled by "Build · Maven" are added: "Unit · Java" needs it, so the
+  # unit-classes cache is written before it starts
+  cache:
+    - *cache-maven-repository
+    - key:
+        prefix: playwright-${PLAYWRIGHT_BROWSER}
+        files:
+          - awe-framework/awe-dependencies/pom.xml
+      policy: pull
+      paths:
+        - .playwright-browsers/
+    - key: unit-classes-${CI_COMMIT_SHA}
+      policy: pull
+      paths:
+        - "**/target/classes/"
   script:
     # The Playwright tests must run here: without the browser they fail instead of being skipped as they are on a developer
     # machine, so the coverage that Sonar reads for the adapter is real and cannot stop silently
     # The output of each test class goes to target/surefire-reports/<class>-output.txt (job artifacts), not to the job log:
     # the stack traces the tests print exceeded the 4 MB log limit of the runner and cut the Maven summary
-    - mvn $MAVEN_CLI_OPTS verify $UT_OPTS -pl '!awe-tests/awe-boot' -Djacoco.file.name=jacoco-all-ut.exec -Dawe.test.playwright.required=true
-      -Dmaven.test.redirectTestOutputToFile=true
+    # When the classes of "Build · Maven" were restored from the unit-classes cache, skip the main compile of every module
+    # (a cold cache keeps the full build). Test compilation and surefire still run; delombok is off by default anyway.
+    - |
+      SKIP_COMPILE=""
+      if [ -d awe-framework/awe-model/target/classes ]; then
+        echo "Reusing the classes compiled by Build · Maven: skipping the main compile"
+        SKIP_COMPILE="-Dmaven.main.skip=true"
+      fi
+      mvn $MAVEN_CLI_OPTS verify $UT_OPTS -pl '!awe-tests/awe-boot' -Djacoco.file.name=jacoco-all-ut.exec -Dawe.test.playwright.required=true -Dmaven.test.redirectTestOutputToFile=true $SKIP_COMPILE
   rules: *rules-all-ut
   # Also the compiled classes, for Analysis · Sonar: it analyzes and aggregates the coverage of these very classes instead of
   # compiling the reactor again (JaCoCo matches the execution data by the bytes of each class)
@@ -1151,12 +1193,36 @@ Integration · Keycloak:
       ran=$(( ${tests:-0} - ${skipped:-0} ))
       [ "$ran" -eq "$KEYCLOAK_EXPECTED_TESTS" ] || { echo "Expected $KEYCLOAK_EXPECTED_TESTS Keycloak tests to run, $ran did (is Docker available?)"; exit 1; }
 
+# The npm and Node caches of the AngularJS client: the job installs Node and its npm from nodejs.org and runs "npm ci"
+# on every pipeline (frontend-maven-plugin, awe-dependencies), and with cache: {} none of it survived between runs.
+#   - .npm-angular: npm's download cache (npm_config_cache), keyed by the lock file. "npm ci" still runs (it wipes
+#     node_modules first), so the cache saves the downloads, not the install.
+#   - .m2/repository/com/github/eirslett: the Node and npm tarballs the frontend plugin keeps in the Maven repository;
+#     the version comes from awe-dependencies (node.version, npm.version).
+# Both jobs share the keys: the content is the same, and a key follows the files that change it.
+.angularjs-npm-cache:
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm-angular"
+  cache:
+    - key:
+        prefix: frontend-angular-npm
+        files:
+          - awe-framework/awe-client-angular/package-lock.json
+      paths:
+        - .npm-angular/
+    - key:
+        prefix: frontend-angular-node
+        files:
+          - awe-framework/awe-dependencies/pom.xml
+      paths:
+        - .m2/repository/com/github/eirslett/
+
 Unit · AngularJS:
+  extends: .angularjs-npm-cache
   stage: test
   tags: [ medium ]
   image: registry.gitlab.com/aweframework/docker-tools/browsers-jdk21-node-maven:2.1.0@sha256:cef4060b202e8f2491015b9fb9c570820ec391d79af025decbb0dd06a4dc20c4
   needs: [ ]
-  cache: { }
   # The unit suite alone (the compat guards of styles/ run in "Unit · AngularJS · Compat" below): about 20 s of Jest
   # after the Node install; the limit leaves room for a slow medium runner
   timeout: 15m
@@ -1182,11 +1248,11 @@ Unit · AngularJS:
 # only where a regression of the compat layer matters and nobody waits for the result: develop and master pushes and the
 # "Nightly Firefox" schedule, never a merge request (the test policy of AGENTS.md: styles are checked in review).
 Unit · AngularJS · Compat:
+  extends: .angularjs-npm-cache
   stage: test
   tags: [ medium ]
   image: registry.gitlab.com/aweframework/docker-tools/browsers-jdk21-node-maven:2.1.0@sha256:cef4060b202e8f2491015b9fb9c570820ec391d79af025decbb0dd06a4dc20c4
   needs: [ ]
-  cache: { }
   timeout: 30m
   variables:
     BABEL_ENV: test
@@ -1290,14 +1356,16 @@ Docs · Javadoc check:
     max: 1
     when:
       - runner_system_failure
-  # Untagged, so the GitLab SaaS small runners also take them: there the longest suite (AngularJS CRUD) takes 23-28 minutes,
-  # against 15-20 on the large project runners, and the slower runs were cut by a 30 minute limit
+  # Untagged, so the GitLab SaaS small runners also take them: there the longest suite (AngularJS CRUD · Matrix, the
+  # biggest part of the CRUD job it was split from, which took 23-28 minutes) takes about 20 minutes, against 15-20 on the
+  # large project runners, and the slower runs were cut by a 30 minute limit
   timeout: 45m
   variables:
     # Test application that runs the suites: awe-tests/awe-boot (AngularJS) or awe-tests/awe-boot-react
     IT_APP_MODULE: awe-tests/awe-boot
-    # What the job runs: the JUnit tag group of the job (TEST_TAGS) by default; the React jobs
-    # run the IT classes of the job (TEST_CLASSES) instead
+    # What the job runs: the JUnit tag group of the job (TEST_TAGS) by default; the React jobs and the AngularJS
+    # "CRUD · Matrix" and "CRUD · Criteria" jobs run the IT classes of the job (TEST_CLASSES) instead and set this
+    # selection themselves with -Dit.test=${TEST_CLASSES}
     IT_SELECTION: -Dgroups=${TEST_TAGS}
     # Extra options that choose the automation tool: empty for the Selenium jobs, the Playwright jobs set them
     IT_TOOL_OPTS: ""
@@ -1443,7 +1511,10 @@ Selenium · AngularJS · Chrome · Regression:
 #                             IntegrationTestsIT, ScreenPersonalizationTestsIT  (port 6309 / 6313)
 #   CRUDCriteriaMatrixIT: UserAdminTestsIT (the reference flow of the side-panel admin pattern, React only: the
 #                         admin windows are proven by descriptor and Spring tests), CriteriaTestsIT, ButtonTestsIT,
-#                         DependencyTestsIT, MapTestsIT, MatrixTestsIT                 (port 6310 / 6314)
+#                         DependencyTestsIT, MapTestsIT, MatrixTestsIT                 (port 6310 / 6314; in the Chromium
+#                         Playwright pipeline the suite is split in two jobs: "CRUD · Matrix" (MatrixTestsIT,
+#                         UserAdminTestsIT, port 6339) and "CRUD · Criteria" (CriteriaTestsIT, DependencyTestsIT,
+#                         ButtonTestsIT, MapTestsIT, port 6340), so that MatrixTestsIT does not gate "Analysis · Sonar")
 #   The backend rules (print, scheduler maintains, saved searches, settings, tools) are proven by Spring tests and
 #   keep their browser flow in the React jobs only; the AngularJS jobs run the flows of its own client.
 #   RegressionWebsocketPrintIT: RegressionTestsIT, WebsocketTestsIT, PrintTestsIT, AdvancedSearchTestsIT (port 6311 / 6315)
@@ -1540,8 +1611,9 @@ Selenium · React · Chrome · Scheduler:
 #   - write failure evidence to browser-evidence/ as the Selenium jobs do: the screenshot, page source and console of the
 #     failure, the Playwright trace of the failed test and the page video of a class with a failure. The screen recorder of
 #     the Selenium jobs is off (awe.test.allowed-recording=false): a headless browser has no screen to film.
-# The suite groups, test names and ports follow the Selenium jobs (ports 6317 to 6332 are free, the Selenium jobs use 6301 to
-# 6316). Compare a job with the Selenium job of the same suite through the failsafe summary and the last line of its log.
+# The suite groups, test names and ports follow the Selenium jobs (the Playwright jobs take the free ports 6317 to 6340,
+# the Selenium jobs use 6301 to 6316). Compare a job with the Selenium job of the same suite through the failsafe summary
+# and the last line of its log.
 .playwright-testing:
   extends:
     - .browser-testing
@@ -1585,12 +1657,24 @@ E2E · AngularJS · Chromium · Application:
     TEST_PORT: "6317"
     TEST_NAME: playwright-chromium-application-integration
 
-E2E · AngularJS · Chromium · CRUD:
+# CRUD is split in two jobs (MatrixTestsIT is about 80% of the suite: one slow job would gate "Analysis · Sonar" and the
+# pipeline). Both select their classes with TEST_CLASSES (-Dit.test) instead of the CRUDCriteriaMatrixIT tag, so no test
+# runs twice and none is left out; every other AngularJS Playwright job still selects its suite by tag.
+E2E · AngularJS · Chromium · CRUD · Matrix:
   extends: .playwright-angularjs-chromium
   variables:
-    TEST_TAGS: CRUDCriteriaMatrixIT
-    TEST_PORT: "6318"
-    TEST_NAME: playwright-chromium-crud-criteria-matrix
+    IT_SELECTION: -Dit.test=${TEST_CLASSES}
+    TEST_CLASSES: MatrixTestsIT
+    TEST_PORT: "6337"
+    TEST_NAME: playwright-chromium-angular-crud-matrix
+
+E2E · AngularJS · Chromium · CRUD · Criteria:
+  extends: .playwright-angularjs-chromium
+  variables:
+    IT_SELECTION: -Dit.test=${TEST_CLASSES}
+    TEST_CLASSES: CriteriaTestsIT,ButtonTestsIT,MapTestsIT
+    TEST_PORT: "6338"
+    TEST_NAME: playwright-chromium-angular-crud-criteria
 
 E2E · AngularJS · Chromium · Regression:
   extends: .playwright-angularjs-chromium
@@ -1642,12 +1726,21 @@ E2E · React · Chromium · Application:
     TEST_PORT: "6325"
     TEST_NAME: playwright-react-chromium-application-integration
 
-E2E · React · Chromium · CRUD:
+# CRUD is split in two jobs, like the AngularJS ones above: MatrixTestsIT (with UserAdminTestsIT) versus the criteria,
+# dependency, button and map flows, so that MatrixTestsIT does not gate "Analysis · Sonar" and the pipeline.
+E2E · React · Chromium · CRUD · Matrix:
   extends: .playwright-react-chromium
   variables:
-    TEST_CLASSES: UserAdminTestsIT,CriteriaTestsIT,ButtonTestsIT,DependencyTestsIT,MapTestsIT,MatrixTestsIT
-    TEST_PORT: "6326"
-    TEST_NAME: playwright-react-chromium-crud-criteria-matrix
+    TEST_CLASSES: MatrixTestsIT,UserAdminTestsIT
+    TEST_PORT: "6339"
+    TEST_NAME: playwright-react-chromium-crud-matrix
+
+E2E · React · Chromium · CRUD · Criteria:
+  extends: .playwright-react-chromium
+  variables:
+    TEST_CLASSES: CriteriaTestsIT,DependencyTestsIT,ButtonTestsIT,MapTestsIT
+    TEST_PORT: "6340"
+    TEST_NAME: playwright-react-chromium-crud-criteria
 
 E2E · React · Chromium · Regression:
   extends: .playwright-react-chromium
@@ -1707,7 +1800,8 @@ E2E · React · Firefox · Scheduler:
 # it only searches the sources for the annotation (the application of the job is not even started).
 # Rules: the Playwright job runs where the Chromium Playwright suites of its engine run and the Selenium job where the Selenium
 # suites run. They run with the same tool and browser as the suites that left the test out: a test that is flaky with the other
-# tool is not covered. Ports 6333 to 6336 are free.
+# tool is not covered. They take the free ports 6333 to 6336; the next free ports (6341 and up) are left after the Chromium
+# CRUD jobs of the everyday pipeline (6337 to 6340).
 .quarantine-testing:
   allow_failure: true
   # The report of one run is what is wanted: no job retry and no per-test rerun (it.rerun-count=0), so a flaky test shows
@@ -1814,7 +1908,10 @@ Security · Dependencies:
     - <<: *if-mr-code
     - <<: *if-branches
     - <<: *if-firefox-nightly
-  dependencies: ["Build · Maven"]
+  # The scan reads the poms, the lock files and its own advisory database: it needs no compiled class, so it downloads no
+  # artifact (dependencies: [] against the default download of every artifact of the jobs in needs). needs keeps the scan
+  # behind the build of the merge request
+  dependencies: [ ]
   needs:
     - job: Build · Maven
   variables:
@@ -1828,6 +1925,9 @@ Analysis · Sonar:
   image: registry.gitlab.com/aweframework/docker-tools/sonar:1.0.3@sha256:978f52cd49b10da35d09b304d90493d50c69d78017418485a782a21b124e91cb
   stage: analysis
   timeout: 20m
+  # The Sonar task reads the Git blame of the sources (sonar.scm.use.blame.algorithm), which a shallow clone cannot serve
+  variables:
+    GIT_DEPTH: "0"
   # Some needs are optional: a merge-request pipeline may run Sonar (backend or frontend changed)
   # without running the narrower backend-only or frontend-only job groups.
   needs:
@@ -1898,7 +1998,9 @@ Analysis · Sonar:
       optional: true
     - job: E2E · AngularJS · Chromium · Application
       optional: true
-    - job: E2E · AngularJS · Chromium · CRUD
+    - job: E2E · AngularJS · Chromium · CRUD · Matrix
+      optional: true
+    - job: E2E · AngularJS · Chromium · CRUD · Criteria
       optional: true
     - job: E2E · AngularJS · Chromium · Regression
       optional: true
@@ -1910,7 +2012,9 @@ Analysis · Sonar:
       optional: true
     - job: E2E · React · Chromium · Application
       optional: true
-    - job: E2E · React · Chromium · CRUD
+    - job: E2E · React · Chromium · CRUD · Matrix
+      optional: true
+    - job: E2E · React · Chromium · CRUD · Criteria
       optional: true
     - job: E2E · React · Chromium · Regression
       optional: true
@@ -1989,7 +2093,8 @@ Docs · Javadoc & schemas:
   needs: [ ]
   timeout: 20m
   script:
-    - mvn $MAVEN_CLI_OPTS install site javadoc:aggregate $SKIP_TESTS -Darchetype.test.skip=true -Dskip.javadoc=false -Dskip.main=true -Dskip.frontend=true -Dbuild.environment=production -f awe-framework/pom.xml
+    # -Dskip.delombok=false: the site report documents ${project.build.directory}/delombok, off by default (awe-dependencies)
+    - mvn $MAVEN_CLI_OPTS install site javadoc:aggregate $SKIP_TESTS -Darchetype.test.skip=true -Dskip.delombok=false -Dskip.javadoc=false -Dskip.main=true -Dskip.frontend=true -Dbuild.environment=production -f awe-framework/pom.xml
     # maven-javadoc-plugin 3.12.0 writes the aggregate to target/reports/apidocs (3.5.0 used target/site/apidocs): fail here, not
     # in pages, if a plugin update moves it again
     - test -f awe-framework/target/reports/apidocs/index.html
@@ -2278,8 +2383,10 @@ Deploy · npm:
   interruptible: false
   # Flux (FLUX_TIMEOUT_SECONDS) plus the rollouts (ROLLOUT_TIMEOUT, both at once) plus the clone and the logs
   timeout: 30m
+  # No artifact is read here: the images, the digests and the version travel in the dotenv of Package · Docker images
   needs:
     - job: Build · Maven
+      artifacts: false
     - job: Analysis · Sonar
       artifacts: false
     - job: Package · Docker images

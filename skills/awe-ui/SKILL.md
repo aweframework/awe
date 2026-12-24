@@ -38,7 +38,7 @@ and dark, primary + surface themes, comfortable and compact density) is the sour
 
 | Situation | Action |
 |-----------|--------|
-| Code in an engine before the AWE 5 token file has landed in it | Use only the tokens that exist today (`guides/design-tokens`); do not invent AWE 5 names in engine code |
+| Code in an engine | Use only tokens declared in `awe-framework/awe-design-tokens/tokens.css`, the file both engines load; do not invent names |
 | Design, mock-up or prototype work | Use the AWE 5 tokens of the prototype `tokens.css` |
 | A colour, size or motion value has no token | Propose a component or semantic token; do not hardcode |
 | A product needs another brand colour | A palette name or a hex for primary/surface (the hex generates the scale, AA kept); never override semantic tokens |

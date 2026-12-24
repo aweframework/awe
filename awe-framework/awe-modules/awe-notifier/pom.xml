@@ -6,7 +6,7 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-modules</artifactId>
-    <version>5.0.5</version>
+    <version>5.0.6</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
@@ -16,14 +16,13 @@
 
   <properties>
     <application.acronym>awe-notifier</application.acronym>
-    <skip.delombok>false</skip.delombok>
   </properties>
   <dependencyManagement>
     <dependencies>
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
-        <version>2025.1.4</version>
+        <version>2025.1.6</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

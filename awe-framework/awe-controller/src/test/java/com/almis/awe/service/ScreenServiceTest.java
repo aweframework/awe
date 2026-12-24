@@ -14,9 +14,12 @@ import com.almis.awe.model.component.AweSession;
 import com.almis.awe.model.constant.AweConstants;
 import com.almis.awe.model.dto.CellData;
 import com.almis.awe.model.dto.DataList;
+import com.almis.awe.model.dto.Favourite;
 import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.entities.actions.ClientAction;
+import com.almis.awe.model.entities.actions.ComponentAddress;
 import com.almis.awe.model.entities.menu.Menu;
+import com.almis.awe.model.entities.menu.Option;
 import com.almis.awe.model.entities.screen.Screen;
 import com.almis.awe.model.entities.screen.data.ComponentModel;
 import com.almis.awe.model.entities.screen.data.ScreenComponent;
@@ -31,6 +34,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -57,6 +62,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -152,6 +158,67 @@ class ScreenServiceTest {
     ScreenData screenData = screenService.getScreenData(null, true);
 
     assertNotNull(screenData);
+  }
+
+  /**
+   * A screen brings the state of the favourite button of the header for its own option, unless it is the main frame. The
+   * React client does not send the name of the view (#1075)
+   */
+  @ParameterizedTest
+  @CsvSource({"report, MatTst, 3", ", MatTst, 3", "base, MatTst, 0", "report, , 0"})
+  void screenDataBringsTheFavouriteStateOfItsOption(String view, String option, int expectedActions) throws Exception {
+    FavouriteService favouriteService = new FavouriteService(null, null, null) {
+      @Override
+      public List<Favourite> getFavourites(String user) {
+        return List.of(new Favourite().setOption("testUser".equals(user) ? "MatTst" : "Other"));
+      }
+    };
+    screenService.setFavouriteService(favouriteService);
+    Screen screen = new ScreenBuilder().setId("test-screen").setLabel("Test").build();
+    when(menuService.getMenu()).thenReturn(new Menu());
+    lenient().when(menuService.getAvailableOptionScreen(eq("MatTst"), any(Menu.class))).thenReturn(screen);
+    lenient().when(menuService.getDefaultScreen(any(Menu.class))).thenReturn(screen);
+    when(applicationContext.getBean(AweSession.class)).thenReturn(aweSession);
+    when(applicationContext.getBean(AweRequest.class)).thenReturn(aweRequest);
+    when(aweSession.getUser()).thenReturn("testUser");
+    when(aweSession.isAuthenticated()).thenReturn(true);
+    when(applicationContext.getBean(AweClientTracker.class)).thenReturn(aweClientTracker);
+    when(aweRequest.getParameterList()).thenReturn(JsonNodeFactory.instance.objectNode());
+    lenient().when(aweRequest.getParameterAsString(AweConstants.PARAMETER_VIEW)).thenReturn(view);
+
+    List<ClientAction> actions = screenService.getScreenData(option, false).getActions();
+
+    assertEquals(expectedActions, actions.size());
+    if (expectedActions > 0) {
+      assertEquals(List.of("update-controller", "add-class", "update-controller"), actions.stream().map(ClientAction::getType).toList());
+      // The React client ignores an address without view
+      ComponentAddress button = new ComponentAddress("base", "favourite", null, null);
+      assertEquals(button, actions.get(0).getAddress());
+      assertEquals("#favourite .nav-icon", actions.get(1).getTarget());
+      assertEquals(button, actions.get(2).getAddress());
+    }
+    verifyNoInteractions(maintainService);
+  }
+
+  /**
+   * The menu does not show the favourites of its invisible options, so their screens empty the criterion that shows the
+   * favourite button (#1075)
+   */
+  @Test
+  void screenOfAnInvisibleOptionHidesTheFavouriteButton() throws Exception {
+    screenService.setFavouriteService(mock(FavouriteService.class));
+    Menu menu = new Menu();
+    menu.setElementList(new ArrayList<>(List.of((Option) new Option().setInvisible(true).setName("MatTst"))));
+    prepareScreenRequest();
+    when(menuService.getMenu()).thenReturn(menu);
+    when(menuService.getAvailableOptionScreen("MatTst", menu)).thenReturn(new ScreenBuilder().setId("test-screen").setLabel("Test").build());
+
+    List<ClientAction> actions = screenService.getScreenData("MatTst", false).getActions();
+
+    assertEquals(1, actions.size());
+    assertEquals("select", actions.getFirst().getType());
+    assertEquals(new ComponentAddress("base", "currentOption", null, null), actions.getFirst().getAddress());
+    assertEquals(List.of(), ((CellData) actions.getFirst().getParameters().get("values")).getObjectValue());
   }
 
   private Screen buildDeferredScreen() throws Exception {

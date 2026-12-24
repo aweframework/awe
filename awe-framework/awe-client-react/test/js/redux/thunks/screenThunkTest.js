@@ -1,5 +1,7 @@
 import download from 'downloadjs';
 import * as screenThunks from '../../../../src/redux/thunks/screen';
+import * as componentThunks from '../../../../src/redux/thunks/components';
+import ComponentRegistry from '../../../../src/redux/registry/ComponentRegistry';
 import { ADD_ACTIONS_TOP } from '../../../../src/redux/actions/actions';
 import { navigationActions } from '../../../../src/redux/actions/navigation';
 import ViewRegistry from '../../../../src/redux/registry/ViewRegistry';
@@ -381,6 +383,44 @@ describe('awe-react-client/test/js/redux/thunks/screenThunkTest.js', () => {
       await screenThunks.loadScreen('v', 'op', t)(dispatch, () => ({ settings: { token: 'TOK' } }));
       const addTop = dispatch.mock.calls.map(a => a[0]).find(a => a.type === ADD_ACTIONS_TOP);
       expect(addTop).toBeDefined();
+    });
+
+    it('gives the option of the loaded screen to the currentOption of the base view, which shows the favourite star (#1061)', async () => {
+      const update = jest.spyOn(componentThunks, 'updateModelWithDependencies');
+      jest.spyOn(window, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => ({ structure: {}, messages: [], screen: { option: 'users' }, components: [] })
+      });
+      // The base of a component (its address) is in the registry; the store keeps only its changes
+      ComponentRegistry.register('currentOption', { uid: 'currentOption', address: { view: 'base', component: 'currentOption' } });
+      const state = { settings: { token: 'TOK' }, components: {} };
+
+      await screenThunks.loadScreen('report', 'users', (k) => k)(dispatch, () => state);
+
+      expect(update).toHaveBeenCalledWith({ view: 'base', component: 'currentOption' }, { values: [{ value: 'users', label: 'users', selected: true }] });
+      update.mockRestore();
+      ComponentRegistry.unregister('currentOption');
+    });
+
+    it.each([['base', 1], ['report', 0]])('gives the favourite state only to the button of the base view: a favourite of %s gets %i actions (#1075)', async (view, expected) => {
+      const action = { type: 'update-controller', address: { view: 'base', component: 'favourite' }, parameters: { attribute: 'icon', value: 'star-o' } };
+      const message = { type: 'message' };
+      jest.spyOn(window, 'fetch').mockResolvedValue({
+        ok: true,
+        json: async () => ({ structure: {}, messages: [], screen: { option: 'users' }, components: [], actions: [action, message] })
+      });
+      // The load of the report clears its components: this one is added by the screen loaded
+      const register = jest.spyOn(componentThunks, 'updateViewComponentsWithDependencies').mockImplementation(() => {
+        ComponentRegistry.register('favourite', { uid: 'favourite', address: { view, component: 'favourite' } });
+        return { type: 'TEST' };
+      });
+
+      await screenThunks.loadScreen('report', 'users', (k) => k)(dispatch, () => ({ settings: { token: 'TOK' }, components: {} }));
+
+      const { payload } = dispatch.mock.calls.map(a => a[0]).find(a => a.type === ADD_ACTIONS_TOP);
+      expect(payload).toEqual([...(expected ? [action] : []), message]);
+      register.mockRestore();
+      ComponentRegistry.unregister('favourite');
     });
 
     describe('refused screen data (#935)', () => {

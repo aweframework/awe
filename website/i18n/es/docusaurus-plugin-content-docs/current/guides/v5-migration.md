@@ -80,6 +80,7 @@ Cada fila indica qué notará, qué debe hacer y dónde leer más. «MR» es una
 | Redirecciones del inicio de sesión (#783) | Una petición de navegador sin autenticar se redirige a `Location: /` en lugar de a una URL absoluta. | Nada, salvo que algo analice la URL absoluta: acepte una relativa. Las implementaciones propias de `AuthorizationManager` deben recibir `Supplier<? extends Authentication>`. | [Spring Security 7](#spring-security-7) |
 | Plugins de build (#783) | Su `pom.xml` declara `lombok-maven-plugin` a través de la gestión de plugins de AWE y el build no resuelve su versión; `selenium-server` no tiene versión gestionada. | Declare `maven-antrun-plugin` para delombok (la ejecución `delombok` de AWE) o elimínelo; declare usted mismo la versión de `selenium-server`. | [Java 21 y Spring Boot 4.1](#java-21-and-spring-boot-41) |
 | Transacciones de maintain (#781) | Un maintain que falla ya no deja nada a medias: los maintains lanzados desde servicios Java y `retrieve-data` se unen al maintain exterior, un paso que devuelve `ERROR` deshace el maintain, y un maintain lanzado dentro de un `@Transactional` de la aplicación se une a esa transacción. Un test que lee con su propia conexión JDBC dentro de un test `@Transactional` no ve las filas (o espera a un bloqueo). | Nada para maintains correctos. Si la aplicación depende de confirmaciones parciales, defina `awe.maintain.transaction.enabled=false` o mueva ese trabajo a su propio maintain. En los tests, lea a través de la transacción (`JdbcTemplate`, `TransactionAwareDataSourceProxy`). | [Transacciones de maintain](#maintain-transactions), [Transacciones](../api/maintain-definition.md#transactions) |
+| Botón de favoritos (#1075) | La estrella de favoritos no aparece en las pantallas de una opción de menú `invisible`, y el menú `Favourites` omite esas opciones. El `info-buttons.xml` de AWE ya no llama a una redefinición del target o del servicio `checkFavourites`. Las `actions` de la respuesta de `screen-data` ya no están vacías para un usuario con sesión. | Si tiene su propia copia de `info-buttons.xml`, elimine la dependencia de `checkFavourites` y mantenga los identificadores `favourite` y `currentOption`. Lleve su propia comprobación de favoritos a un bean `FavouriteService`. Los tests y los clientes propios de `screen-data` deben aceptar las nuevas acciones. | [Botón de favoritos](#favourite-button) |
 | Targets de maintain solo de servidor (#886, nuevo) | Una petición de cliente (`/action/maintain`, los endpoints de maintain de ficheros, `/api/maintain`) que lanza uno de los targets del framework que solo lanza Java (por ejemplo `addToFavourites`, `updateUserMode`, `store2faSecret`, `UpdPwdLck`, `UpdCntLog`, `insert-user-subscription`) falla ahora con el error de *acceso denegado*, incluso con sesión. | Lance el target de cliente que lo envuelve (`clickFavourite`, `selectDarkMode`, `toggle-web-subscription`...) o llame al servicio Java. Marque los targets propios que solo lanza Java con `server-only="true"`. | [Targets de maintain solo de servidor](#server-only-maintain-targets), [Targets solo de servidor](../api/maintain-definition.md#server-only-targets) |
 | Consultas solo de servidor (nuevo) | Una petición de cliente (`/action/data`, `/api/data`, `/api/public/data`) que lanza una de las consultas de login del framework (`userDetails`, `userDetailsByEmail`, `userDetailsByProfile`, `checkProfileExists`...) falla ahora con el error de *acceso denegado*, incluso con sesión. | Defina una consulta propia con los campos que necesita el cliente, leyendo el usuario de la sesión. Marque las consultas propias que solo lanza Java con `server-only="true"`. | [Consultas solo de servidor](#server-only-queries), [Consultas server-only](../api/query-definition.md#server-only-queries) |
 | Acceso por pantalla (#914, nuevo) | Una petición de cliente que lanza un target de maintain o una consulta usados por una pantalla del menú (`/action/...`, los endpoints de maintain de ficheros) se rechaza salvo que el usuario de la sesión pueda abrir al menos una de las opciones cuya pantalla lo usa. La API REST (`/api/...`) no se comprueba por acceso a pantalla, solo por los permisos, y responde `403` a una petición rechazada. | Ejecute con `awe.security.authorization.mode=warn`, lea el log y los eventos `ACCESS_DENIED`, corrija pantallas y restricciones y deje después el valor por defecto `enforce`. `off` mantiene el comportamiento de AWE 4. | [Acceso por pantalla](#access-by-screen), [Acceso por pantalla](../security/screen-access.md) |
@@ -252,6 +253,9 @@ La incidencia #769 limpió las dependencias npm de ambos clientes:
 - Las actualizaciones mayores que requieren su propia migración no forman parte de esta limpieza: AngularJS 1.5,
   `angular-ui-router` 0.4, `angular-ui-grid` (la 4.12.7 cambia el punto de entrada del paquete), Highcharts y
   jQuery/Bootstrap (#755, #772), Redux Toolkit 2 (#807) y React 19.
+- **`html-react-parser` 6 trae paquetes solo ESM** al cliente React. Webpack no necesita cambios, pero los tests Jest de
+  una aplicación que lo carguen con jsdom fallan con `Must use import to load ES Module`: añada `domhandler` y
+  `domelementtype` a los paquetes que `transformIgnorePatterns` deja transpilar a Babel.
 
 ### El cliente React carga sus paquetes pesados bajo demanda {#react-on-demand-packages}
 
@@ -275,9 +279,48 @@ splitChunks: {
 }
 ```
 
+Este es el cambio que acelera la primera carga de una aplicación antigua: en una de ellas, pasar a esta configuración
+redujo el CSS y el JavaScript iniciales de 1521 KB a 1134 KB con gzip (un 25 % menos).
+
 Con `chunks: 'all'` los paquetes bajo demanda vuelven a `commons.js`, que cargan todas las páginas. Con el `name: "main"`
 global van todos a un único chunk `main.js`, así que el primer gráfico descarga también los mapas y los editores. Los
 widgets pesados de la propia aplicación se pueden cargar igual (consulte [widgets React propios](custom-widgets-react.md#3-register-the-component)).
+
+### La página de React se construye con AwePagePlugin {#react-page-plugin}
+
+La issue #1072 quita `html-webpack-plugin` de las dependencias de `awe-react-client`: está obsoleto y trae un `domutils`
+antiguo con avisos de seguridad altos en npm. En su lugar, `AwePagePlugin`, que forma parte del cliente, escribe la página
+(`templates/index.html`) con los mismos enlaces. En el `webpack.config.js` de la aplicación:
+
+```js
+// Antes
+const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ThymeLeafPlugin = require('awe-react-client/plugins/thymeleaf-plugin');
+
+new HtmlWebpackPlugin({
+  template: require.resolve('awe-react-client/template.html'),
+  filename: '../templates/index.html',
+  inject: "body",
+  publicPath: './'
+}),
+new ThymeLeafPlugin({ htmlWebpackPlugin: HtmlWebpackPlugin }),
+
+// Después
+const AwePagePlugin = require('awe-react-client/plugins/awe-page-plugin');
+
+new AwePagePlugin(),
+```
+
+Después, quita `html-webpack-plugin` y `html-webpack-plugin-inject-thyme-leaf-tags` de su `package.json`.
+
+| La aplicación | Tras la actualización |
+|---|---|
+| Declara `html-webpack-plugin` en su `package.json` y no cambia nada | Funciona como antes, y conserva los avisos de seguridad. `thymeleaf-plugin` está obsoleto |
+| Usa `html-webpack-plugin` sin declararlo | El build falla con `Cannot find module 'html-webpack-plugin'`: pasa a `AwePagePlugin` o decláralo |
+| Tiene su propia plantilla de página | `new AwePagePlugin({template: path.resolve(__dirname, 'src/page.html')})`. La plantilla se copia tal cual, sin las expresiones `<%= %>` de `html-webpack-plugin`, y necesita `</head>` y `</body>` |
+
+La opción `filename` cambia el fichero que se escribe, relativo a la ruta de salida de webpack (`../templates/index.html`
+por defecto). El modo watch (`npm run start:hot-reload`) funciona como antes.
 
 ### El JavaScript de Bootstrap ya no se publica {#bootstrap-javascript-is-no-longer-shipped}
 
@@ -331,8 +374,10 @@ La incidencia #783 lleva AWE 5 a Java 21, Spring Boot 4.1.1 (Spring Framework 7.
   `awe-dependencies` ya no gestiona `selenium-server`.
 - **`lombok-maven-plugin` desaparece.** AWE ejecutaba delombok (las fuentes del Javadoc) con este plugin abandonado.
   Ahora usa la ejecución `delombok` de `maven-antrun-plugin`, gestionada en `awe-dependencies`, con la versión de
-  Lombok del BOM de Spring Boot. La propiedad `skip.delombok` sigue funcionando. Si su `pom.xml` declaraba
-  `lombok-maven-plugin`, declare `maven-antrun-plugin` en su lugar (hereda la ejecución `delombok`) o elimínelo.
+  Lombok del BOM de Spring Boot. La propiedad `skip.delombok` sigue funcionando, y delombok está desactivado por
+  defecto: solo el Javadoc lee las fuentes expandidas, así que se activa con el perfil `test-javadoc` (`-Ptest-javadoc`)
+  o con `-Dskip.delombok=false`. Si su `pom.xml` declaraba `lombok-maven-plugin`, declare `maven-antrun-plugin` en su
+  lugar (hereda la ejecución `delombok`) o elimínelo.
 - **Spring Session con Redis necesita su starter** (#861). Spring Boot 4 movió la autoconfiguración de Spring Session
   a su propio módulo: solo con `spring-session-data-redis` la aplicación arranca sin ningún error, pero las sesiones se
   quedan en cada servidor y se pierden cuando una petición llega a otra instancia. Dependa en su lugar de
@@ -458,6 +503,37 @@ La incidencia #781 ejecuta cada maintain dentro de una transacción de su dataso
 
 Defina `awe.maintain.transaction.enabled=false` para recuperar el comportamiento de AWE 4. Consulte
 [Transacciones](../api/maintain-definition.md#transactions).
+
+### Botón de favoritos {#favourite-button}
+
+La incidencia #1075 envía el estado del botón de favoritos con el `screen-data` de cada pantalla.
+`info-buttons.xml` ya no lanza el maintain `checkFavourites` en cada navegación, que vaciaba la caché de consultas de
+toda la aplicación. El target sigue existiendo, así que una aplicación con su propia copia de `info-buttons.xml` sigue
+funcionando, pero solo obtiene la mejora cuando elimina esta dependencia del botón `favourite`:
+
+```xml
+<dependency>
+  <dependency-element id="currentOption"/>
+  <dependency-action type="server" server-action="maintain-silent" target-action="checkFavourites" silent="true"/>
+</dependency>
+```
+
+Mantenga `favourite` como identificador del botón y `currentOption` como el del criterio oculto que lo muestra: el estado
+se les envía a ellos. Las pantallas de una opción de menú `invisible` ya no muestran el botón, y el menú `Favourites`
+omite esas opciones.
+
+Otros efectos en una aplicación existente:
+
+- **Los favoritos ya guardados** de una opción `invisible` siguen en `AweUsrFav`, pero ya no aparecen en el menú.
+- **Los favoritos siguen a su opción**: un favorito solo está disponible mientras lo está su opción, con las restricciones
+  de acceso de sus grupos de menú, y el menú `Favourites` no aparece sin ningún favorito disponible.
+- **`checkFavourites` propio**: AWE ya no lanza el target ni su servicio. El estado sale de
+  `FavouriteService.checkFavourites(user, option)`, así que defina su propio bean `FavouriteService` para cambiarlo.
+- **Clientes y tests de `screen-data`**: las `actions` de una pantalla con etiqueta incluyen `update-controller` y
+  `add-class` o `remove-class` para el botón, o `select` sobre `currentOption` cuando la opción es `invisible`. Un
+  cliente debe ignorar las acciones de componentes que no tiene.
+- **`currentOption` usado para otra cosa**: este criterio del marco principal queda vacío en las pantallas de una opción
+  `invisible`.
 
 ### Targets de maintain solo de servidor {#server-only-maintain-targets}
 
@@ -1500,6 +1576,7 @@ Copie esta lista a la incidencia de su actualización y márquela a medida que a
 - [ ] Own `logback-spring.xml` no longer declares the `applicationName` conversion rule
 - [ ] Maintains that relied on partial commits were reviewed, or `awe.maintain.transaction.enabled=false` is set
 - [ ] No client code, screen or REST client of the application launches a framework target that is now `server-only`; own Java-only targets are marked `server-only="true"`
+- [ ] Una copia propia de `info-buttons.xml` ya no lanza `checkFavourites` (consulte [Botón de favoritos](#favourite-button))
 - [ ] Se ejecutó con `awe.security.authorization.mode=warn`, se revisaron los eventos `ACCESS_DENIED` y la aplicación usa `enforce` (o `off` a propósito)
 - [ ] `AweOpeRol` y `HISAweOpeRol` existen (Flyway `AWE_V1.6.0` o scripts propios), y un `UserDAO` propio sobrescribe `supportsAdditionalProfiles`, `findAdditionalProfiles` y `findProfileId` si la aplicación usa perfiles adicionales
 - [ ] `AweProPer` existe, los perfiles distintos del administrador que gestionan usuarios o perfiles tienen en ella sus permisos (`users.*`, `profiles.*`...), se revisaron los rechazos `PERMISSION` de una ejecución con `warn` y un `UserDAO` propio sobrescribe `findPermissions` y `findAllPermissions`
@@ -1530,6 +1607,7 @@ Copie esta lista a la incidencia de su actualización y márquela a medida que a
 - [ ] Las opciones de menú propias que abren las pantallas deprecadas `ScrAccRes`, `menu-access` o `screen-access` apuntan a `access-admin`
 - [ ] Se quitaron `server.compression.*` y `spring.web.resources.chain.compressed` de `application.properties` (o la lista propia incluye `text/javascript` e `image/svg+xml`), y el `webpack.prod.js` de React tiene las entradas `CompressionPlugin` del arquetipo
 - [ ] The `splitChunks` of the React `webpack.dev.js` and `webpack.prod.js` have no global `name: "main"` and the `commons` cache group uses `chunks: 'initial'`, as the archetype does
+- [ ] The React `webpack.config.js` builds the page with `AwePagePlugin`, and `package.json` no longer declares `html-webpack-plugin` nor `html-webpack-plugin-inject-thyme-leaf-tags`
 - [ ] Las opciones de menú, perfiles, restricciones y pruebas de navegador propias ya no nombran las pantallas antiguas del planificador (`scheduler-tasks`, `scheduler-management`, `scheduler-runs`, `scheduler-servers`, `scheduler-calendars`...)
 - [ ] Las acciones, pantallas y pruebas propias ya no lanzan los targets eliminados del planificador (`NewSchedulerTask`, `UpdateSchedulerTask`, `SchSrvLst`...; consulte [Rediseño del planificador](#scheduler-redesign))
 - [ ] Las opciones de menú, perfiles y restricciones propios ya no nombran las pantallas eliminadas del módulo developer (`path-manager`, `new-local`; consulte [Rediseño del módulo developer](#developer-redesign))

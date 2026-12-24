@@ -813,6 +813,14 @@ Desactívela solo si una aplicación depende de estas confirmaciones parciales, 
 conservar las filas de un maintain anidado aunque el exterior falle. En ese caso, es preferible mover ese trabajo a su
 propio maintain, lanzado después del exterior.
 
+Un servicio Java cuyo maintain anidado depende de filas que el maintain exterior aún no ha confirmado debe lanzarlo con
+`MaintainService.launchNestedMaintain(maintainId, parameters)`. Con `launchPrivateMaintain` el maintain anidado
+esperaría, en su propia conexión, a los bloqueos del exterior y la petición no terminaría nunca. `launchNestedMaintain`
+usa siempre la conexión del maintain exterior, sea cual sea el valor de la propiedad: el maintain exterior confirma o
+deshace ambos, y un `<commit/>` del maintain anidado se ignora cuando las transacciones están desactivadas. Llámelo
+desde el hilo que ejecuta el servicio y deje que sus excepciones se propaguen: con las transacciones desactivadas, el
+maintain exterior confirma las filas ya escritas si el servicio oculta el fallo.
+
 ### Ciclo de vida de la conexión por conector {#connection-lifecycle-by-connector}
 
 Auditoría de cómo obtiene y libera cada conector su conexión (incidencia #781):

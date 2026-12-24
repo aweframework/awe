@@ -45,8 +45,8 @@ public class FavouriteService {
     // Add or remove to favourites
     ServiceData output = maintainService.launchPrivateMaintain(isFavourite ? "removeFromFavourites" : "addToFavourites", parameters);
 
-    // Call check favourites and retrieve the client action list
-    output.setClientActionList(checkFavourites(favouriteList, option).getClientActionList());
+    // The star shows the state after the insert or the delete, not the one of the list read before (#1061)
+    output.setClientActionList(favouriteActions(!isFavourite).getClientActionList());
 
     // Add a refresh menu option
     output.addClientAction(new ClientAction("server")
@@ -76,16 +76,23 @@ public class FavouriteService {
    * @return Service data
    */
   public ServiceData checkFavourites(List<Favourite> favouriteList, String option) {
+    return favouriteActions(isFavourite(favouriteList, option));
+  }
+
+  /**
+   * Client actions that show the favourite button as a favourite or not
+   *
+   * @param isFavourite Whether the option is a favourite
+   * @return Service data
+   */
+  private ServiceData favouriteActions(boolean isFavourite) {
     ServiceData output = new ServiceData();
 
-    // Check if is favourite
-    boolean isFavourite = isFavourite(favouriteList, option);
-
-    // Change icon
+    // Change icon: the Lucide star, filled for a favourite
     output.addClientAction(new ClientAction("update-controller")
       .setSilent(true)
       .addParameter("attribute", "icon")
-      .addParameter("value", isFavourite ? "star" : "star-o")
+      .addParameter("value", isFavourite ? "star awe-icon-solid" : "star-o")
     );
 
     // Add/remove class

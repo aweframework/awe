@@ -199,6 +199,11 @@ public class AweConstants {
   public static final String ACTION_ROWS = "ROWS";
   public static final String ACTION_MORE_VALUES = "MORE_VALUES";
   public static final String ACTION_MENU_OPTIONS = "MENU_OPTIONS";
+
+  // Group of the menu with the favourites of the user, its separator and the prefix of the identifier of each favourite
+  public static final String FAVOURITES_OPTION = "favourites";
+  public static final String FAVOURITES_SEPARATOR_OPTION = "favourites-separator";
+  public static final String FAVOURITE_ID_PREFIX = "favourite-";
   public static final String ACTION_SCREEN_DATA = "SCREEN_DATA";
   public static final String ACTION_FILE_NAME = "FILE_NAME";
   public static final String ACTION_FILE_SIZE = "FILE_SIZE";

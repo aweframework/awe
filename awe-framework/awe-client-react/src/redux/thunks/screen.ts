@@ -1,4 +1,4 @@
-import {updateViewComponentsWithDependencies} from "./components";
+import {updateModelWithDependencies, updateViewComponentsWithDependencies} from "./components";
 import MenuRegistry from "../registry/MenuRegistry";
 import {getBreadcrumbLevels, originOf} from "../../utilities/breadcrumbs";
 import {updateMessages} from "../actions/messages";
@@ -35,7 +35,7 @@ import {produce} from "immer";
 import {getFormValues} from "../selectors/form";
 import {updateSettings} from "../actions/settings";
 import type {Settings} from "../actions/settings";
-import {getAllComponents} from "../selectors/componentSelectors";
+import {getAllComponents, makeGetComponent} from "../selectors/componentSelectors";
 import {ComponentType, getFirstDefinedAndNotNullValue, isCheckbox} from "../../utilities/general";
 import {clearClassChanges} from "../../utilities/classChanges";
 import {pickThemeAppearance} from "../../utilities/themeAppearance";
@@ -210,9 +210,21 @@ export const loadScreen = (view: string, option: string, t: Translate, fresh = f
     const controllers = Object.fromEntries(response.components.map(component => [component.id, component.controller]));
     const structure = rebuildStructureNodes(response.structure, controllers);
     ViewRegistry.setView(view, { ...response.screen, structure: produce(structure, draft => draft), loading: false });
+    // The hidden currentOption of the base view (the favourite star of the header) holds the option of the screen
+    // loaded, as the 4.x client did (#1061)
+    const currentOption = makeGetComponent()(getState(), "currentOption");
+    if (view !== "base" && currentOption.address?.view === "base" && response.screen?.option) {
+      const option = response.screen.option;
+      dispatch(updateModelWithDependencies({ view: "base", component: "currentOption" },
+        { values: [{ value: option, label: option, selected: true }] }));
+    }
     if (response.actions?.length) {
       // Dispatch server-provided actions (e.g. initial messages) after the screen is fully registered.
-      dispatch(addActionsTop(response.actions));
+      // The components are found by their identifier alone: an action for a component of another view (the favourite
+      // button of the header) must not reach one of this screen with the same identifier (#1075)
+      const actions = (response.actions as ClientAction[]).filter(({ address }) => !address?.component || !address.view || address.view === view
+        || makeGetComponent()(getState(), address.component).address?.view === address.view);
+      dispatch(addActionsTop(actions as unknown as ActionItem[]));
     }
 
     if (settings.debug === "INFO" || settings.debug === "DEBUG") {

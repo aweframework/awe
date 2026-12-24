@@ -1,8 +1,7 @@
 const path = require("path");
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const CopyPlugin = require("copy-webpack-plugin");
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const ThymeLeafPlugin = require('awe-react-client/plugins/thymeleaf-plugin');
+const AwePagePlugin = require('awe-react-client/plugins/awe-page-plugin');
 
 module.exports = {
   entry : {
@@ -44,13 +43,7 @@ module.exports = {
   plugins : [ new MiniCssExtractPlugin({
     filename: "css/[name].css"
   }),
-    new HtmlWebpackPlugin({
-      template: require.resolve('awe-react-client/template.html'),
-      filename: '../templates/index.html',
-      inject: "body",
-      publicPath: './'
-    }),
-    new ThymeLeafPlugin({ htmlWebpackPlugin: HtmlWebpackPlugin }),
+    new AwePagePlugin(),
     new CopyPlugin({
       patterns: [
         {from: path.resolve("node_modules/awe-react-client/static")},

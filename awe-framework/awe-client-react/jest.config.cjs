@@ -51,6 +51,7 @@ module.exports = {
     '**/styles/homeLogoTest.{js,jsx}',
     '**/styles/primeReactThemeTest.{js,jsx}',
     '**/packaging/thymeleafPluginTest.{js,jsx}',
+    '**/packaging/awePagePluginTest.{js,jsx}',
     '**/packaging/lucideSpriteTest.{js,jsx}',
     '**/packaging/helpTemplateIconsTest.{js,jsx}',
     '**/redux/thunks/messagesThunkTest.{js,jsx}',
@@ -236,7 +237,7 @@ module.exports = {
   },
   // Allow babel-jest to transpile ESM-only packages inside node_modules
   transformIgnorePatterns: [
-    'node_modules/(?!(quill|lodash-es|parchment|echarts|zrender)/)'
+    'node_modules/(?!(quill|lodash-es|parchment|echarts|zrender|domhandler|domelementtype)/)'
   ],
   testPathIgnorePatterns: [
     '/node_modules/'

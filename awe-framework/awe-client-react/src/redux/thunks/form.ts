@@ -162,8 +162,8 @@ export function filterAction(action: ClientAction): AppThunk {
     // If the component is not found (i.e. a broadcast filter of a dialog which is not open), the action is ignored
     // like the AngularJS garbage action collector does
     if (component) {
-      // Start loading component
-      dispatch(updateAttributes(address, { loading: true }));
+      // Start loading component: a grid stays filtering until its fill arrives
+      dispatch(updateAttributes(address, { loading: true, ...(isGridComponent(component) && { filtering: true }) }));
 
       // Add action to actions stack
       const attributes = component.attributes as Record<string, unknown>;
@@ -274,7 +274,7 @@ export function fillAction(action: ClientAction): AppThunk {
     dispatch(updateModelWithDependencies(address, model));
 
     // Publish end loading
-    dispatch(updateAttributes(address, { loading: false }));
+    dispatch(updateAttributes(address, { loading: false, filtering: false }));
 
     // The loaded rows may predate cells pushed (update-cell) while the load was pending: apply them again
     const pendingCellUpdates = (getComponent(getAllComponents(getState()), address)?.attributes?.pendingCellUpdates as PendingCellUpdate[] | undefined) || [];
@@ -364,9 +364,15 @@ export function startLoadAction(action: ClientAction): AppThunk {
  * @param {object} action Action received
  */
 export function endLoadAction(action: ClientAction): AppThunk {
-  return (dispatch) => {
+  return (dispatch, getState) => {
     // Finish loading: a load which ends without rows (error, abort) leaves no pushed cell waiting for them
     const address = getActionAddress(action);
+
+    // A filter of a grid which ends with no fill failed: its previous rows are not the result of the new filter
+    if (getComponent(getAllComponents(getState()), address)?.attributes?.filtering) {
+      dispatch(updateModelWithDependencies(address, { values: [], records: 0, total: 0, page: 1 }));
+      dispatch(updateAttributes(address, { filtering: false }));
+    }
     dispatch(updateAttributes(address, { loading: false, pendingCellUpdates: [] }));
 
     // Close action

@@ -5,7 +5,7 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-starters</artifactId>
-    <version>5.0.5</version>
+    <version>5.0.6</version>
     <relativePath>..</relativePath>
   </parent>
     
@@ -13,15 +13,12 @@
   <name>AWE Spring Boot Starter Developer (V${project.version})</name>
   <description>AWE Spring Boot Starter Developer</description>
 
-  <properties>
-    <skip.delombok>false</skip.delombok>
-  </properties>
   <dependencyManagement>
     <dependencies>
       <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
-        <version>2025.1.4</version>
+        <version>2025.1.6</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

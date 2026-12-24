@@ -228,6 +228,7 @@ engines and the server templates read it. It covers every icon name used in the 
 | `sort-down`            | `chevron-down`         |
 | `sort-up`              | `chevron-up`           |
 | `spinner`              | `loader-circle`        |
+| `star`                 | `star`                 |
 | `star-o`               | `star`                 |
 | `step-forward`         | `step-forward`         |
 | `stop`                 | `square`               |

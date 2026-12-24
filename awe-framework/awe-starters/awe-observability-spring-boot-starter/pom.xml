@@ -5,7 +5,7 @@
   <parent>
     <groupId>com.almis.awe</groupId>
     <artifactId>awe-starters</artifactId>
-    <version>5.0.5</version>
+    <version>5.0.6</version>
     <relativePath>..</relativePath>
   </parent>
 
@@ -13,9 +13,6 @@
   <name>AWE Spring Boot Starter Observability (V${project.version})</name>
   <description>AWE Spring Boot Starter Observability: health checks, metrics, traces and a reference Grafana dashboard</description>
 
-  <properties>
-    <skip.delombok>false</skip.delombok>
-  </properties>
 
   <dependencies>
 
