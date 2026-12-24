@@ -1270,7 +1270,8 @@ import com.almis.awe.testing.selenium.TestIds;
 
 // Wait for the warning alert of the login and check its text
 checkText(TestIds.css(TestIds.ALERT) + TestAttributes.css(TestAttributes.TYPE, "warning") + " "
-  + TestIds.css(TestIds.ALERT_MESSAGE), "The credentials entered for the user -test- are not valid");
+  + TestIds.css(TestIds.ALERT_MESSAGE), "The username or password is incorrect. Check them and try again. "
+  + "If the problem persists, contact your administrator.");
 
 // Click the first day of the open datepicker that is not disabled
 click(TestIds.css(TestIds.DATEPICKER_DAY) + TestAttributes.css(TestAttributes.DISABLED, false));

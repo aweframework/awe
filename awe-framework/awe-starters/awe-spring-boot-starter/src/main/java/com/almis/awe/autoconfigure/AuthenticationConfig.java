@@ -121,7 +121,6 @@ public class AuthenticationConfig {
 
     // Ldap provider
     final LdapAuthenticationProvider ldapAuthenticationProvider = new LdapAuthenticationProvider(bindAuthenticator);
-    ldapAuthenticationProvider.setHideUserNotFoundExceptions(false);
     ldapAuthenticationProvider.setAuthoritiesMapper(new SimpleAuthorityMapper());
     ldapAuthenticationProvider.setUserDetailsContextMapper(userDetailsContextMapper);
 
@@ -170,7 +169,6 @@ public class AuthenticationConfig {
     if (userDetailsService instanceof AweUserDetailService aweUserDetailService) {
       daoAuthenticationProvider.setUserDetailsPasswordService(aweUserDetailService);
     }
-    daoAuthenticationProvider.setHideUserNotFoundExceptions(false);
     return daoAuthenticationProvider;
   }
 }

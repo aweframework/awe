@@ -642,14 +642,13 @@
   <locale name="ERROR_MESSAGE_INVALID_ARGUMENTS" value="The selected arguments are not valid"/>
   <locale name="ERROR_MESSAGE_INVALID_AVATAR_MIME_TYPE" value="The selected file type is not a supported avatar image. Allowed types are PNG, JPEG and GIF"/>
   <locale name="ERROR_MESSAGE_INVALID_CONNECTION" value="There was a problem trying to connect during launch [{0}]"/>
-  <locale name="ERROR_MESSAGE_INVALID_CREDENTIALS" value="The credentials entered for the user -{0}- are not valid"/>
+  <locale name="ERROR_MESSAGE_INVALID_CREDENTIALS" value="The username or password is incorrect. Check them and try again. If the problem persists, contact your administrator."/>
   <locale name="ERROR_MESSAGE_INVALID_DATABASE_ARGUMENTS" value="The selected arguments of database connections are no valid. [Type:{0}, Alias:{1}, Url: {2}]"/>
   <locale name="ERROR_MESSAGE_INVALID_DATASOURCE" value="The selected datasource doesn&apos;t exist: {0}"/>
   <locale name="ERROR_MESSAGE_INVALID_PASSWORD" value="Password is wrong for user {0}. Check caps."/>
   <locale name="ERROR_MESSAGE_INVALID_SESSION_TOKEN" value="An error has ocurred while trying to generate the session for the user {0}"/>
   <locale name="ERROR_MESSAGE_INVALID_THEME_PRIMARY" value="The primary colour must be one of the palettes or, when it is custom, a #RGB or #RRGGBB hex colour"/>
   <locale name="ERROR_MESSAGE_INVALID_THEME_SURFACE" value="The surface must be one of the palettes, automatic or, when it is custom, a #RGB or #RRGGBB hex colour"/>
-  <locale name="ERROR_MESSAGE_INVALID_USER" value="Username -{0}- is wrong or inactive"/>
   <locale name="ERROR_MESSAGE_IO_EXCEPTION" value="There has been generated an IOException (Input/Output)"/>
   <locale name="ERROR_MESSAGE_JMS_TIMEOUT" value="Waiting timeout ({1} ms) for response on queue {0} has been exceeded"/>
   <locale name="ERROR_MESSAGE_LAUNCHING_QUERY" value="There was a problem trying to execute a query [{0}]"/>
@@ -1043,7 +1042,6 @@
   <locale name="ERROR_TITLE_INVALID_PASSWORD" value="Wrong password"/>
   <locale name="ERROR_TITLE_INVALID_SESSION_TOKEN" value="Session is not valid"/>
   <locale name="ERROR_TITLE_INVALID_THEME_COLOR" value="Invalid theme colour"/>
-  <locale name="ERROR_TITLE_INVALID_USER" value="Wrong username"/>
   <locale name="ERROR_TITLE_IO_EXCEPTION" value="IOException Generated"/>
   <locale name="ERROR_TITLE_JMS_TIMEOUT" value="Queue timeout"/>
   <locale name="ERROR_TITLE_LAUNCHING_ACTION" value="Error launching action"/>

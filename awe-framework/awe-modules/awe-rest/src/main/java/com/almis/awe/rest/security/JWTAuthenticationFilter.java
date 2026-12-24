@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.CredentialsExpiredException;
@@ -127,14 +128,14 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     authenticationError.setType(AnswerType.ERROR);
     authenticationError.setTitle("Unauthorized");
 
-    if (exception instanceof BadCredentialsException) {
-      authenticationError.setMessage(LocalLoginDisabledException.BAD_CREDENTIALS_MESSAGE);
-    } else if (exception instanceof UsernameNotFoundException){
-      authenticationError.setMessage("User not found or not active");
-    } else if (exception instanceof CredentialsExpiredException) {
+    if (exception instanceof CredentialsExpiredException) {
       // The password was verified: tell the client apart from invalid credentials
       authenticationError.setMessage(getExpiredPasswordMessage());
       authenticationError.setCode(PASSWORD_EXPIRED_CODE);
+    } else if (exception instanceof BadCredentialsException || exception instanceof UsernameNotFoundException
+      || exception instanceof AccountStatusException) {
+      // The same answer for an unknown, locked or disabled user: it must not tell whether the user exists
+      authenticationError.setMessage(LocalLoginDisabledException.BAD_CREDENTIALS_MESSAGE);
     }
     response.getWriter().write(objectMapper.writeValueAsString(authenticationError));
   }
