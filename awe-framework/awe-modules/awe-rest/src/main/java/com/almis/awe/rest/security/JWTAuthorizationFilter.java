@@ -12,6 +12,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
 import java.io.IOException;
@@ -62,6 +63,11 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
         DecodedJWT decodedJWT = jwtTokenService.verifyToken(token);
         if (decodedJWT != null) {
           AweUserDetails userDetails = (AweUserDetails) userDetailsService.loadUserByUsername(decodedJWT.getSubject());
+          // The token is valid until it expires, but the user may have been locked, disabled or deleted since
+          if (!userDetails.isAccountNonLocked() || !userDetails.isEnabled()) {
+            logger.debug("The user of the JWT token is locked or disabled");
+            return null;
+          }
           authenticationToken = new UsernamePasswordAuthenticationToken(userDetails, null, new ArrayList<>());
         }
       }
@@ -69,6 +75,9 @@ public class JWTAuthorizationFilter extends BasicAuthenticationFilter {
     } catch (JWTVerificationException ex) {
       //Invalid token
       logger.debug("Invalid JWT token", ex);
+      return null;
+    } catch (UsernameNotFoundException ex) {
+      logger.debug("The user of the JWT token was not found", ex);
       return null;
     }
     return authenticationToken;
