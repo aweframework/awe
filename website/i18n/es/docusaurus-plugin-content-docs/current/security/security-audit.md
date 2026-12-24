@@ -93,7 +93,7 @@ petición salvo que se indique un valor.
 | `ACCESS_DENIED` | Un cliente lanza una consulta, un target de maintain o un servicio sin un [permiso](permissions.md) que requiere | `FAILURE`, `PERMISSION` (detalle: `query: <id>`, `maintain: <id>` o `service: <id>`) | Canal de la petición |
 | `ACCESS_DENIED` | Spring Security deniega una URL a un usuario autenticado | `FAILURE`, `FORBIDDEN` (detalle: `url: <ruta>`) | Canal de la petición |
 | `TOKEN_ISSUED` | `POST /api/authenticate` emite un JWT | `SUCCESS` | `REST` |
-| `TOKEN_REJECTED` | Una petición REST lleva un JWT mal formado, mal firmado o caducado | `FAILURE`, `INVALID_TOKEN` o `TOKEN_EXPIRED` | `REST` |
+| `TOKEN_REJECTED` | Una petición REST lleva un JWT mal formado, mal firmado o caducado, o el de un usuario bloqueado, deshabilitado o eliminado | `FAILURE`, `INVALID_TOKEN` (también un usuario eliminado), `TOKEN_EXPIRED`, `LOCKED` o `DISABLED` | `REST` |
 
 Con `awe.security.authorization.mode=warn` los lanzamientos sin acceso por pantalla o sin permiso se ejecutan, y su
 evento `ACCESS_DENIED` se sigue registrando: su detalle termina en `(allowed: warn)`, por ejemplo
