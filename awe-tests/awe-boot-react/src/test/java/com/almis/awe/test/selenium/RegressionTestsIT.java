@@ -225,11 +225,12 @@ class RegressionTestsIT extends AbstractSessionTests {
     checkLogoutWithConfirmation();
 
     // Check wrong login
-    checkLoginRejected("test", "lala", "warning", "Invalid credentials",
-      "The credentials entered for the user -test- are not valid");
+    String message = "The username or password is incorrect. Check them and try again. "
+      + "If the problem persists, contact your administrator.";
+    checkLoginRejected("test", "lala", "warning", "Invalid credentials", message);
 
-    // Check wrong login
-    checkLoginRejected("tutu", "lala", "warning", "Wrong username", "Username -tutu- is wrong or inactive");
+    // An unknown user gets the same answer
+    checkLoginRejected("tutu", "lala", "warning", "Invalid credentials", message);
 
     // Do right login
     checkLogin("test", "test", "Manager");

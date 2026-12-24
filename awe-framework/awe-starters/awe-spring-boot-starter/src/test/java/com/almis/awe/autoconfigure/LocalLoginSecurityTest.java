@@ -13,6 +13,8 @@ import jakarta.servlet.Filter;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.assertj.AssertableWebApplicationContext;
@@ -28,11 +30,14 @@ import org.springframework.security.authentication.AuthenticationEventPublisher;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.event.AbstractAuthenticationEvent;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -80,7 +85,7 @@ class LocalLoginSecurityTest {
     .withBean(DefaultConversionService.class);
 
   /**
-   * Local authentication provider: only the password "ok" is valid
+   * Local authentication provider: only the password "ok" is valid. Others name the state of the account
    */
   @Configuration
   static class LocalProviderConfig {
@@ -89,8 +94,12 @@ class LocalLoginSecurityTest {
       return new AuthenticationProvider() {
         @Override
         public Authentication authenticate(Authentication authentication) {
-          if (!"ok".equals(authentication.getCredentials())) {
-            throw new BadCredentialsException("Bad credentials");
+          switch (String.valueOf(authentication.getCredentials())) {
+            case "ok" -> { }
+            case "unknown" -> throw new UsernameNotFoundException("Unknown user");
+            case "locked" -> throw new LockedException("User account is locked");
+            case "disabled" -> throw new DisabledException("User is disabled");
+            default -> throw new BadCredentialsException("Bad credentials");
           }
           return UsernamePasswordAuthenticationToken.authenticated(authentication.getPrincipal(), null, List.of());
         }
@@ -205,6 +214,23 @@ class LocalLoginSecurityTest {
       assertThat(refused.getMessage()).isEqualTo(wrongPassword.getMessage()).isEqualTo("ERROR_MESSAGE_INVALID_CREDENTIALS");
       assertThat(refused.getType()).isEqualTo(wrongPassword.getType());
       verify(actionService, never()).launchAction("afterLogin");
+    });
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"wrong-password", "unknown", "locked", "disabled"})
+  @DisplayName("/action/login does not tell whether the user exists nor the state of the account")
+  void jsonLoginDoesNotRevealTheUser(String failure) {
+    runner.run(context -> {
+      stubLocales(context);
+      MockMvc mvc = mockMvc(context);
+
+      jsonLogin(mvc, csrfCookie(mvc), "admin", failure);
+
+      ArgumentCaptor<AWException> error = ArgumentCaptor.forClass(AWException.class);
+      verify(context.getBean(ActionService.class)).launchError(eq("afterLogin"), error.capture());
+      assertThat(error.getValue().getTitle()).isEqualTo("ERROR_TITLE_INVALID_CREDENTIALS");
+      assertThat(error.getValue().getMessage()).isEqualTo("ERROR_MESSAGE_INVALID_CREDENTIALS");
     });
   }
 

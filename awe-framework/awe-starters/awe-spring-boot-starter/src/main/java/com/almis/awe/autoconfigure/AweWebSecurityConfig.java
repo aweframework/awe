@@ -45,6 +45,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.CredentialsExpiredException;
@@ -547,11 +548,12 @@ public class AweWebSecurityConfig {
 
 	private AWException getCredentialsException(AuthenticationException authenticationException, String username) {
 		AWException exc;
-		if (authenticationException instanceof UsernameNotFoundException) {
-			exc = new AWException(elements.getLocale("ERROR_TITLE_INVALID_USER"), elements.getLocale("ERROR_MESSAGE_INVALID_USER", username), authenticationException);
-		} else if (authenticationException instanceof CredentialsExpiredException) {
+		if (authenticationException instanceof CredentialsExpiredException) {
 			exc = new AWException(elements.getLocale("ERROR_TITLE_EXPIRED_PASSWORD"), elements.getLocale("ERROR_MESSAGE_EXPIRED_PASSWORD"), authenticationException);
-		} else if (authenticationException instanceof BadCredentialsException) {
+		} else if (authenticationException instanceof BadCredentialsException
+				|| authenticationException instanceof UsernameNotFoundException
+				|| authenticationException instanceof AccountStatusException) {
+			// The same answer for an unknown, locked or disabled user: it must not tell whether the user exists
 			exc = new AWException(elements.getLocale("ERROR_TITLE_INVALID_CREDENTIALS"), elements.getLocale("ERROR_MESSAGE_INVALID_CREDENTIALS", username), authenticationException);
 		} else {
 			exc = new AWException(elements.getLocale("ERROR_TITLE_INVALID_CREDENTIALS"), authenticationException.getMessage(), authenticationException);

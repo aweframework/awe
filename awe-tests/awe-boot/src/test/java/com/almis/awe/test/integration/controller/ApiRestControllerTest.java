@@ -123,7 +123,7 @@ class ApiRestControllerTest extends AbstractSpringFixedEnvironmentIT {
       ResponseEntity<AweRestResponse> response = restTemplate.exchange(builder.toUriString(),
               HttpMethod.POST, loginRequestEntity, AweRestResponse.class);
       assertEquals(HttpStatus.UNAUTHORIZED.value(), response.getStatusCode().value());
-      assertEquals("User not found or not active", Objects.requireNonNull(response.getBody()).getMessage());
+      assertEquals("Bad credentials", Objects.requireNonNull(response.getBody()).getMessage());
     }
 
     @Test

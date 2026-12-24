@@ -645,14 +645,13 @@
   <locale name="ERROR_MESSAGE_INVALID_ARGUMENTS" value="Los argumentos introducidos son inválidos"/>
   <locale name="ERROR_MESSAGE_INVALID_AVATAR_MIME_TYPE" value="El tipo de archivo seleccionado no es una imagen de avatar admitida. Los tipos permitidos son PNG, JPEG y GIF"/>
   <locale name="ERROR_MESSAGE_INVALID_CONNECTION" value="Ha habido un problema a la hora de realizar la conexión ejecutando [{0}]"/>
-  <locale name="ERROR_MESSAGE_INVALID_CREDENTIALS" value="Las credenciales introducidas para el usuario -{0}- no son válidas"/>
+  <locale name="ERROR_MESSAGE_INVALID_CREDENTIALS" value="El usuario o la contraseña no son correctos. Compruébelos e inténtelo de nuevo. Si el problema persiste, contacte con su administrador."/>
   <locale name="ERROR_MESSAGE_INVALID_DATABASE_ARGUMENTS" value="Los siguientes argumentos de la conexión a base de datos no son correctos [Tipo:{0}, Alias:{1}, Url: {2}]"/>
   <locale name="ERROR_MESSAGE_INVALID_DATASOURCE" value="No existe el datasource seleccionado: {0}"/>
   <locale name="ERROR_MESSAGE_INVALID_PASSWORD" value="La clave introducida para el usuario {0} es incorrecta"/>
   <locale name="ERROR_MESSAGE_INVALID_SESSION_TOKEN" value="No se ha podido generar una sesión para el usuario {0}"/>
   <locale name="ERROR_MESSAGE_INVALID_THEME_PRIMARY" value="El color primario debe ser una de las paletas o, si es personalizado, un color hexadecimal #RGB o #RRGGBB"/>
   <locale name="ERROR_MESSAGE_INVALID_THEME_SURFACE" value="La superficie debe ser una de las paletas, automática o, si es personalizada, un color hexadecimal #RGB o #RRGGBB"/>
-  <locale name="ERROR_MESSAGE_INVALID_USER" value="El usuario introducido -{0}- es incorrecto o está desactivado"/>
   <locale name="ERROR_MESSAGE_IO_EXCEPTION" value="Se ha generado una excepción de tipo IO (Input/Output)"/>
   <locale name="ERROR_MESSAGE_JMS_TIMEOUT" value="El tiempo de espera ({1} ms) para la recepción del mensaje en la cola {0} ha sido excedido"/>
   <locale name="ERROR_MESSAGE_LAUNCHING_QUERY" value="Ha habido un problema al lanzar la consulta [{0}]"/>
@@ -1046,7 +1045,6 @@
   <locale name="ERROR_TITLE_INVALID_PASSWORD" value="Clave incorrecta"/>
   <locale name="ERROR_TITLE_INVALID_SESSION_TOKEN" value="Sesión no válida"/>
   <locale name="ERROR_TITLE_INVALID_THEME_COLOR" value="Color de tema no válido"/>
-  <locale name="ERROR_TITLE_INVALID_USER" value="Usuario no válido"/>
   <locale name="ERROR_TITLE_IO_EXCEPTION" value="Generada IOException"/>
   <locale name="ERROR_TITLE_JMS_TIMEOUT" value="Se ha superado el tiempo de espera"/>
   <locale name="ERROR_TITLE_LAUNCHING_ACTION" value="Error lanzando acción"/>

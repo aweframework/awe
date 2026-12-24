@@ -9,6 +9,8 @@ import com.almis.awe.rest.security.JWTAuthenticationFilter;
 import com.almis.awe.rest.security.JWTAuthorizationFilter;
 import com.almis.awe.security.authorization.PublicQueryMaintainAuthorization;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration;
@@ -26,10 +28,13 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -52,6 +57,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class RestSecurityConfigurationModeTest {
@@ -234,6 +240,21 @@ class RestSecurityConfigurationModeTest {
       });
   }
 
+  /**
+   * The answer does not tell whether the user exists nor the state of the account
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"wrong", "unknown", "locked", "disabled"})
+  void shouldNotRevealTheUserInARefusedAuthentication(String password) {
+    contextRunner
+      .withPropertyValues("awe.application.module-list[0]=awe")
+      .run(context -> buildMockMvc(context).perform(post("/api/authenticate")
+          .contentType(MediaType.APPLICATION_JSON)
+          .content("{\"username\":\"demo\",\"password\":\"" + password + "\"}"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.message").value("Bad credentials")));
+  }
+
   private MockMvc buildMockMvc(org.springframework.boot.test.context.assertj.AssertableWebApplicationContext context) {
     return MockMvcBuilders.webAppContextSetup((WebApplicationContext) context.getSourceApplicationContext())
       .addFilters(context.getBean(FilterChainProxy.class))
@@ -280,8 +301,12 @@ class RestSecurityConfigurationModeTest {
     AuthenticationManager authenticationManager() {
       // Plays the role of the real providers. The decorated manager comes from the real LocalLoginConfig
       return authentication -> {
-        if ("wrong".equals(authentication.getCredentials())) {
-          throw new BadCredentialsException("Bad credentials");
+        switch (String.valueOf(authentication.getCredentials())) {
+          case "wrong" -> throw new BadCredentialsException("Bad credentials");
+          case "unknown" -> throw new UsernameNotFoundException("Unknown user");
+          case "locked" -> throw new LockedException("User account is locked");
+          case "disabled" -> throw new DisabledException("User is disabled");
+          default -> { }
         }
         String username = String.valueOf(authentication.getPrincipal());
         return new UsernamePasswordAuthenticationToken(
