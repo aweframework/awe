@@ -135,7 +135,7 @@ public class SchedulerConfig {
   @Bean
   @Scope("prototype")
   public FTPClient ftpClient() {
-    return new FTPClient();
+    return new FTPClient(); // NOSONAR java:S5332 FTP is a server type that the administrator chooses
   }
 
   /**

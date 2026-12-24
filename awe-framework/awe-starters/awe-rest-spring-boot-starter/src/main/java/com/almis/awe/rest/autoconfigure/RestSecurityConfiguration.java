@@ -130,7 +130,7 @@ public class RestSecurityConfiguration extends ServiceConfig {
         exceptionHandlingConfig.authenticationEntryPoint(new JWTAuthenticationEntryPoint(objectMapper)))
       .sessionManagement(sessionManagementConfig ->
         sessionManagementConfig.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      .csrf(AbstractHttpConfigurer::disable);
+      .csrf(AbstractHttpConfigurer::disable); // NOSONAR java:S4502 stateless, the bearer token authenticates
   }
 
   private void configureLocalJwtMode(HttpSecurity httpSecurity) {

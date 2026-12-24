@@ -99,7 +99,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         );
     } catch (JacksonException | IOException ex) {
       log.error("Error retrieving request input data", ex);
-      throw new UsernameNotFoundException("There was a problem retrieving user credentials from request");
+      throw new UsernameNotFoundException("There was a problem retrieving user credentials from request"); // NOSONAR java:S5804 unreadable request, no user was looked up
     }
   }
 

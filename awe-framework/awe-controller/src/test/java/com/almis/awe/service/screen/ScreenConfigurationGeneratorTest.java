@@ -7,7 +7,9 @@ import com.almis.awe.model.dto.CellData;
 import com.almis.awe.model.dto.DataList;
 import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.entities.screen.Screen;
+import com.almis.awe.model.entities.screen.component.criteria.AbstractCriteria;
 import com.almis.awe.model.entities.screen.component.criteria.Criteria;
+import com.almis.awe.model.entities.screen.component.grid.Column;
 import com.almis.awe.service.MenuService;
 import com.almis.awe.service.QueryService;
 import org.junit.jupiter.api.AfterEach;
@@ -110,15 +112,19 @@ class ScreenConfigurationGeneratorTest {
 
   private String applyInOrder(List<Map<String, CellData>> rules) {
     Criteria criteria = new Criteria();
-    criteria.setId("Crt");
+    apply(criteria, rules);
+    return criteria.getPlaceholder();
+  }
+
+  private void apply(AbstractCriteria component, List<Map<String, CellData>> rules) {
+    component.setId("Crt");
     Screen screen = new Screen();
-    screen.addElement(criteria);
+    screen.addElement(component);
     DataList dataList = new DataList();
     rules.forEach(dataList::addRow);
     ServiceData data = new ServiceData().addVariable(AweConstants.ACTION_DATA, new CellData(dataList));
 
     screenConfigurationGenerator.applyScreenConfiguration(CompletableFuture.completedFuture(data), screen);
-    return criteria.getPlaceholder();
   }
 
   @Test
@@ -153,6 +159,25 @@ class ScreenConfigurationGeneratorTest {
     unknown.put("attribute", new CellData("index"));
 
     assertThat(applyInOrder(List.of(unknown, rule(null, null, null, "applied")))).isEqualTo("applied");
+  }
+
+  /**
+   * These attributes are stored in another one: a column that is not visible is hidden, and required is a validation
+   */
+  @Test
+  void givenVisibleAndRequiredRulesOfAColumn_theirOwnAttributesAreSet() {
+    Map<String, CellData> visible = rule(null, null, null, "false");
+    visible.put("attribute", new CellData("visible"));
+    Map<String, CellData> required = rule(null, null, null, "true");
+    required.put("attribute", new CellData("required"));
+    Column column = new Column();
+    // The key of a column is its name
+    column.setName("Crt");
+
+    apply(column, List.of(visible, required));
+
+    assertThat(column.isHidden()).isTrue();
+    assertThat(column.getValidation()).isEqualTo("{required:true}");
   }
 
   private static Map<String, CellData> scopedRule(Integer userId, Integer profileId, String value) {

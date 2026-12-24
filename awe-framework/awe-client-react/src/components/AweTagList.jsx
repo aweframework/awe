@@ -12,7 +12,9 @@ import {TestIds, testHook} from "../utilities/testIds";
 
 function generateTagListRow(elements, row) {
   let template = JSON.stringify(elements);
-  let replaced = Object.keys(row).reduce((prev, key) => prev.replaceAll(`[${key}]`, row[key]), template);
+  // Escape each value for the JSON string it goes into. As a function, replaceAll does not expand its $ patterns
+  let replaced = Object.keys(row).reduce((prev, key) =>
+    prev.replaceAll(`[${key}]`, () => JSON.stringify(String(row[key])).slice(1, -1)), template);
   return JSON.parse(replaced);
 }
 
