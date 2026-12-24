@@ -1,3 +1,43 @@
+# Release notes for AWE 5.0.6
+*24/12/2026*
+ 
+✨ Features:
+- **[HAS IMPACTS]** feat(awe-client-react): AwePagePlugin to build the page without html-webpack-plugin (#1072). [MR #1490](https://gitlab.com/aweframework/awe/-/merge_requests/1490) (Pablo Vidal Otero)
+
+🐛 Bug fixes:
+- **[HAS IMPACTS]** fix(awe-framework): a favourite follows the access restrictions of its menu group. [MR #1494](https://gitlab.com/aweframework/awe/-/merge_requests/1494) (Pablo Vidal Otero)
+- **[HAS IMPACTS]** perf(awe-framework): send the favourite state with screen-data instead of a maintain on every navigation (#1075). [MR #1493](https://gitlab.com/aweframework/awe/-/merge_requests/1493) (Pablo Vidal Otero)
+- chore(deps): remove the npm advisories with a fix in the React client, test application and samples (#1073). [MR #1492](https://gitlab.com/aweframework/awe/-/merge_requests/1492) (Pablo Vidal Otero)
+- fix(awe-client-react): update domutils and parse5 to fix high npm advisories. [MR #1489](https://gitlab.com/aweframework/awe/-/merge_requests/1489) (Pablo Vidal Otero)
+- fix(awe-starters): make the SQL Server audit indexes not unique (#1070). [MR #1488](https://gitlab.com/aweframework/awe/-/merge_requests/1488) (Pablo Vidal Otero)
+- fix(client-angular): run the next action when a dialog is reopened while it closes. [MR #1487](https://gitlab.com/aweframework/awe/-/merge_requests/1487) (Pablo Vidal Otero)
+- fix(awe-controller): store a profile and its permissions on one connection (#1069). [MR #1486](https://gitlab.com/aweframework/awe/-/merge_requests/1486) (Pablo Vidal Otero)
+- fix(deps): import Spring Cloud 2025.1.6 in every module POM. [MR #1484](https://gitlab.com/aweframework/awe/-/merge_requests/1484) (Pablo Vidal Otero)
+- chore(renovate): split Spring Boot patches so they automerge. [MR #1483](https://gitlab.com/aweframework/awe/-/merge_requests/1483) (Pablo Vidal Otero)
+- fix(deps): update Spring Boot to 4.1.4 and Spring Cloud to 2025.1.6. [MR #1482](https://gitlab.com/aweframework/awe/-/merge_requests/1482) (Pablo Vidal Otero)
+- fix(awe-controller): label the values of a compound column filter with the compound label. [MR #1481](https://gitlab.com/aweframework/awe/-/merge_requests/1481) (Pablo Vidal Otero)
+- fix: filter a list of date values by whole days and clear a grid whose filter fails (#1067). [MR #1480](https://gitlab.com/aweframework/awe/-/merge_requests/1480) (Pablo Javier García Mora)
+- fix(react): reload only the sub screen of the current screen. [MR #1479](https://gitlab.com/aweframework/awe/-/merge_requests/1479) (Pablo Javier García Mora)
+- chore(deps): update commitlint monorepo to v21.3.0 (develop). [MR #1478](https://gitlab.com/aweframework/awe/-/merge_requests/1478) (Pablo Vidal Otero)
+- chore(deps): update ghcr.io/devcontainers/features/docker-in-docker docker tag to v4.1.4 (develop). [MR #1476](https://gitlab.com/aweframework/awe/-/merge_requests/1476) (Pablo Vidal Otero)
+- chore(deps): update docker compose images (develop). [MR #1475](https://gitlab.com/aweframework/awe/-/merge_requests/1475) (Pablo Vidal Otero)
+- chore(deps): update babel to v7.29.17 (develop). [MR #1474](https://gitlab.com/aweframework/awe/-/merge_requests/1474) (Awe CI)
+- chore(deps): update test database images (develop). [MR #1473](https://gitlab.com/aweframework/awe/-/merge_requests/1473) (Pablo Vidal Otero)
+- fix(awe-client-react): show the favourite star and keep the menu working after a favourite click (#1061). [MR #1472](https://gitlab.com/aweframework/awe/-/merge_requests/1472) (Pablo Vidal Otero)
+- fix(awe-client-react): wrap the top bar on narrow screens so the user menu stays reachable (#1064). [MR #1471](https://gitlab.com/aweframework/awe/-/merge_requests/1471) (Pablo Vidal Otero)
+- fix(awe-boot-react): demo profile for the user test in the public demo environments. [MR #1470](https://gitlab.com/aweframework/awe/-/merge_requests/1470) (Pablo Vidal Otero)
+- fix(users): reject partial UsrUpd requests and audit user updates. [MR #1469](https://gitlab.com/aweframework/awe/-/merge_requests/1469) (Pablo Vidal Otero)
+- ci(ci): restore the Unit · Java class reuse now that delombok is off. [MR #1468](https://gitlab.com/aweframework/awe/-/merge_requests/1468) (Pablo Vidal Otero)
+- ci(ci): run delombok only where the Javadoc reads it. [MR #1467](https://gitlab.com/aweframework/awe/-/merge_requests/1467) (Pablo Vidal Otero)
+- ci(e2e): reuse compiled classes and trim browser job overhead. [MR #1466](https://gitlab.com/aweframework/awe/-/merge_requests/1466) (Pablo Vidal Otero)
+- ci(e2e): split the Chromium CRUD browser jobs and trim the pipeline cost. [MR #1465](https://gitlab.com/aweframework/awe/-/merge_requests/1465) (Pablo Vidal Otero)
+
+📄 Documentation:
+- docs(agents): align the agent instructions with the current repository (#1071). [MR #1485](https://gitlab.com/aweframework/awe/-/merge_requests/1485) (Pablo Vidal Otero)
+
+🧪 Tests:
+- fix(awe-boot): clear the propagated parameters after each request of the Spring tests (#1074). [MR #1491](https://gitlab.com/aweframework/awe/-/merge_requests/1491) (Pablo Vidal Otero)
+
 # Release notes for AWE 5.0.5
 *15/12/2026*
  
