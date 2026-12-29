@@ -360,6 +360,7 @@ export interface Criteria extends AbstractCriteria {
 }
 
 export interface DataList extends Copyable {
+    generatedIds?: boolean;
     page?: number;
     records?: number;
     rows?: { [index: string]: (string | number | boolean | null) }[];

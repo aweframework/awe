@@ -214,6 +214,16 @@ export function getComponentIdentifierKey(component: {attributes?: {treegrid?: b
 }
 
 /**
+ * Whether the loaded rows are identified by the id the server generated because their query has none: it is the position
+ * of the row, which belongs to another record in the next load, so the selection cannot be kept (#1081)
+ * @param {string} identifierKey Identifier key of the component
+ * @param {boolean} generatedIds The server generated the id of the rows
+ */
+export function hasPositionalIds(identifierKey: string, generatedIds?: boolean): boolean {
+  return Boolean(generatedIds) && identifierKey === "id";
+}
+
+/**
  * Build diagnostic payload for malformed components
  * @param {object} component Component data
  * @param {object} metadata Diagnostic metadata

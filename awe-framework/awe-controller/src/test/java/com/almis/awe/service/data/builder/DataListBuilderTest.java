@@ -412,4 +412,35 @@ class DataListBuilderTest {
     assertEquals(Set.of("id", "label", "value", "icon"), output.getRows().get(0).keySet());
     assertEquals("lucide:history", output.getRows().get(0).get("icon").getStringValue());
   }
+
+  /**
+   * The id is generated when the rows have none, and the datalist says it so the client does not take the position of a
+   * row for the identifier of a record (#1081)
+   */
+  @Test
+  void rowsWithoutIdAreMarkedAsGenerated() throws Exception {
+    DataList generated = new DataListBuilder().addColumn("Code", List.of("A", "B"), "STRING").generateIdentifiers().build();
+    DataList real = new DataListBuilder().addColumn("id", List.of("1", "2"), "STRING").generateIdentifiers().build();
+
+    assertTrue(generated.isGeneratedIds());
+    assertEquals(2, generated.getRows().get(1).get("id").getIntegerValue());
+    assertFalse(real.isGeneratedIds());
+    assertTrue(new DataListBuilder().addDataList(real).addDataList(generated).build().isGeneratedIds());
+  }
+
+  /**
+   * A service that returns strings has its rows numbered, unless one of its fields is the id (#1081)
+   */
+  @Test
+  void rowsOfAStringServiceAreMarkedUnlessTheyHaveAnIdField() throws Exception {
+    assertTrue(stringServiceWithField("Code").isGeneratedIds());
+    assertFalse(stringServiceWithField("id").isGeneratedIds());
+  }
+
+  private DataList stringServiceWithField(String name) throws Exception {
+    Field field = new Field();
+    field.setId(name);
+    return new DataListBuilder().setFieldList(List.of(field)).setServiceQueryResult(new String[]{"a", "b"})
+      .generateIdentifiers().build();
+  }
 }

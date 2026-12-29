@@ -671,6 +671,9 @@ public class DataListBuilder extends ServiceConfig {
       dataList.addRow(generateFieldValues(row));
     }
     dataList.setRecords(getRecords());
+
+    // The rows are numbered unless a field is their id
+    dataList.setGeneratedIds(fieldList.stream().noneMatch(field -> field != null && DATALIST_IDENTIFIER.equals(field.getIdentifier())));
   }
 
   /**
@@ -718,6 +721,9 @@ public class DataListBuilder extends ServiceConfig {
       // Get all rows from all lists
       dataList.getRows().addAll(list.getRows());
       this.records += list.getRecords();
+      if (list.isGeneratedIds()) {
+        dataList.setGeneratedIds(true);
+      }
     }
   }
 
@@ -831,7 +837,10 @@ public class DataListBuilder extends ServiceConfig {
 
       // Generate identifier only if not generated previously
       if (identifier) {
-        row.computeIfAbsent(DATALIST_IDENTIFIER, k -> new CellData(rowIndex.getAndIncrement()));
+        row.computeIfAbsent(DATALIST_IDENTIFIER, k -> {
+          dataList.setGeneratedIds(true);
+          return new CellData(rowIndex.getAndIncrement());
+        });
       }
     }
   }

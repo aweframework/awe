@@ -3,6 +3,7 @@ import {addActionsTop} from '../../../../src/redux/actions/actions';
 import {createStore} from '../../../../src/redux/store';
 import {updateViewComponentsWithDependencies} from '../../../../src/redux/thunks/components';
 import {getComponent} from '../../../../src/utilities';
+import {initialModelAction} from '../../../../src/redux/thunks/deferred';
 import {getAllComponents} from '../../../../src/redux/selectors/componentSelectors';
 
 describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
@@ -463,6 +464,37 @@ describe('awe-react-client/test/js/redux/thunks/formThunkTest.js', () => {
       store.dispatch(formThunks.endLoadAction({type: 'end-load', address}));
 
       expect(values()).toHaveLength(2);
+    });
+  });
+
+  describe.each(['fill', 'initial-model'])('selection of a grid after a %s (#1081)', type => {
+    const address = {view: 'base', component: 'grid1'};
+    const run = {'fill': formThunks.fillAction, 'initial-model': initialModelAction}[type];
+    const selectedAfter = (attributes, datalist) => {
+      const store = createStore();
+      store.dispatch(updateViewComponentsWithDependencies('base', {
+        grid1: {
+          address,
+          context: {view: 'base', source: ['base', 'grid1']},
+          attributes: {component: 'grid', columnModel: [{name: 'Code'}], ...attributes},
+          model: {values: [{id: 1, Code: 'A', selected: true}, {id: 2, Code: 'B'}]}
+        }
+      }));
+      store.dispatch(run({type, address, parameters: {datalist}}));
+      return getComponent(getAllComponents(store.getState()), address).model.values.filter(row => row.selected).map(row => row.Code);
+    };
+
+    it('is kept when the rows have their own id', () => {
+      expect(selectedAfter({}, {rows: [{id: 2, Code: 'B'}, {id: 1, Code: 'A'}]})).toEqual(['A']);
+    });
+
+    it('is cleared when the server generated the ids, as they are the position of the rows', () => {
+      expect(selectedAfter({}, {generatedIds: true, rows: [{id: 1, Code: 'B'}]})).toEqual([]);
+    });
+
+    it('is kept in a tree grid identified by another field', () => {
+      const rows = [{id: 1, Code: 'B'}, {id: 2, Code: 'A'}];
+      expect(selectedAfter({treegrid: true, treeId: 'Code'}, {generatedIds: true, rows})).toEqual(['A']);
     });
   });
 

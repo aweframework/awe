@@ -6,7 +6,7 @@ import type { ComponentState } from "../../utilities/mergeUtils";
 import { acceptAction, addActionsTop } from "../actions/actions";
 import { keepModel, updateAttributes } from "../actions/components";
 import { getAllComponents } from "../selectors/componentSelectors";
-import { fixDefaultModel, getComponentIdentifierKey } from "../../utilities/components";
+import { fixDefaultModel, getComponentIdentifierKey, hasPositionalIds } from "../../utilities/components";
 import ViewRegistry from "../registry/ViewRegistry";
 import type { AppThunk } from "../types";
 import { updateModelWithDependencies } from "./components";
@@ -25,7 +25,7 @@ interface ModelValue {
 
 /** Parameters of the action that brings the initial model of a component */
 interface InitialModelParameters {
-  datalist?: { rows?: ModelValue[]; [key: string]: unknown };
+  datalist?: { rows?: ModelValue[]; generatedIds?: boolean; [key: string]: unknown };
   selected?: unknown;
   defaultValues?: unknown;
   availableDates?: ModelValue[];
@@ -147,10 +147,10 @@ export function initialModelAction(action: ClientAction): AppThunk {
     const component = getComponent(getAllComponents(getState()), address);
 
     if (component) {
-      const { rows = [], ...paging } = datalist;
+      const { rows = [], generatedIds, ...paging } = datalist;
       const identifierKey = getComponentIdentifierKey(component);
       const previousSelected = new Set(
-        getModelValues(component)
+        (hasPositionalIds(identifierKey, generatedIds) ? [] : getModelValues(component))
           .filter(item => item?.selected)
           .map(item => item?.[identifierKey])
           .filter(value => value !== null && value !== undefined)

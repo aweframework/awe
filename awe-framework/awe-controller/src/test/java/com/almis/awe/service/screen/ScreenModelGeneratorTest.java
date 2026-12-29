@@ -397,6 +397,25 @@ class ScreenModelGeneratorTest {
       .filter(target -> !"getScreenConfiguration".equals(target)).toList());
   }
 
+  /**
+   * The model of a component says that the ids of its rows are generated, with an initial load and with the data of its
+   * definition, so a deferred load sends it to the client (#1081)
+   */
+  @Test
+  void theModelKeepsTheMarkOfTheGeneratedIds() throws Exception {
+    ScreenModelGenerator generator = new TestScreenModelGenerator(mock(InitialLoadDao.class), buildRequest(JsonNodeFactory.instance.objectNode()));
+    DataList dataList = new DataList().setGeneratedIds(true);
+    ScreenComponent loaded = buildScreenComponent("select", "query", null);
+    ScreenComponent defined = buildScreenComponent("select", null, null);
+
+    invokeStoreDataInComponent(generator, CompletableFuture.completedFuture(
+      new ServiceData().addVariable(ACTION_DATA, new CellData(dataList))), loaded);
+    generator.generateComponentModelFromDataList(dataList, defined);
+
+    assertTrue(loaded.getModel().isGeneratedIds());
+    assertTrue(defined.getModel().isGeneratedIds());
+  }
+
   private ScreenComponent buildScreenComponent(String componentType, String initialLoad, String value) {
     Criteria controller = Criteria.builder()
       .componentType(componentType)

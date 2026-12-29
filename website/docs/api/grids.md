@@ -1752,6 +1752,28 @@ total).
 | multiselect          | Boolean  | Allow selecting more than one line                                               | Default value is `false` |
 | checkbox-multiselect | Boolean  | Allow selecting more than one line, but clicking **only** on the side checkboxes | Default value is `false` |
 
+### Keeping the selection after a reload {#keeping-the-selection}
+
+When a grid is filled again (a `filter` action, a new sort, an automatic refresh...), its selected rows stay selected if
+they are still in the grid. The rows are matched by their `id`, so **the query needs an `id` field with the identifier of
+the record**:
+
+```xml
+<query id="OrderList">
+  <table id="Orders"/>
+  <field id="OrderId" alias="id"/>
+  <field id="OrderCode" alias="code"/>
+</query>
+```
+
+Without that field the server numbers the rows (1, 2, 3...). That number is the position of the row and belongs to another
+record after a delete, an insert or a sort, so the React engine **clears the selection** on each load. It applies to grids
+of simple and multiple selection. The AngularJS engine still matches the rows by that number: define the `id` field in the
+grids whose buttons act on the selected rows.
+
+- A tree grid is matched by its `tree-id` field, so it keeps its selection when that field is not `id`.
+- An enumerated query needs no `id` field: the number of each option is always the same.
+
 ### Non-selectable grid
 
 | Attribute  | Type    | Description                                                                          | Values                  |
@@ -1903,8 +1925,8 @@ You can add button elements to perform actions over the grids. For instance, a p
 The buttons that act on the selected rows (Reset 2FA, Delete...) can leave the footer and be shown in a **selection
 bar**: it appears between the [toolbar](#toolbar) and the header of the grid while one or more rows are selected, with a
 check, the number of selected rows (*2 selected*) and those buttons at the end, small and in the order of the screen.
-It disappears when no row is selected, also after a reload of the grid that clears the selection. Add
-`selection="true"` to each of these buttons. It works in **both client engines**.
+It disappears when no row is selected, also after a reload of the grid that
+[clears the selection](#keeping-the-selection). Add `selection="true"` to each of these buttons. It works in **both client engines**.
 
 ```xml
 <grid id="GrdUsrAdm" style="expand" initial-load="query" server-action="data" target-action="UsrLst" multiselect="true">
