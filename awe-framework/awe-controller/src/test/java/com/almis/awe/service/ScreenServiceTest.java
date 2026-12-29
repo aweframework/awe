@@ -257,8 +257,10 @@ class ScreenServiceTest {
   @Test
   void getDeferredDataReturnsTheInitialModelOfTheComponents() throws Exception {
     prepareDeferredRequest("Dia", Map.of());
+    ScreenComponent options = loadedComponent("Options", 2, List.of(new CellData("1")));
+    options.getModel().setGeneratedIds(true);
     when(screenComponentGenerator.generateDeferredComponentMap(any(), any(), any(), any(), any(DefaultSearches.Resolution.class), any()))
-      .thenReturn(Map.of("Options", loadedComponent("Options", 2, List.of(new CellData("1")))));
+      .thenReturn(Map.of("Options", options));
 
     ServiceData serviceData = screenService.getDeferredDataAction();
 
@@ -269,6 +271,7 @@ class ScreenServiceTest {
     DataList datalist = (DataList) ((CellData) action.getParameters().get("datalist")).getObjectValue();
     assertEquals(2, datalist.getRows().size());
     assertEquals(2L, datalist.getRecords());
+    assertTrue(datalist.isGeneratedIds());
     assertTrue(action.getParameters().containsKey("selected"));
     assertTrue(action.getParameters().containsKey("defaultValues"));
     assertFalse(action.getParameters().containsKey("availableDates"));

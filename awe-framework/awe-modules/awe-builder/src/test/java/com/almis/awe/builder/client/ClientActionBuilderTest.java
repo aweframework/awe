@@ -171,6 +171,12 @@ class ClientActionBuilderTest {
     assertEquals(dataList, addressedAction.getParameters().get("datalist"));
     assertEquals(1, dataList.getRows().get(0).get("id").getIntegerValue());
     assertEquals(3, dataList.getRows().get(2).get("id").getIntegerValue());
+    assertTrue(dataList.isGeneratedIds());
+
+    DataList withId = new DataList();
+    DataListUtil.addColumn(withId, "id", Arrays.asList("a", "b"));
+    new FillActionBuilder("targetComponent", withId);
+    assertFalse(withId.isGeneratedIds());
 
     checkSimpleClientActionBuilder("fill", new FillActionBuilder());
   }

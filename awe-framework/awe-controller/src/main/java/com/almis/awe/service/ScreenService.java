@@ -251,6 +251,7 @@ public class ScreenService extends ServiceConfig {
     dataList.setPage(model.getPage());
     dataList.setTotal(model.getTotal());
     dataList.setRecords(model.getRecords());
+    dataList.setGeneratedIds(model.isGeneratedIds());
 
     ClientAction action = new ClientAction("initial-model")
       .setTarget(component.getId())

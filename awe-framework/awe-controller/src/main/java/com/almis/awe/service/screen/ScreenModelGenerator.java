@@ -500,6 +500,7 @@ public class ScreenModelGenerator extends ServiceConfig {
         model.setAvailableDates(componentData.getRows());
       } else {
         model.setValues(componentData.getRows());
+        model.setGeneratedIds(componentData.isGeneratedIds());
       }
       model.setPage(componentData.getPage());
       model.setTotal(componentData.getTotal());
@@ -792,7 +793,8 @@ public class ScreenModelGenerator extends ServiceConfig {
         .setPage(data.getPage())
         .setRecords(data.getRecords())
         .setTotal(data.getTotal())
-        .setValues(data.getRows());
+        .setValues(data.getRows())
+        .setGeneratedIds(data.isGeneratedIds());
     }
   }
 

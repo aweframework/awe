@@ -1781,6 +1781,28 @@ Agrupar por y total general).
 | multiselect          | Boolean | Permitir seleccionar más de una línea                                                           | El valor predeterminado es `false` |
 | checkbox-multiselect | Boolean | Permitir seleccionar más de una línea, pero haciendo clic en **solo** en las casillas laterales | El valor predeterminado es `false` |
 
+### Conservar la selección tras una recarga {#keeping-the-selection}
+
+Cuando un grid se vuelve a rellenar (una acción `filter`, un cambio de orden, un refresco automático...), sus filas
+seleccionadas siguen seleccionadas si todavía están en el grid. Las filas se reconocen por su `id`, así que **la query
+necesita un campo `id` con el identificador del registro**:
+
+```xml
+<query id="OrderList">
+  <table id="Orders"/>
+  <field id="OrderId" alias="id"/>
+  <field id="OrderCode" alias="code"/>
+</query>
+```
+
+Sin ese campo el servidor numera las filas (1, 2, 3...). Ese número es la posición de la fila y pasa a ser de otro
+registro tras un borrado, una inserción o un cambio de orden, así que el motor React **limpia la selección** en cada
+carga. Se aplica a los grids de selección simple y múltiple. El motor AngularJS sigue reconociendo las filas por ese
+número: define el campo `id` en los grids cuyos botones actúan sobre las filas seleccionadas.
+
+- Un grid de árbol se reconoce por su campo `tree-id`, así que conserva la selección cuando ese campo no es `id`.
+- Una query de un enumerado no necesita el campo `id`: el número de cada opción es siempre el mismo.
+
 ### Grid no seleccionable {#non-selectable-grid}
 
 | Atributo   | Tipo    | Descripción                                                                           | Valores                            |
@@ -1934,7 +1956,7 @@ Los botones que actúan sobre las filas seleccionadas (Restablecer 2FA, Borrar..
 **barra de selección**: aparece entre la [barra de herramientas](#toolbar) y la cabecera del grid mientras hay una o
 más filas seleccionadas, con un check, el número de filas seleccionadas (*2 seleccionados*) y esos botones al final,
 pequeños y en el orden de la pantalla. Desaparece cuando no hay filas seleccionadas, también tras una recarga del grid
-que limpia la selección. Añade `selection="true"` a cada uno de esos botones. Funciona en **los dos motores de
+que [limpia la selección](#keeping-the-selection). Añade `selection="true"` a cada uno de esos botones. Funciona en **los dos motores de
 cliente**.
 
 ```xml

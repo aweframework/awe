@@ -1,6 +1,7 @@
 package com.almis.awe.model.entities.screen.data;
 
 import com.almis.awe.model.dto.CellData;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -37,4 +38,8 @@ public class ComponentModel {
 
   // Records
   private Long records = 0L;
+
+  // The id of the values is their position (DataList.generatedIds); only for the server, not sent with the screen
+  @JsonIgnore
+  private boolean generatedIds;
 }

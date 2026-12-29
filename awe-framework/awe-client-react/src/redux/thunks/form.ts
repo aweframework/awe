@@ -21,7 +21,7 @@ import {
   restoreMultipleModelWithDependencies,
   updateModelWithDependencies
 } from "./components";
-import { getComponentIdentifierKey, isGridComponent } from "../../utilities/components";
+import { getComponentIdentifierKey, hasPositionalIds, isGridComponent } from "../../utilities/components";
 import type { AppThunk } from "../types";
 import type { ClientAction, ContextComponents } from "./types";
 import { restoreWindowDefaultSearches } from "./windowDefaultSearch";
@@ -39,7 +39,7 @@ interface PendingCellUpdate {
 
 /** Parameters of a fill action: the datalist has the rows and the paging data */
 interface FillParameters {
-  datalist?: { rows?: ModelRow[]; [key: string]: unknown };
+  datalist?: { rows?: ModelRow[]; generatedIds?: boolean; [key: string]: unknown };
 }
 
 /** Parameters of an action that changes an attribute of the controller of a component */
@@ -239,19 +239,19 @@ export function fillAction(action: ClientAction): AppThunk {
     // Retrieve parameters
     const { parameters } = action;
     const address = getActionAddress(action);
-    const { datalist } = parameters as FillParameters;
+    const { generatedIds, ...datalist } = (parameters as FillParameters).datalist || {};
     const components = getAllComponents(getState());
     const component = getComponent(components, address);
     // A component that is not there is not a grid, so its key is the default one
     const identifierKey = getComponentIdentifierKey(component as ComponentState);
     const previousSelected = new Set(
-      getModelValues(component)
+      (hasPositionalIds(identifierKey, generatedIds) ? [] : getModelValues(component))
         .filter((item) => item?.selected)
         .map((item) => item?.[identifierKey])
         .filter((value) => value !== null && value !== undefined)
         .map((value) => String(value))
     );
-    const rows = datalist?.rows || [];
+    const rows = datalist.rows || [];
     const values = keepsValueOnEmptyFill(component, rows) ? getModelValues(component).filter(item => item?.selected) : rows.map((row) => {
       if (!previousSelected.size) {
         return row;

@@ -37,6 +37,9 @@
       },
       "DataList" : {
         "properties" : {
+          "generatedIds" : {
+            "type" : "boolean"
+          },
           "page" : {
             "format" : "int64",
             "type" : "integer"

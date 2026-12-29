@@ -56,6 +56,7 @@ public class FillActionBuilder extends ClientActionBuilder<FillActionBuilder> {
   private DataList fillDataListId(DataList dataList) {
     if (!DataListUtil.hasColumn(dataList, AweConstants.DATALIST_IDENTIFIER)) {
       DataListUtil.addColumn(dataList, AweConstants.DATALIST_IDENTIFIER, IntStream.range(1, dataList.getRows().size() + 1).boxed().collect(Collectors.toList()));
+      dataList.setGeneratedIds(true);
     }
     return dataList;
   }
