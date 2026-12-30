@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const {APPLICATIONS} = require('../../../scripts/sync-test-app-lock.cjs');
 
 const ROOT = path.join(__dirname, '../../..');
 const REPOSITORY = path.join(ROOT, '../..');
@@ -15,10 +16,11 @@ describe('Dependencies of the applications that use the React client', () => {
     expect(clientPackage.dependencies['@stomp/stompjs']).not.toBe('7.4.0');
   });
 
-  it('installs in the test application the versions the client declares', () => {
-    // npm ci installs the dependencies of the file: client from the lock of the test application, so a lock that is not
-    // refreshed after a client upgrade builds and tests the client with other versions
-    const lock = readJson(path.join(testApplication, 'package-lock.json'));
+  it.each(APPLICATIONS)('installs in %s the versions the client declares', (application) => {
+    // npm ci installs the dependencies of the file: client from the lock of the application, so a lock that is not
+    // refreshed after a client upgrade builds and tests the client with other versions. A lock that links the client
+    // (regenerated without the client build) has no dependencies and npm ci fails
+    const lock = readJson(path.join(REPOSITORY, application, 'package-lock.json'));
     const installed = lock.packages['node_modules/awe-react-client'].dependencies;
     const differences = Object.entries(installed)
       .filter(([name, version]) => clientPackage.dependencies[name] !== version)

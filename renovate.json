@@ -94,12 +94,13 @@
       "enabled": false
     },
     {
-      "description": "The React test application (awe-tests/awe-boot-react) depends on the built React client (file:../../awe-framework/awe-client-react/dist), so Renovate cannot regenerate its package-lock.json without building the client (artifact update failure, !926). Its own npm dependencies are updated by hand, together with the React client ones; the client itself stays under Renovate.",
+      "description": "The React test application (awe-tests/awe-boot-react) and the samples depend on the built React client (file:../../awe-framework/awe-client-react/dist), so Renovate cannot regenerate their package-lock.json without building the client: the update fails (!926) or leaves a lock without the client dependencies, which npm ci rejects (!1504). Their own npm dependencies are updated by hand, together with the React client ones; the client itself stays under Renovate.",
       "matchManagers": [
         "npm"
       ],
       "matchFileNames": [
-        "awe-tests/awe-boot-react/package.json"
+        "awe-tests/awe-boot-react/package.json",
+        "awe-samples/**"
       ],
       "enabled": false
     },
@@ -200,7 +201,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "The React test application installs the dependencies of the React client from its own lock file (file: dependency on the built client), and Renovate cannot build the client to refresh it. After each update of the client package.json this script refreshes that lock with a stub of the built package, so applicationDependenciesTest passes and the patch merge requests can merge by themselves. It runs per update (executionMode update): in branch mode Renovate only runs the tasks of the first upgrade of the branch, and a dependency of both clients (lodash, leaflet, echarts) starts with the AngularJS package.json. The command must be allowed in RENOVATE_ALLOWED_COMMANDS (Renovate job in .gitlab-ci.yml).",
+      "description": "The React test application and the samples install the dependencies of the React client from their own lock files (file: dependency on the built client), and Renovate cannot build the client to refresh them. After each update of the client package.json this script refreshes those locks with a stub of the built package, so applicationDependenciesTest passes and the patch merge requests can merge by themselves. It runs per update (executionMode update): in branch mode Renovate only runs the tasks of the first upgrade of the branch, and a dependency of both clients (lodash, leaflet, echarts) starts with the AngularJS package.json. The command must be allowed in RENOVATE_ALLOWED_COMMANDS (Renovate job in .gitlab-ci.yml).",
       "matchManagers": [
         "npm"
       ],
@@ -212,7 +213,8 @@
           "node awe-framework/awe-client-react/scripts/sync-test-app-lock.cjs"
         ],
         "fileFilters": [
-          "awe-tests/awe-boot-react/package-lock.json"
+          "awe-tests/awe-boot-react/package-lock.json",
+          "awe-samples/*/package-lock.json"
         ],
         "executionMode": "update"
       }
