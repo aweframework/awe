@@ -574,6 +574,7 @@ permissions of the areas they use.
 | `scheduler` | `read`, `update`, `execute` | `awe-scheduler` | Scheduler tasks, servers and calendars (`read`, `update`); launch of tasks and start and stop of the scheduler (`execute`) |
 | `developer` | `read`, `update` | `awe-developer` | Literals manager and path of the developer tools |
 | `sql-extractor` | `read`, `update` | `awe-tools` | SQL extractor and its saved files |
+| `file-manager` | `read`, `update` | `awe-tools` | Files of the server under the base path of the file manager. Required in every [mode](#mode), also `warn` and `off` |
 | `subscriptions` | `crud` | `awe-notifier` | Subscriptions administration (the notifications of a user are `self`) |
 
 Some selectors and suggests of the administration screens declare the permission of their area: `DbsSel`, `DbsSug`,

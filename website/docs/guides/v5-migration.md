@@ -89,6 +89,7 @@ Each row says what you notice, what to do and where to read more. "MR" is a merg
 | Access by screen (#914, new) | A client request that launches a maintain target or a query used by a menu screen (`/action/...`, the file maintain endpoints) is refused unless the session user can open at least one of the options whose screen uses it. The REST API (`/api/...`) is not checked by screen access, only by the permissions, and answers `403` to a refused request. | Run with `awe.security.authorization.mode=warn`, read the log and the `ACCESS_DENIED` events, fix screens and restrictions, then leave the default `enforce`. `off` keeps the AWE 4 behaviour. | [Access by screen](#access-by-screen), [Screen access](../security/screen-access.md) |
 | Additional profiles (new) | Flyway applies `AWE_V1.6.0__authorization.sql` and creates the `AweOpeRol` table (additional profiles of a user, unique by user and profile), its audit table `HISAweOpeRol` and the `OpeRolKey` key. The script can be applied again. Users without additional profiles behave as before. A user with additional profiles opens the windows that any of its active profiles opens (the restriction file of the user, when it has one, has the last word over every profile, and then the `AweScrRes` user rows), gets one `ROLE_<profile name>` authority per profile in the web session and with a `local-jwt` token of the REST API, and the session has the new values `profiles`, `restrictions` and `userRestriction`. Inactive additional profiles do not count. With single sign-on, the other provider roles that exist as profiles become additional profiles. In the `oauth2-resource-server` mode of the REST API, a profile claim that holds a list gives one `ROLE_<value>` per value. | Nothing. Applications that do not use the Flyway migrations of AWE create `AweOpeRol` and `HISAweOpeRol` themselves (see the script of their database in `db/migration`). A custom `UserDAO` implementation overrides the new default methods `supportsAdditionalProfiles`, `findAdditionalProfiles` and `findProfileId` to support additional profiles; while `supportsAdditionalProfiles()` returns `false`, the SSO login leaves `AweOpeRol` untouched. | [Additional profiles](#additional-profiles), [Additional profiles](../security/additional-profiles.md) |
 | Permissions (new) | A query or a maintain target can declare a `permission` attribute: a client launches it only when the session user has every permission it lists, after the access by screen. The catalog is the new descriptor `global/Permissions.xml`, the assignments to profiles are the rows of the new table `AweProPer` (`AWE_V1.6.0__authorization.sql`, which gives `*` to the administrator profile `ADM`) and the effective permissions are loaded at login as `PERM_<id>` authorities. A `<service>` can declare `permission` too, and the services that launch the query or target of the client are marked `authorization="target"`. The administration screens of AWE and of the scheduler, developer, tools and notifier modules declare `users`, `profiles`, `system`, `access`, `audit`, `themes`, `scheduler`, `developer`, `sql-extractor` and `subscriptions` permissions. **Upgrade impact: with `enforce` (the default), a profile other than the administrator that uses those administration areas today loses them until it gets rows in `AweProPer`; 23 administration targets of the developer, scheduler and tools modules are no longer public; selectors of an administration area require its permission; `ActionService` requires a `TargetLaunchAuthorizer`.** | **Before the upgrade reaches the users, give the profiles that use an administration area its permissions in `AweProPer` (for example `users.*`, `profiles.*`, `system.read` or `scheduler.*`)**; run with `awe.security.authorization.mode=warn` first and read the `ACCESS_DENIED` events with the `PERMISSION` cause to find the refusals. A custom `UserDAO` overrides the new default methods `findPermissions` and `findAllPermissions`: without them no profile has permissions, not even the administrator. | [Permissions](#permissions), [Permissions](../security/permissions.md) |
+| File endpoints and file manager (5.0.7) | The `/file/...` endpoints answer `401` without a session, an uploader whose `destination` climbs out of the upload path with `..` fails, a file token expires after 24 hours and a token without signature is refused. The file manager answers `403` without its permissions, in every authorization mode. | Give `file-manager.read` and `file-manager.update` to the profiles that use the file manager; set its base path to a folder other than `/`; move the `..` destinations, and the code that reads those files, into the upload path; use the same master key in every node; change the AWE 4 master key. | [Uploads, downloads and file manager](#file-endpoints-security) |
 | Date utilities (#782) | The compiler warns that `DateUtil` methods that take or return `java.util.Date` or `Calendar` are deprecated. | Nothing is required: they keep their behavior and are not removed before 6.0. Move to the `java.time` methods of `com.almis.awe.model.util.data.date`. | [Date utilities](#date-utilities) |
 | MenuService (#782) | Only for projects that extend `MenuService`: a method you override is no longer called by the other `MenuService` methods (for example, overriding `getOptionByName` no longer changes `getOptionScreen`). The compiler warns that the seven-argument `MenuService` constructor is deprecated. | Nothing if you only call `MenuService`. If you extend it, move the customization to your own bean of the collaborator that owns the method. | [MenuService](#menuservice) |
 | Spring Session with Redis (#861) | With several instances, users are logged out at random and screens fail after login (for example `Index 0 out of bounds for length 0`): the session cookie is `JSESSIONID` instead of `SESSION`, because the sessions stay in each server. | Replace `spring-session-data-redis` with `spring-boot-starter-session-data-redis`, rename `spring.session.redis.*` to `spring.session.data.redis.*` and update the Redis classes in `spring.autoconfigure.exclude`. | [Java 21 and Spring Boot 4.1](#java-21-and-spring-boot-41) |
@@ -642,6 +643,40 @@ Issue #975 closes a path traversal: the log viewer read any file whose path the 
 
 See [Files the log viewer can read](../logging.md#files-the-log-viewer-can-read).
 
+### Uploads, downloads and file manager {#file-endpoints-security}
+
+Since AWE 5.0.7 the file endpoints and the file manager are closed to unauthorized requests:
+
+- Every `/file/...` endpoint and the `get-file`, `file-info` and `delete-file` actions need an authenticated user. A
+  public screen can no longer upload files, and a `public` maintain launched by `/file/stream/maintain` or
+  `/file/download/maintain` needs a session too.
+- The token that names a file (`FileUtil.fileDataToString`) is signed with a key derived from
+  `awe.security.master-key`, and `FileUtil.stringToFileData` refuses a token without a valid signature. The clients need
+  no change. The nodes of an application, and the applications that exchange tokens, need the same master key. An
+  application that stored tokens in its own tables reads them with `FileUtil.storedStringToFileData`, which must never
+  receive a token sent by a client.
+- The token expires 24 hours after it is issued: a screen left open longer uploads the file again or generates the
+  report again. Change it with `awe.security.file-token-expiration` (for example `8h` or `7d`).
+- The `destination` of an uploader is a folder of `awe.application.component.upload-file-path` and cannot leave it: an
+  absolute destination (`/tmp`) is relative to it, as before, and one that climbs out of it with `..` is refused now.
+  Move the code that reads those files to the upload path: `FileService.getFullPath(fileData, false)` gives the folder.
+- An `upload-file-path` without a final separator (`/data/upload`) stored the files in sibling folders
+  (`/data/uploaddocs`). They go under the upload path now (`/data/upload/docs`): move the stored ones.
+- The maintain target `view-pdf-report` only reads the files of `awe.application.paths.reports` and
+  `awe.application.paths.reports-historic`. A `pdf-viewer` that shows other files uses its own maintain target, which
+  builds the path in the server.
+- The maintain target `SndRep` is `server-only`: a client chose the files it attached. Java code launches it with
+  `launchPrivateMaintain("SndRep", parameters)`. An application that redefines it adds `server-only="true"`.
+- A print sent by email only attaches the files it generates: the `PdfNam`, `XlsNam`, `CsvNam`, `DocNam` and `TxtNam`
+  parameters of the request are ignored.
+- The maintain target `reportSchedulerTaskFinished` requires `scheduler.execute`: give it to the user a remote scheduler
+  instance signs in with. With the authorization mode `warn` or `off` the permission is not enforced, and the target
+  launches any maintain target: an application without a remote scheduler redefines it as `server-only`.
+- The maintain target `upsertUserAvatar` is `server-only`: a client stores its avatar with `saveUserAvatar`.
+- The file manager requires `file-manager.read` and `file-manager.update`, also in `warn` and `off` modes, and never
+  leaves its base path. The default of `awe.application.filemanager.base-path` is now `awe.application.paths.base`
+  instead of `/`. `FileManagerController` has a new `PermissionTargetAuthorizer` argument.
+
 ### Additional profiles
 
 A user can have additional profiles besides the main one (`ope.IdePro`), stored in the new `AweOpeRol` table. The main
@@ -785,6 +820,7 @@ The other administration areas declare permissions too (see
 | Scheduler (`awe-scheduler`) | `scheduler.read`, `scheduler.update`, `scheduler.execute` |
 | Literals manager and path (`awe-developer`) | `developer.read`, `developer.update` |
 | SQL extractor (`awe-tools`) | `sql-extractor.read`, `sql-extractor.update` |
+| File manager (`awe-tools`) | `file-manager.read`, `file-manager.update` |
 | Subscriptions (`awe-notifier`) | `subscriptions.*` |
 
 With `enforce`, **any profile other than the administrator that uses one of these areas today loses it** until it gets
@@ -1043,7 +1079,21 @@ Checklist:
   The value is accepted, and each startup logs the WARN `awe.security.master-key is set to the published AWE 4
   default value. Keep it only while stored data encrypted with it is needed, and rotate it (see the AWE 5 migration
   guide)`.
-- [ ] **Plan the rotation.** The AWE 4 default value is public. Choose a new secret key per environment, generate the
+- [ ] **Changing it is HIGHLY RECOMMENDED.** The AWE 4 default value is public. Whoever knows it can decrypt the stored
+  data and, since AWE 5.0.7, any signed-in user who knows it can sign a
+  [file token](#file-endpoints-security) and download any file the application can read. Use your own value:
+
+  - **Random, never a word or a phrase**: at least 32 random bytes; 48 bytes (64 characters in Base64) are recommended,
+    because the key also signs the JWT tokens with HS512.
+  - **Different in each environment**, and the same in every node of one application.
+  - **Out of the source code**: give it with an environment variable or a secret manager.
+
+  ```bash
+  openssl rand -base64 48
+  ```
+
+  The value has no `%`, `$` or `\` characters, which the properties files and the shells can change.
+- [ ] **Plan the rotation.** Choose a new secret key per environment, generate the
   new values from their plain text in the Encrypt util screen with the new key in the `Phrase key` field (`Encrypted`
   for the database columns, `Encrypted property` for `ENC(...)`), and deploy the new values together with the new
   `awe.security.master-key`.

@@ -38,8 +38,6 @@ public class PublicQueryMaintainAuthorization implements AuthorizationManager<Re
 
   private static final List<String> MAINTAIN_PUBLIC_LIST = Arrays.asList("/action/maintain",
     "/action/get-file-maintain",
-    "/file/stream/maintain",
-    "/file/download/maintain",
     "/api/maintain",
     "/api/maintain/async",
     "/api/public/maintain");

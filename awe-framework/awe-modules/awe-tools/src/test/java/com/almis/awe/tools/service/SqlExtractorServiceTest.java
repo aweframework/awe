@@ -1,5 +1,7 @@
 package com.almis.awe.tools.service;
 
+import com.almis.awe.exception.AWException;
+import com.almis.awe.model.component.AweElements;
 import com.almis.awe.model.dto.DataList;
 import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.service.data.builder.DataListBuilder;
@@ -7,6 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.context.ApplicationContext;
 
 import javax.sql.DataSource;
 import java.nio.file.Files;
@@ -14,6 +17,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -69,5 +73,24 @@ class SqlExtractorServiceTest {
     service.getSelectFile();
 
     verify(builder).addColumn(eq("label"), eq(List.of("users.sql")), any());
+  }
+
+  @Test
+  void onlyTheFilesOfTheSelectsFolderAreUsed() throws Exception {
+    Path selects = Files.createDirectory(userHome.resolve("aweFiles"));
+    Path secret = Files.writeString(userHome.resolve("secret.txt"), "secret");
+    ApplicationContext context = mock(ApplicationContext.class);
+    AweElements elements = mock(AweElements.class);
+    when(context.getBean(AweElements.class)).thenReturn(elements);
+    service.setApplicationContext(context);
+
+    assertThatThrownBy(() -> service.loadSelectSentence("../secret.txt")).isInstanceOf(AWException.class);
+    assertThatThrownBy(() -> service.saveSelectFile("../secret", "changed")).isInstanceOf(AWException.class);
+    assertThatThrownBy(() -> service.checkFile("../secret")).isInstanceOf(AWException.class);
+    assertThatThrownBy(() -> service.loadSelectSentence(null)).isInstanceOf(AWException.class);
+    assertThat(secret).hasContent("secret");
+
+    service.saveSelectFile("users", "select * from users");
+    assertThat(selects.resolve("users.txt")).hasContent("select * from users");
   }
 }

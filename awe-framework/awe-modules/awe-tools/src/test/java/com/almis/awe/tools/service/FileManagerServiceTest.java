@@ -1,12 +1,14 @@
 package com.almis.awe.tools.service;
 
 import com.almis.awe.config.BaseConfigProperties;
+import com.almis.awe.tools.filemanager.utils.ZipFileUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -27,6 +29,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -291,7 +294,8 @@ class FileManagerServiceTest {
 
     File zipFile = serviceOnBaseDir(tempDir).downloadAsZipFile(new String[] { "bundle.zip" }, new String[] { "a.txt", "b.txt" });
 
-    assertThat(zipFile.toPath()).isEqualTo(tempDir.resolve("bundle.zip"));
+    assertThat(zipFile.toPath().getFileName()).hasToString("bundle.zip");
+    assertThat(zipFile.toPath().getParent()).hasParentRaw(tempDir);
     assertThat(zipEntryNames(zipFile.toPath())).contains("a.txt", "b.txt");
   }
 
@@ -349,6 +353,162 @@ class FileManagerServiceTest {
     assertSuccess(response);
     assertThat(Files.getPosixFilePermissions(baseDir.resolve("docs"))).isEqualTo(PosixFilePermissions.fromString(permsCode));
     assertThat(Files.getPosixFilePermissions(baseDir.resolve("docs/a.txt"))).isEqualTo(PosixFilePermissions.fromString(permsCode));
+  }
+
+  /**
+   * Every operation, with the paths of the client out of the base path
+   */
+  private List<ObjectNode> operationsOn(String outside, String outsideFolder) {
+    ObjectNode move = action("move").put("newPath", outsideFolder);
+    move.set("items", items("a.txt"));
+    ObjectNode moveFrom = action("move").put("newPath", "");
+    moveFrom.set("items", items(outside));
+    ObjectNode copy = action("copy").put("newPath", "");
+    copy.set("items", items(outside));
+    ObjectNode copyAs = action("copy").put("newPath", "").put("singleFilename", outsideFolder + "/new.txt");
+    copyAs.set("items", items("a.txt"));
+    ObjectNode remove = action("remove");
+    remove.set("items", items(outside));
+    ObjectNode compress = action("compress").put("destination", "").put("compressedFilename", "new.zip");
+    compress.set("items", items(outside));
+    ObjectNode compressTo = action("compress").put("destination", outsideFolder).put("compressedFilename", "new.zip");
+    compressTo.set("items", items("a.txt"));
+    return List.of(move, moveFrom, copy, copyAs, remove, compress, compressTo,
+      action("list").put("path", outsideFolder),
+      action("getContent").put("item", outside),
+      action("edit").put("item", outside).put("content", "changed"),
+      action("rename").put("item", outside).put("newItemPath", "b.txt"),
+      action("rename").put("item", "a.txt").put("newItemPath", outsideFolder + "/new.txt"),
+      action("createFolder").put("newPath", outsideFolder + "/new"),
+      action("extract").put("item", "a.txt").put("destination", outsideFolder + "/new"),
+      permissions("777", "rwxrwxrwx", false, outside));
+  }
+
+  private void assertEveryOperationIsRejected(FileManagerService service, Path outsideDir, String folder) throws IOException {
+    Path secret = Files.writeString(outsideDir.resolve("secret.txt"), "secret");
+    writeFile("a.txt", "a");
+
+    for (ObjectNode operation : operationsOn(folder + "/secret.txt", folder)) {
+      assertThat(service.fileOperation(operation).get("result").path("error").asString(""))
+        .as(operation.toString()).contains("out of the base path");
+    }
+    assertThrows(IllegalArgumentException.class, () -> service.downloadFile(folder + "/secret.txt", null));
+    assertThat(service.uploadFile(folder, List.of(new MockMultipartFile("f", "new.txt", null,
+      new byte[]{1}))).get("result").path("error").asString("")).contains("out of the base path");
+
+    assertThat(outsideDir).isDirectoryContaining(path -> path.equals(secret));
+    assertThat(outsideDir.resolve("new.txt")).doesNotExist();
+    assertThat(secret).hasContent("secret");
+    assertThat(baseDir.resolve("a.txt")).hasContent("a");
+  }
+
+  @Test
+  void noOperationLeavesTheBasePath(@TempDir Path outsideDir) throws IOException {
+    assertEveryOperationIsRejected(serviceOnBaseDir(), outsideDir, baseDir.relativize(outsideDir).toString());
+  }
+
+  @Test
+  void noOperationFollowsALinkOutOfTheBasePath(@TempDir Path outsideDir) throws IOException {
+    assumeTrue(isPosix(), "Needs symbolic links");
+    Files.createSymbolicLink(baseDir.resolve("link"), outsideDir);
+
+    assertEveryOperationIsRejected(serviceOnBaseDir(), outsideDir, "link");
+  }
+
+  @Test
+  void theZipToDownloadNeverTouchesOtherTemporaryFiles(@TempDir Path tempDir) throws IOException {
+    writeFile("a.txt", "a");
+    ZipFileUtil.zip(tempDir.resolve("report.xlsx").toString(), List.of(baseDir.resolve("a.txt").toString()));
+    byte[] report = Files.readAllBytes(tempDir.resolve("report.xlsx"));
+    Files.createDirectories(tempDir.resolve("tmp"));
+    Files.move(tempDir.resolve("report.xlsx"), tempDir.resolve("tmp/report.xlsx"));
+    FileManagerService service = serviceOnBaseDir(tempDir.resolve("tmp"));
+
+    for (String name : new String[]{"report.xlsx", "../report.xlsx"}) {
+      File zip = service.downloadAsZipFile(new String[]{name}, new String[]{"a.txt"});
+      assertThat(zip.toPath()).hasFileName("report.xlsx").isNotEqualTo(tempDir.resolve("tmp/report.xlsx"));
+    }
+    assertThat(tempDir.resolve("tmp/report.xlsx")).hasBinaryContent(report);
+    assertThat(tempDir.resolve("report.xlsx")).doesNotExist();
+  }
+
+  @Test
+  void anEncodedNameIsNotDecodedAfterTheCheck(@TempDir Path outsideDir) throws IOException {
+    writeFile("a.txt", "a");
+    Path jar = outsideDir.resolve("app.jar");
+    ZipFileUtil.zip(jar.toString(), List.of(baseDir.resolve("a.txt").toString()));
+    byte[] content = Files.readAllBytes(jar);
+    String encoded = baseDir.relativize(outsideDir).toString().replace("/", "%2f").replace(".", "%2e") + "%2fapp.jar";
+    FileManagerService service = serviceOnBaseDir(Files.createDirectories(baseDir.resolve("tmp")));
+
+    ObjectNode compress = action("compress").put("destination", "").put("compressedFilename", encoded);
+    compress.set("items", items("a.txt"));
+    assertSuccess(service.fileOperation(compress));
+    assertThat(baseDir.resolve(encoded)).exists();
+    Files.delete(baseDir.resolve(encoded));
+    service.fileOperation(action("extract").put("item", encoded).put("destination", "out"));
+    assertThat(baseDir.resolve("out/a.txt")).doesNotExist();
+    assertThat(service.downloadAsZipFile(new String[]{encoded}, new String[]{"a.txt"})).hasName(encoded);
+    assertThat(jar).hasBinaryContent(content);
+  }
+
+  @Test
+  void aRejectedItemLeavesNoTemporaryFolder(@TempDir Path tempDir) {
+    FileManagerService service = serviceOnBaseDir(tempDir);
+
+    assertThrows(IllegalArgumentException.class, () -> service.downloadAsZipFile(new String[]{"x.zip"}, new String[]{"../a"}));
+    assertThat(tempDir).isEmptyDirectory();
+  }
+
+  @Test
+  void aLinkIsNotCompressed(@TempDir Path outsideDir) throws IOException {
+    assumeTrue(isPosix(), "Needs symbolic links");
+    Files.writeString(outsideDir.resolve("secret.txt"), "secret");
+    Files.createDirectories(baseDir.resolve("d"));
+    Files.createSymbolicLink(baseDir.resolve("d/link.txt"), outsideDir.resolve("secret.txt"));
+    ObjectNode compress = action("compress").put("destination", "").put("compressedFilename", "d.zip");
+    compress.set("items", items("d"));
+
+    assertSuccess(serviceOnBaseDir().fileOperation(compress));
+    assertThat(zipEntryNames(baseDir.resolve("d.zip"))).noneMatch(name -> name.contains("link"));
+  }
+
+  @Test
+  void recursiveOperationsDoNotFollowLinksOutOfTheBasePath(@TempDir Path outsideDir) throws IOException {
+    assumeTrue(isPosix(), "Needs symbolic links");
+    Path secret = Files.writeString(outsideDir.resolve("secret.txt"), "secret");
+    Files.setPosixFilePermissions(secret, PosixFilePermissions.fromString("rw-------"));
+    Files.createDirectories(baseDir.resolve("docs"));
+    Files.createSymbolicLink(baseDir.resolve("docs/link"), outsideDir);
+    try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(baseDir.resolve("evil.zip")))) {
+      zip.putNextEntry(new ZipEntry("link/evil.txt"));
+      zip.putNextEntry(new ZipEntry("link/sub/evil.txt"));
+    }
+    FileManagerService service = serviceOnBaseDir();
+
+    assertSuccess(service.fileOperation(permissions("777", "rwxrwxrwx", true, "docs")));
+    assertThat(Files.getPosixFilePermissions(secret)).isEqualTo(PosixFilePermissions.fromString("rw-------"));
+
+    assertThat(service.fileOperation(action("extract").put("item", "evil.zip").put("destination", "docs"))
+      .get("result").path("error").asString("")).contains("out of the destination");
+    try (var files = Files.list(outsideDir)) {
+      assertThat(files).containsExactly(secret);
+    }
+  }
+
+  @Test
+  void theDefaultBasePathIsTheOneOfTheApplication() throws IOException {
+    BaseConfigProperties properties = new BaseConfigProperties();
+    properties.getPaths().setBase(baseDir.resolve("app").toString());
+    FileManagerService service = new FileManagerService(properties);
+    service.afterPropertiesSet();
+    writeFile("app/a.txt", "content");
+    writeFile("secret.txt", "secret");
+
+    assertThat(service.fileOperation(action("getContent").put("item", "/a.txt")).get("result").asString())
+      .isEqualTo("content");
+    assertThat(service.fileOperation(action("getContent").put("item", "../secret.txt")).get("result").path("error")
+      .asString("")).contains("out of the base path");
   }
 
   private FileManagerService serviceOnBaseDir() {

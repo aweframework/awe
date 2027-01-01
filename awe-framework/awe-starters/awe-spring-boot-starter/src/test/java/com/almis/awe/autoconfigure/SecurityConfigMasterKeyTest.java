@@ -6,7 +6,10 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.almis.awe.config.BaseConfigProperties;
 import com.almis.awe.config.SecurityConfigProperties;
+import com.almis.awe.model.dto.FileData;
+import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.service.AccessService;
+import com.almis.awe.service.EncodeService;
 import com.almis.awe.service.MaintainService;
 import com.almis.awe.service.TotpService;
 import org.junit.jupiter.api.AfterEach;
@@ -19,6 +22,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -114,5 +119,20 @@ class SecurityConfigMasterKeyTest {
         .contains("rotate")
         .doesNotContain(LEGACY_KEY);
     });
+  }
+
+  @Test
+  @DisplayName("The file tokens use the master key and the configured expiration, without an AWE encode service")
+  void fileTokensUseTheMasterKeyAndTheExpiration() {
+    runner.withPropertyValues("awe.security.master-key=my-own-master-key", "awe.security.file-token-expiration=1h")
+      .run(context -> {
+        assertThat(context).hasNotFailed().doesNotHaveBean(EncodeService.class);
+        String token = FileUtil.fileDataToString(new FileData("a.txt", 1L, "text/plain"));
+        assertThat(Long.parseLong(token.split("\\.")[1]))
+          .isBetween(Instant.now().plusSeconds(3500).getEpochSecond(), Instant.now().plusSeconds(3600).getEpochSecond());
+        // Another node of the application, with the same key
+        FileUtil.setTokenSecret("my-own-master-key", Duration.ofHours(1));
+        assertThat(FileUtil.stringToFileData(token).getFileName()).isEqualTo("a.txt");
+      });
   }
 }

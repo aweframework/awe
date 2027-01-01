@@ -6,6 +6,8 @@
 -->
 
 <permissions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/permissions.xsd">
+  <!-- Files of the server under the base path of the file manager -->
+  <resource id="file-manager" label="PERMISSION_RESOURCE_FILE_MANAGER" verbs="read,update" />
   <!-- Queries of the SQL extractor and their saved files -->
   <resource id="sql-extractor" label="PERMISSION_RESOURCE_SQL_EXTRACTOR" verbs="read,update" />
 </permissions>

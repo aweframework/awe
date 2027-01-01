@@ -24,8 +24,6 @@ class PublicQueryMaintainAuthorizationTest {
   private static final String ACTION_MAINTAIN = "/action/maintain";
   private static final String ACTION_MAINTAIN_SILENT = "/action/maintain-silent";
   private static final String ACTION_GET_FILE_MAINTAIN = "/action/get-file-maintain";
-  private static final String FILE_STREAM_MAINTAIN = "/file/stream/maintain";
-  private static final String FILE_DOWNLOAD_MAINTAIN = "/file/download/maintain";
   private static final String API_MAINTAIN = "/api/maintain";
   private static final String API_PUBLIC_MAINTAIN = "/api/public/maintain";
 
@@ -118,8 +116,6 @@ class PublicQueryMaintainAuthorizationTest {
     ACTION_MAINTAIN,
     ACTION_MAINTAIN_SILENT,
     ACTION_GET_FILE_MAINTAIN,
-    FILE_STREAM_MAINTAIN,
-    FILE_DOWNLOAD_MAINTAIN,
     API_MAINTAIN,
     API_PUBLIC_MAINTAIN
   })
@@ -135,8 +131,6 @@ class PublicQueryMaintainAuthorizationTest {
     ACTION_MAINTAIN,
     ACTION_MAINTAIN_SILENT,
     ACTION_GET_FILE_MAINTAIN,
-    FILE_STREAM_MAINTAIN,
-    FILE_DOWNLOAD_MAINTAIN,
     API_MAINTAIN,
     API_PUBLIC_MAINTAIN
   })
@@ -152,8 +146,6 @@ class PublicQueryMaintainAuthorizationTest {
     ACTION_MAINTAIN,
     ACTION_MAINTAIN_SILENT,
     ACTION_GET_FILE_MAINTAIN,
-    FILE_STREAM_MAINTAIN,
-    FILE_DOWNLOAD_MAINTAIN,
     API_MAINTAIN,
     API_PUBLIC_MAINTAIN
   })
@@ -169,8 +161,6 @@ class PublicQueryMaintainAuthorizationTest {
     ACTION_MAINTAIN,
     ACTION_MAINTAIN_SILENT,
     ACTION_GET_FILE_MAINTAIN,
-    FILE_STREAM_MAINTAIN,
-    FILE_DOWNLOAD_MAINTAIN,
     API_MAINTAIN,
     API_PUBLIC_MAINTAIN
   })

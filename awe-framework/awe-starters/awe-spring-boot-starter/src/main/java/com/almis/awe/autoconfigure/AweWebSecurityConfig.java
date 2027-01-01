@@ -230,8 +230,6 @@ public class AweWebSecurityConfig {
 					.requestMatchers(SECURITY_ENDPOINTS.getWebResourcesRequestMatchers()).permitAll()
 					// Public actions
 					.requestMatchers(SECURITY_ENDPOINTS.getPublicActionsRequestMatchers()).permitAll()
-					// File and upload controllers
-					.requestMatchers(SECURITY_ENDPOINTS.getFileRequestMatchers()).permitAll()
 					// Public queries and maintains
 					.requestMatchers(SECURITY_ENDPOINTS.getAuthenticatedRequestMatchers()).access(publicQueryMaintainAuthorization(elements))
 					// Any other request

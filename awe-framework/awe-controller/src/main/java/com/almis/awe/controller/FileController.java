@@ -38,6 +38,9 @@ public class FileController extends ServiceConfig {
   // Service of the log viewer: its permission is the one the text and stream files need
   private static final String LOG_VIEWER_SERVICE = "getLogFile";
 
+  // Service of the delete-file action: its permission is the one the delete endpoint needs
+  private static final String DELETE_FILE_SERVICE = "deleteFile";
+
   /**
    * Autowired constructor
    *
@@ -56,12 +59,13 @@ public class FileController extends ServiceConfig {
   }
 
   /**
-   * Check that the client can read log files: the text and stream files need the permission of the log viewer service
+   * Check that the client has the permission of the service an endpoint stands for
    *
-   * @throws AWException The authorizers refuse the log viewer service
+   * @param serviceId Service
+   * @throws AWException The authorizers refuse the service
    */
-  private void authorizeLogViewer() throws AWException {
-    if (!targetLaunchAuthorizer.authorize(LOG_VIEWER_SERVICE, TargetKind.SERVICE)) {
+  private void authorize(String serviceId) throws AWException {
+    if (!targetLaunchAuthorizer.authorize(serviceId, TargetKind.SERVICE)) {
       throw new AWEUnauthorizedException(getLocale(AWEUnauthorizedException.TITLE_KEY),
         getLocale(AWEUnauthorizedException.MESSAGE_KEY));
     }
@@ -77,7 +81,7 @@ public class FileController extends ServiceConfig {
   @PostMapping("/text")
   public ResponseEntity<String> getFileAsText(@RequestBody ObjectNode parameters) throws AWException {
     // Only the users allowed to read logs
-    authorizeLogViewer();
+    authorize(LOG_VIEWER_SERVICE);
 
     // Initialize parameters
     getRequest().setParameterList(parameters);
@@ -100,7 +104,7 @@ public class FileController extends ServiceConfig {
   @PostMapping("/stream")
   public ResponseEntity<FileSystemResource> getFileAsStream(@RequestBody ObjectNode parameters) throws AWException {
     // Only the users allowed to read logs
-    authorizeLogViewer();
+    authorize(LOG_VIEWER_SERVICE);
 
     // Initialize parameters
     getRequest().setParameterList(parameters);
@@ -181,6 +185,8 @@ public class FileController extends ServiceConfig {
    */
   @PostMapping("/delete")
   public ServiceData deleteFile(@RequestBody ObjectNode parameters) throws AWException {
+    authorize(DELETE_FILE_SERVICE);
+
     // Initialize parameters
     getRequest().setParameterList(parameters);
 

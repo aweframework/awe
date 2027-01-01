@@ -819,10 +819,10 @@ public class BaseConfigProperties {
   @Data
   public static class Filemanager {
     /**
-     * File manager base path
-     * Default value root path (/)
+     * File manager base path: the file manager only reaches the files under it
+     * Default value empty (the application base path, awe.application.paths.base)
      */
-    private String basePath = "/";
+    private String basePath;
     /**
      * File manager date format
      * Default value yyyy-MM-dd hh:mm:ss

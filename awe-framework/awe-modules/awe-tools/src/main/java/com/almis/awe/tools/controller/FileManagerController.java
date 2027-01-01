@@ -1,6 +1,7 @@
 package com.almis.awe.tools.controller;
 
 import com.almis.awe.exception.AWException;
+import com.almis.awe.security.authorization.PermissionTargetAuthorizer;
 import com.almis.awe.tools.filemanager.enums.FileModeEnum;
 import com.almis.awe.tools.service.FileManagerService;
 import jakarta.servlet.ServletContext;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -21,8 +23,9 @@ import tools.jackson.databind.node.ObjectNode;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Controller for File Manager
@@ -38,6 +41,12 @@ public class FileManagerController {
   private final FileManagerService service;
   private final ServletContext context;
   private final ObjectMapper mapper;
+  private final PermissionTargetAuthorizer permissionAuthorizer;
+
+  // Permissions of the file manager and the operations that only read
+  private static final String READ_PERMISSION = "file-manager.read";
+  private static final String UPDATE_PERMISSION = "file-manager.update";
+  private static final Set<String> READ_OPERATIONS = Set.of(FileModeEnum.LIST.name(), FileModeEnum.GETCONTENT.name());
 
   /**
    * Autowired constructor
@@ -45,11 +54,26 @@ public class FileManagerController {
    * @param service File manager service
    * @param context Servlet context
    * @param mapper  Object Mapper
+   * @param permissionAuthorizer Authorizer of the permissions of the file manager
    */
-  public FileManagerController(FileManagerService service, ServletContext context, ObjectMapper mapper) {
+  public FileManagerController(FileManagerService service, ServletContext context, ObjectMapper mapper,
+                               PermissionTargetAuthorizer permissionAuthorizer) {
     this.service = service;
     this.context = context;
     this.mapper = mapper;
+    this.permissionAuthorizer = permissionAuthorizer;
+  }
+
+  /**
+   * Check that the user has a permission of the file manager. It gives access to the files of the server, so it is
+   * refused in every authorization mode (also warn and off). The security filters answer 403 and audit the refusal
+   *
+   * @param permission Permission
+   */
+  private void authorize(String permission) {
+    if (!permissionAuthorizer.hasPermissions(permission)) {
+      throw new AccessDeniedException("The file manager requires " + permission);
+    }
   }
 
   /**
@@ -62,6 +86,7 @@ public class FileManagerController {
    */
   @GetMapping("/home")
   public String home(HttpServletResponse response, HttpServletRequest request, HttpSession session) {
+    authorize(READ_PERMISSION);
     return "fileManager";
   }
 
@@ -75,6 +100,7 @@ public class FileManagerController {
    */
   @GetMapping("/{actionId}")
   public void doGet(@PathVariable String actionId, HttpServletRequest request, HttpServletResponse response) throws IOException, AWException {
+    authorize(READ_PERMISSION);
 
     File file;
 
@@ -118,7 +144,9 @@ public class FileManagerController {
       // Clean temp zip files
       if (mode.equals(FileModeEnum.DOWNLOADMULTIPLE)) {
         try {
-          Files.deleteIfExists(Path.of(file.toString()));
+          // The zip has its own folder
+          Files.deleteIfExists(file.toPath());
+          Files.deleteIfExists(file.toPath().getParent());
         } catch (IOException ex) {
           log.error("Error deleting temporal zip", ex);
         }
@@ -136,9 +164,12 @@ public class FileManagerController {
   @PostMapping("/{actionId}")
   public void doPost(@PathVariable String actionId, HttpServletRequest request, HttpServletResponse response) throws IOException {
     log.debug("doPost");
+    ObjectNode params = requestParamsToJSON(request);
+    String operation = params.path("action").asString("").toUpperCase(Locale.ROOT);
+    authorize(READ_OPERATIONS.contains(operation) ? READ_PERMISSION : UPDATE_PERMISSION);
+
     JsonNode responseNode = null;
     try {
-      ObjectNode params = requestParamsToJSON(request);
       responseNode = service.fileOperation(params);
     } catch (Exception exc) {
       log.error("Error handling post request {}", actionId, exc);
@@ -163,6 +194,8 @@ public class FileManagerController {
   @PostMapping("/uploadUrl")
   public void doUploadPost(@RequestParam("files") List<MultipartFile> files, HttpServletRequest request, HttpServletResponse response) throws IOException {
     log.debug("doUploadPost");
+    authorize(UPDATE_PERMISSION);
+
     JsonNode responseNode = null;
     try {
       // if request contains multipart-form-data

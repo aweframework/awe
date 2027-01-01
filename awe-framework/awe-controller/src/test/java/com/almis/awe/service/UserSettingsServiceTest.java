@@ -131,11 +131,15 @@ class UserSettingsServiceTest {
     String token = FileUtil.fileDataToString(new FileData("avatar.png", 1024L, "image/png"));
     when(queryService.launchPrivateQuery(anyString(), any(ObjectNode.class))).thenReturn(new ServiceData().setDataList(dataListWithToken(token)));
 
+    when(fileService.isPathWithinUploadArea(any(FileData.class))).thenReturn(true, false);
     Optional<FileData> result = userSettingsService.getAvatarForCurrentUser();
 
     assertTrue(result.isPresent());
     assertEquals("avatar.png", result.get().getFileName());
     assertEquals("image/png", result.get().getMimeType());
+
+    // A stored token of a file out of the upload area is never served
+    assertTrue(userSettingsService.getAvatarForCurrentUser().isEmpty());
   }
 
   @Test

@@ -113,7 +113,7 @@ putRequestParameter(parameters, "report", reportNode);
 Then pass the object to the downstream operation:
 
 ```java
-maintainService.launchMaintain("SndRep", parameters);
+maintainService.launchPrivateMaintain("SndRep", parameters);
 ```
 
 This is the preferred pattern when threaded code prepares data for later maintain, mail, report, or print work.
@@ -193,7 +193,7 @@ putRequestParameter(parameters, "ScrTit", screenTitle);
 putRequestParameter(parameters, "ScrTitFil", fileName);
 putRequestParameter(parameters, "PdfNam", pdfPath);
 
-maintainService.launchMaintain("SndRep", parameters);
+maintainService.launchPrivateMaintain("SndRep", parameters);
 ```
 
 ### Prepare mail parameters

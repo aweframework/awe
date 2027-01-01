@@ -120,6 +120,7 @@ class FileControllerTest {
 
   @Test
   void testDeleteFile() throws AWException {
+    when(targetLaunchAuthorizer.authorize("deleteFile", TargetKind.SERVICE)).thenReturn(true);
     when(applicationContext.getBean(AweRequest.class)).thenReturn(aweRequest);
 
     // Validate successful delete
@@ -176,7 +177,11 @@ class FileControllerTest {
   // Text and stream files need the permission of the log viewer service getLogFile (issue 975)
 
   private void refuseLogViewer() {
-    when(targetLaunchAuthorizer.authorize("getLogFile", TargetKind.SERVICE)).thenReturn(false);
+    refuse("getLogFile");
+  }
+
+  private void refuse(String service) {
+    when(targetLaunchAuthorizer.authorize(service, TargetKind.SERVICE)).thenReturn(false);
     when(applicationContext.getBean(AweElements.class)).thenReturn(aweElements);
     when(aweElements.getLocaleWithLanguage(anyString(), any())).thenAnswer(invocation -> invocation.getArgument(0));
   }
@@ -218,5 +223,13 @@ class FileControllerTest {
 
     assertEquals("line", fileController.getFileAsText(JsonNodeFactory.instance.objectNode()).getBody());
     verify(fileService, never()).getFileStream(anyString(), anyString());
+  }
+
+  @Test
+  void deleteRefusedByTheAuthorizerDeletesNothing() {
+    refuse("deleteFile");
+
+    assertThrows(AWEUnauthorizedException.class, () -> fileController.deleteFile(JsonNodeFactory.instance.objectNode()));
+    verifyNoInteractions(fileService);
   }
 }

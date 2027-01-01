@@ -113,7 +113,7 @@ putRequestParameter(parameters, "report", reportNode);
 Después pasa el objeto a la operación posterior:
 
 ```java
-maintainService.launchMaintain("SndRep", parameters);
+maintainService.launchPrivateMaintain("SndRep", parameters);
 ```
 
 Este es el patrón preferido cuando el código en hilos prepara datos para trabajo posterior de maintain, correo, informe o impresión.
@@ -193,7 +193,7 @@ putRequestParameter(parameters, "ScrTit", screenTitle);
 putRequestParameter(parameters, "ScrTitFil", fileName);
 putRequestParameter(parameters, "PdfNam", pdfPath);
 
-maintainService.launchMaintain("SndRep", parameters);
+maintainService.launchPrivateMaintain("SndRep", parameters);
 ```
 
 ### Preparar parámetros de correo {#prepare-mail-parameters}

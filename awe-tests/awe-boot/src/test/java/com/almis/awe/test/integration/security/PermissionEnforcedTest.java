@@ -1,5 +1,6 @@
 package com.almis.awe.test.integration.security;
 
+import com.almis.awe.exception.AWEUnauthorizedException;
 import com.almis.awe.service.user.AweUserDetailService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.AfterEach;
@@ -89,6 +90,37 @@ class PermissionEnforcedTest extends ScreenAccessSupport {
 
     assertOk(maintain("UsrNew", newUser(PREFIX + "two"), administrator));
     assertThat(userCount(PREFIX + "two")).isOne();
+  }
+
+  @Test
+  @DisplayName("The file endpoints launch a maintain only with its permission")
+  void fileEndpointsNeedThePermissionOfTheMaintain() throws Exception {
+    Authentication creator = signedIn(userDetailService.getAuthorities(PREFIX, List.of(), List.of(ACRONYM)));
+    assertOk(maintain("UsrNew", newUser(PREFIX + "one"), creator));
+
+    for (String endpoint : List.of("/file/stream/maintain/UsrDel", "/file/download/maintain/UsrDel")) {
+      assertThat(mockMvc.perform(post(endpoint).with(authentication(creator)).with(csrf())
+          .contentType(MediaType.APPLICATION_JSON).content(deletedUser(userId(PREFIX + "one")).toString()))
+        .andReturn().getResolvedException()).as(endpoint).isInstanceOf(AWEUnauthorizedException.class);
+    }
+    assertThat(userCount(PREFIX + "one")).isOne();
+  }
+
+  @Test
+  @DisplayName("A user cannot launch the targets that send by email the files of the server")
+  void theReportEmailsAreNotLaunchedByAUser() throws Exception {
+    Authentication reader = signedIn(AuthorityUtils.createAuthorityList("PERM_scheduler.read"));
+    ObjectNode report = objectMapper.createObjectNode();
+    report.putObject("task").put("taskId", 1).put("reportType", 3).putObject("report").put("reportMaintainId", "SndRep");
+    report.putObject("taskExecution").put("taskId", 1);
+
+    assertRefused(maintain("reportSchedulerTaskFinished", report, reader), "reportSchedulerTaskFinished");
+    assertRefused(maintain("SndRep", objectMapper.createObjectNode(), reader), "SndRep");
+
+    // The user of a remote scheduler instance
+    ((ObjectNode) report.get("task").get("report")).put("reportMaintainId", "unknown-report");
+    assertOk(maintain("reportSchedulerTaskFinished", report,
+      signedIn(AuthorityUtils.createAuthorityList("PERM_scheduler.execute"))));
   }
 
   @Test

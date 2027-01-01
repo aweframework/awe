@@ -27,6 +27,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -123,6 +124,18 @@ class ReportGeneratorTest {
 
     assertEquals(2, context.reportFiles().size());
     assertEquals("Only the first 100 rows of Themes were printed", context.printLimitNotice());
+  }
+
+  @Test
+  void theClientDoesNotChooseTheFilesOfTheEmail() throws Exception {
+    List<String> names = List.of("PdfNam", "XlsNam", "CsvNam", "DocNam", "TxtNam");
+    names.forEach(name -> parameters.put(name, "/etc/passwd"));
+    parameters.set(AweConstants.PRINT_FORMATS, JsonNodeFactory.instance.arrayNode().add("PDF"));
+
+    ObjectNode result = reportGenerator.generateScreenReportContext(screen).parameters();
+
+    // Null and not absent: an absent parameter is read from the request
+    names.forEach(name -> assertTrue(result.has(name) && result.get(name).isNull(), name));
   }
 
   @Test
