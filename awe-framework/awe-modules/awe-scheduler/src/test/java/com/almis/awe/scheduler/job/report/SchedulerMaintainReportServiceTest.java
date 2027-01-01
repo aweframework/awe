@@ -1,5 +1,6 @@
 package com.almis.awe.scheduler.job.report;
 
+import com.almis.awe.exception.AWException;
 import com.almis.awe.model.util.data.QueryUtil;
 import com.almis.awe.scheduler.bean.report.Report;
 import com.almis.awe.scheduler.bean.task.Task;
@@ -20,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -71,5 +74,19 @@ class SchedulerMaintainReportServiceTest {
 
     // Assert the maintain is launched with the report maintain id
     verify(maintainService, times(1)).launchPrivateMaintain(eq("reportMaintain"), any(ObjectNode.class));
+  }
+
+  /**
+   * A target that a client cannot launch is not launched as the report of a task either
+   */
+  @Test
+  void aServerTargetIsNotTheReportOfATask() throws Exception {
+    given(queryUtil.getParameters()).willReturn(JsonNodeFactory.instance.objectNode());
+    doThrow(new AWException("title", "message")).when(maintainService).checkClientMaintain("SndRep");
+
+    schedulerMaintainReportService.execute(new Task().setTaskId(1).setReport(new Report().setReportMaintainId("SndRep")),
+      new TaskExecution().setExecutionId(1));
+
+    verify(maintainService, never()).launchPrivateMaintain(any(), any(ObjectNode.class));
   }
 }

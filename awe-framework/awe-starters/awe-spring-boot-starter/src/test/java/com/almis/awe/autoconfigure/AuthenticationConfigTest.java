@@ -4,6 +4,8 @@ import com.almis.ade.autoconfigure.AdeAutoConfiguration;
 import com.almis.awe.config.BaseConfigProperties;
 import com.almis.awe.config.MultiTenantOAuth2Config;
 import com.almis.awe.config.SecurityConfigProperties;
+import com.almis.awe.model.dto.FileData;
+import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.service.TotpService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 
 @ExtendWith(SpringExtension.class)
 class AuthenticationConfigTest {
@@ -52,6 +56,20 @@ class AuthenticationConfigTest {
   void testLdapProviderShouldBeEnabled() {
     runner.withPropertyValues("awe.security.auth-mode=ldap")
       .run(context -> Assertions.assertThat(context).hasBean("ldapAuthenticationProvider"));
+  }
+
+  @Test
+  void fileTokensUseTheMasterKeyAndTheExpiration() {
+    runner.withPropertyValues("awe.security.master-key=my-own-master-key", "awe.security.file-token-expiration=1h")
+      .run(context -> {
+        Assertions.assertThat(context).hasNotFailed();
+        String token = FileUtil.fileDataToString(new FileData("a.txt", 1L, "text/plain"));
+        Assertions.assertThat(Long.parseLong(token.split("\\.")[1]))
+          .isBetween(Instant.now().plusSeconds(3500).getEpochSecond(), Instant.now().plusSeconds(3600).getEpochSecond());
+        // Another node of the application, with the same key
+        FileUtil.setTokenSecret("my-own-master-key", Duration.ofHours(1));
+        Assertions.assertThat(FileUtil.stringToFileData(token).getFileName()).isEqualTo("a.txt");
+      });
   }
 
   @Test

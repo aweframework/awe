@@ -11,12 +11,17 @@ import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.entities.screen.component.grid.Column;
 import com.almis.awe.model.type.AnswerType;
 import com.almis.awe.model.util.data.StringUtil;
+import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.service.data.builder.DataListBuilder;
 import com.almis.awe.tools.type.SqlExtractorQueriesType;
+
+import lombok.extern.slf4j.Slf4j;
 
 import javax.sql.DataSource;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,6 +31,7 @@ import java.util.Map;
 /**
  * Sql Extractor Engine service
  */
+@Slf4j
 public class SqlExtractorService extends ServiceConfig {
 
   // Autowired services
@@ -35,6 +41,8 @@ public class SqlExtractorService extends ServiceConfig {
   private static final String[] WRITE_STATEMENTS = {"insert", "delete", "update", "drop", "create"};
   private static final String SELECTED_GRID = "selectGrid";
   private static final String USER_HOME = "user.home";
+  private static final String ERROR_TITLE_WRITING_SELECTS = "ERROR_TITLE_WRITING_SELECTS";
+  private static final String ERROR_MESSAGE_WRITING_SELECTS = "ERROR_MESSAGE_WRITING_SELECTS";
   private static final String SELECTS_PATH = AweConstants.FILE_SEPARATOR + "aweFiles" + AweConstants.FILE_SEPARATOR;
   private static final String DATABASE_MESSAGE_TITLE = "DATABASE_MESSAGE_TITLE";
   private static final String STRING = "STRING";
@@ -163,6 +171,10 @@ public class SqlExtractorService extends ServiceConfig {
     }
 
     File[] listOfFiles = folder.listFiles();
+    // listFiles returns null when the path is not a readable directory
+    if (listOfFiles == null) {
+      listOfFiles = new File[0];
+    }
 
     for (File listOfFile : listOfFiles) {
       if (listOfFile.isFile()) {
@@ -192,11 +204,7 @@ public class SqlExtractorService extends ServiceConfig {
     ServiceData serviceData = new ServiceData();
     List<String> keys = new ArrayList<>();
 
-    String userHome = System.getProperty(USER_HOME);
-    String selectsPath = userHome + SELECTS_PATH;
-    String filePath = selectsPath + AweConstants.FILE_SEPARATOR + fileName;
-
-    try (FileInputStream file = new FileInputStream(filePath);
+    try (FileInputStream file = new FileInputStream(resolveSelectFile(fileName));
          BufferedReader reader = new BufferedReader(new InputStreamReader(file, StandardCharsets.UTF_8))) {
 
       StringBuilder stringBuilder = new StringBuilder();
@@ -208,7 +216,7 @@ public class SqlExtractorService extends ServiceConfig {
 
       keys.add(stringBuilder.toString());
     } catch (IOException exc) {
-      throw new AWException(getLocale("ERROR_TITLE_WRITING_SELECTS"), getLocale("ERROR_MESSAGE_WRITING_SELECTS"), exc);
+      throw new AWException(getLocale(ERROR_TITLE_WRITING_SELECTS), getLocale(ERROR_MESSAGE_WRITING_SELECTS), exc);
     }
 
     builder.addColumn("label", keys, STRING);
@@ -233,7 +241,7 @@ public class SqlExtractorService extends ServiceConfig {
 
     String userHome = System.getProperty(USER_HOME);
     String selectsPath = userHome + SELECTS_PATH;
-    String filePath = selectsPath + AweConstants.FILE_SEPARATOR + fileName + ".txt";
+    File file = resolveSelectFile(fileName + ".txt");
 
     // Instantiate selects files path
     File folder = new File(selectsPath);
@@ -242,16 +250,13 @@ public class SqlExtractorService extends ServiceConfig {
       folder.mkdir();
     }
 
-    // Whatever the file path is.
-    File statText = new File(filePath);
+    try (FileOutputStream is = new FileOutputStream(file);
+         OutputStreamWriter osw = new OutputStreamWriter(is);
+         Writer w = new BufferedWriter(osw)) {
 
-    try (FileOutputStream is = new FileOutputStream(statText);
-         OutputStreamWriter osw = new OutputStreamWriter(is)) {
-
-      Writer w = new BufferedWriter(osw);
       w.write(selects);
     } catch (IOException exc) {
-      throw new AWException(getLocale("ERROR_TITLE_WRITING_SELECTS"), getLocale("ERROR_MESSAGE_WRITING_SELECTS"), exc);
+      throw new AWException(getLocale(ERROR_TITLE_WRITING_SELECTS), getLocale(ERROR_MESSAGE_WRITING_SELECTS), exc);
     }
 
     return serviceData;
@@ -262,14 +267,15 @@ public class SqlExtractorService extends ServiceConfig {
    *
    * @param fileName File name
    * @return Check
+   * @throws AWException The file is not in the folder of the selects
    */
-  public ServiceData checkFile(String fileName) {
+  public ServiceData checkFile(String fileName) throws AWException {
 
     ServiceData serviceData = new ServiceData();
 
     String userHome = System.getProperty(USER_HOME);
     String selectsPath = userHome + SELECTS_PATH;
-    String filePath = selectsPath + AweConstants.FILE_SEPARATOR + fileName + ".txt";
+    File file = resolveSelectFile(fileName + ".txt");
 
     // Instantiate selects files path
     File folder = new File(selectsPath);
@@ -278,7 +284,6 @@ public class SqlExtractorService extends ServiceConfig {
       folder.mkdir();
     }
 
-    File file = new File(filePath);
     // Check if file already exists
     if (file.exists()) {
       serviceData.addVariable("MESSAGE_TYPE", AnswerType.ERROR.toString());
@@ -289,6 +294,27 @@ public class SqlExtractorService extends ServiceConfig {
 
     serviceData.setType(AnswerType.OK);
     return serviceData;
+  }
+
+  /**
+   * Retrieve a file of the folder of the selects, whose name comes from the client
+   *
+   * @param fileName File name
+   * @return File
+   * @throws AWException The file is not in the folder of the selects
+   */
+  private File resolveSelectFile(String fileName) throws AWException {
+    try {
+      Path folder = Path.of(System.getProperty(USER_HOME) + SELECTS_PATH).toAbsolutePath().normalize();
+      Path file = Path.of(folder + AweConstants.FILE_SEPARATOR + fileName).normalize();
+      if (FileUtil.isWithin(file, folder)) {
+        return file.toFile();
+      }
+    } catch (InvalidPathException | IOException exc) {
+      log.debug("Select file path could not be resolved", exc);
+    }
+    log.warn("Select file rejected: the path is not in the folder of the selects");
+    throw new AWException(getLocale(ERROR_TITLE_WRITING_SELECTS), getLocale(ERROR_MESSAGE_WRITING_SELECTS));
   }
 
   /**

@@ -1,7 +1,9 @@
 package com.almis.awe.test.integration.database;
 
 import com.almis.awe.component.AweDatabaseContextHolder;
+import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.service.EncodeService;
+import com.almis.awe.service.FileService;
 import com.almis.awe.test.integration.AbstractSpringAppIntegrationTest;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -13,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MvcResult;
@@ -21,7 +24,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import javax.imageio.ImageIO;
 import javax.sql.DataSource;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -53,6 +59,9 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
 
   @Autowired
   private EncodeService encodeService;
+
+  @Autowired
+  private FileService fileService;
 
   private MockHttpSession session;
 
@@ -1737,8 +1746,8 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
     ObjectNode expectedRow2 = (ObjectNode) expectedRows.get(4);
     ObjectNode resultRow2 = (ObjectNode) resultRows.get(0);
 
-    assert (Math.abs(expectedRow1.get("fecha").asLong() - resultRow1.get("fecha").asLong()) < 7200001);
-    assert (Math.abs(expectedRow2.get("fecha").asLong() - resultRow2.get("fecha").asLong()) < 7200001);
+    assertTrue(Math.abs(expectedRow1.get("fecha").asLong() - resultRow1.get("fecha").asLong()) < 7200001);
+    assertTrue(Math.abs(expectedRow2.get("fecha").asLong() - resultRow2.get("fecha").asLong()) < 7200001);
   }
 
   /**
@@ -3489,7 +3498,7 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
 
   /**
    * Freshness regression: {@code connectedUser} is {@code cacheable="true"}, so its result for a
-   * given user is cached by the query layer. Uploading a new avatar (an {@code upsertUserAvatar}
+   * given user is cached by the query layer. Uploading a new avatar (a {@code saveUserAvatar}
    * maintain call) must still be visible on the next {@code connectedUser} read through the SAME
    * cached path, because {@code MaintainLauncher.launchMaintain} carries a global
    * {@code @CacheEvict(cacheNames = "queryData", allEntries = true)} that flushes the whole
@@ -3506,6 +3515,8 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
   @WithMockUser(username = "test", password = "test", roles = {"ADMIN", "USER"})
   void testAvatarUpdateIsVisibleAfterCacheEvictOnUpsert() throws Exception {
     setParameter("user", "test");
+    String token = stageAvatar("query-test-first.png");
+    String otherToken = stageAvatar("query-test-second.png");
     try {
       // Prime the queryData cache with the "no avatar" state for both connectedUser and
       // getAvatarToken.
@@ -3515,49 +3526,53 @@ public class QueryTest extends AbstractSpringAppIntegrationTest {
 
       // Upsert a new avatar token for the same user (a maintain call, which triggers the global
       // queryData cache evict).
-      mockMvc.perform(post("/action/maintain/upsertUserAvatar")
-          .with(csrf())
-          .session(session)
-          .content("{\"avatarToken\":\"fresh-avatar-token\",\"max\":30}")
-          .contentType(MediaType.APPLICATION_JSON)
-          .accept(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk());
+      saveUserAvatar(token);
 
       // Re-read through the SAME cached query path: the cache evict must make the new value
       // visible, not a stale "no avatar" result from the primed cache above.
-      String firstVersion = avatarTokenHash("fresh-avatar-token");
+      String firstVersion = avatarTokenHash(token);
       String withAvatarExpected = "[{\"type\":\"fill\",\"parameters\":{\"datalist\":{\"total\":1,\"page\":1,\"records\":1,\"rows\":[{\"value\":\"test\",\"name\":\"Manager\",\"label\":\"Manager (test)\",\"image\":\"/avatar?v=" + firstVersion + "\"}]}}},{\"type\":\"end-load\"}]";
       performRequest("connectedUser", "", DATABASE, withAvatarExpected);
 
-      String tokenExpected = "[{\"type\":\"fill\",\"parameters\":{\"datalist\":{\"total\":1,\"page\":1,\"records\":1,\"rows\":[{\"avatarToken\":\"fresh-avatar-token\"}]}}},{\"type\":\"end-load\"}]";
+      String tokenExpected = "[{\"type\":\"fill\",\"parameters\":{\"datalist\":{\"total\":1,\"page\":1,\"records\":1,\"rows\":[{\"avatarToken\":\"" + token + "\"}]}}},{\"type\":\"end-load\"}]";
       performRequest("getAvatarToken", "", DATABASE, tokenExpected);
 
       // STABILITY: re-saving the SAME token (forcing another cache evict + recompute) must
       // yield the SAME ?v= value.
-      mockMvc.perform(post("/action/maintain/upsertUserAvatar")
-          .with(csrf())
-          .session(session)
-          .content("{\"avatarToken\":\"fresh-avatar-token\",\"max\":30}")
-          .contentType(MediaType.APPLICATION_JSON)
-          .accept(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk());
+      saveUserAvatar(token);
       performRequest("connectedUser", "", DATABASE, withAvatarExpected);
 
       // FRESHNESS: saving a genuinely DIFFERENT token must yield a DIFFERENT ?v= value.
-      mockMvc.perform(post("/action/maintain/upsertUserAvatar")
-          .with(csrf())
-          .session(session)
-          .content("{\"avatarToken\":\"fresh-avatar-token-v2\",\"max\":30}")
-          .contentType(MediaType.APPLICATION_JSON)
-          .accept(MediaType.APPLICATION_JSON))
-        .andExpect(status().isOk());
-      String secondVersion = avatarTokenHash("fresh-avatar-token-v2");
+      saveUserAvatar(otherToken);
+      String secondVersion = avatarTokenHash(otherToken);
       assertNotEquals(firstVersion, secondVersion, "cache-buster version must change when the avatar token changes");
       String withNewAvatarExpected = "[{\"type\":\"fill\",\"parameters\":{\"datalist\":{\"total\":1,\"page\":1,\"records\":1,\"rows\":[{\"value\":\"test\",\"name\":\"Manager\",\"label\":\"Manager (test)\",\"image\":\"/avatar?v=" + secondVersion + "\"}]}}},{\"type\":\"end-load\"}]";
       performRequest("connectedUser", "", DATABASE, withNewAvatarExpected);
     } finally {
       deleteUserSettingsRowByOpe("test");
     }
+  }
+
+  /**
+   * Upload an image to the avatar folder
+   *
+   * @return Token of the file
+   */
+  private String stageAvatar(String fileName) throws Exception {
+    ByteArrayOutputStream image = new ByteArrayOutputStream();
+    ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "png", image);
+    return FileUtil.fileDataToString(fileService.uploadFile(
+      new MockMultipartFile("file", fileName, "image/png", image.toByteArray()), "avatar"));
+  }
+
+  private void saveUserAvatar(String token) throws Exception {
+    mockMvc.perform(post("/action/maintain/saveUserAvatar")
+        .with(csrf())
+        .session(session)
+        .contentType(MediaType.APPLICATION_JSON)
+        .content("{\"CrtAvatar\":\"" + token + "\"}")
+        .accept(MediaType.APPLICATION_JSON))
+      .andExpect(status().isOk());
   }
 
   /**

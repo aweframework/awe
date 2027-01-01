@@ -98,6 +98,7 @@ public class FileController extends ServiceConfig {
     getRequest().setParameterList(parameters);
 
     // Launch maintain
+    maintainService.checkClientMaintain(targetId);
     ServiceData serviceData = maintainService.launchMaintain(targetId);
 
     // Retrieve file
@@ -136,6 +137,7 @@ public class FileController extends ServiceConfig {
     getRequest().setParameterList(parameters);
 
     // Launch maintain
+    maintainService.checkClientMaintain(targetId);
     ServiceData serviceData = maintainService.launchMaintain(targetId);
 
     // Retrieve file

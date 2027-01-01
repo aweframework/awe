@@ -23,6 +23,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -104,5 +105,17 @@ class ReportGeneratorTest {
 
     verify(designer, times(1)).getPrintDesign(reportStructure, parameters, false);
     verify(designer, never()).getPrintDesign(any(), any(), eq(true));
+  }
+
+  @Test
+  void theClientDoesNotChooseTheFilesOfTheEmail() throws Exception {
+    List<String> names = List.of("PdfNam", "XlsNam", "CsvNam", "DocNam", "TxtNam");
+    names.forEach(name -> parameters.put(name, "/etc/passwd"));
+    parameters.set(AweConstants.PRINT_FORMATS, JsonNodeFactory.instance.arrayNode().add("PDF"));
+
+    ObjectNode result = reportGenerator.generateScreenReportContext(screen).parameters();
+
+    // Null and not absent: an absent parameter is read from the request
+    names.forEach(name -> assertTrue(result.has(name) && result.get(name).isNull(), name));
   }
 }

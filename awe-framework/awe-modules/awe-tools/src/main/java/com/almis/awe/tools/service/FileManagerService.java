@@ -41,7 +41,6 @@ public class FileManagerService implements InitializingBean {
   private static final String RESULT = "result";
   private static final String ITEMS = "items";
   private static final String NEW_PATH = "newPath";
-  private static final String ERROR_PATH = "Error getting fileManager path: {}";
 
   // Autowired services
   private final BaseConfigProperties baseConfigProperties;
@@ -64,7 +63,7 @@ public class FileManagerService implements InitializingBean {
    */
   public void afterPropertiesSet() {
     // load from properties file REPOSITORY_BASE_PATH and DATE_FORMAT, use default if missing
-    basePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath()).toAbsolutePath();
+    basePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath()).toAbsolutePath().normalize();
 
     // Check path
     Assert.isTrue(!"".equals(baseConfigProperties.getFilemanager().getBasePath()) && basePath.toFile().isDirectory(), "Invalid base path (" + basePath + ") Check " + baseConfigProperties.getFilemanager().getBasePath());
@@ -95,10 +94,11 @@ public class FileManagerService implements InitializingBean {
    * @param path File path
    * @param preview Preview
    * @return File
+   * @throws IOException Error resolving the path
    */
-  public File downloadFile(String path, String preview) {
+  public File downloadFile(String path, String preview) throws IOException {
     log.debug("doGet: download file: {} preview: {}", path, BooleanUtils.toBoolean(preview));
-    return resolvePath(basePath, path).toFile();
+    return resolvePath(path).toFile();
   }
 
   /**
@@ -111,15 +111,16 @@ public class FileManagerService implements InitializingBean {
    */
   public File downloadAsZipFile(String[] toFilename, String[] items) throws IOException {
 
-    // Build empty zip file in tmp path
-    Path zipFileName = Paths.get(baseConfigProperties.getPaths().getTemp(), FileUtil.fixUntrustedPath(toFilename));
-
     // Add repository path to files
     List<String> fileList = new ArrayList<>();
     for (String file : items) {
       // Check path
-      fileList.add(resolvePath(basePath, file).toString());
+      fileList.add(resolvePath(file).toString());
     }
+
+    // Build empty zip file in its own folder of the tmp path: a file of that path is never read nor replaced
+    Path zipFolder = Files.createTempDirectory(Paths.get(baseConfigProperties.getPaths().getTemp()).toAbsolutePath().normalize(), "download");
+    Path zipFileName = resolveWithin(zipFolder, FileUtil.sanitizeFileName(String.join("/", toFilename)));
 
     // Build zip
     ZipFileUtil.zip(zipFileName.toString(), fileList);
@@ -147,7 +148,7 @@ public class FileManagerService implements InitializingBean {
         throw new IOException("file size = 0");
       } else {
         for (MultipartFile file : files) {
-          File f = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), FileUtil.fixUntrustedPath(destination), FileUtil.sanitizeFileName(file.getOriginalFilename())).toFile();
+          File f = resolvePath(destination, FileUtil.sanitizeFileName(file.getOriginalFilename())).toFile();
           if (!write(file, f)) {
             log.error("Error uploading file");
             throw new IOException("write error");
@@ -254,9 +255,9 @@ public class FileManagerService implements InitializingBean {
    */
   private JsonNode getContent(ObjectNode params) {
 
-    try (FileInputStream stream = new FileInputStream(new File(baseConfigProperties.getFilemanager().getBasePath(), params.get("item").asText()))) {
+    try (FileInputStream stream = new FileInputStream(resolvePath(params.get("item").asText()).toFile())) {
       ObjectNode contentObject = JsonNodeFactory.instance.objectNode();
-      Path filePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get("item").asText());
+      Path filePath = resolvePath(params.get("item").asText());
       log.debug("getContent of file path: {}", filePath);
 
       if (filePath.toFile().exists()) {
@@ -289,7 +290,7 @@ public class FileManagerService implements InitializingBean {
     ObjectNode result = JsonNodeFactory.instance.objectNode();
     ArrayNode resultList = JsonNodeFactory.instance.arrayNode();
 
-    try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(Paths.get(baseConfigProperties.getFilemanager().getBasePath(), path))) {
+    try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(resolvePath(path))) {
       SimpleDateFormat dt = new SimpleDateFormat(baseConfigProperties.getFilemanager().getDateFormat());
       for (Path pathObj : directoryStream) {
         BasicFileAttributes attrs = Files.readAttributes(pathObj, BasicFileAttributes.class);
@@ -325,8 +326,8 @@ public class FileManagerService implements InitializingBean {
       String newPath = params.get("newItemPath").asText();
       log.debug("Rename from: {} to: {}", path, newPath);
 
-      Path fromPath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), path);
-      Path toPath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), newPath);
+      Path fromPath = resolvePath(path);
+      Path toPath = resolvePath(newPath);
 
       // overwrite existing file, if exists
       CopyOption[] options = new CopyOption[] { StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE };
@@ -359,10 +360,10 @@ public class FileManagerService implements InitializingBean {
       for (JsonNode item : items) {
 
         // Skip parameters 'mode' and 'newPath'
-        Path filePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), item.asText());
+        Path filePath = resolvePath(item.asText());
 
         // Destination path
-        Path toPath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get(NEW_PATH).asText(), filePath.getFileName().toString());
+        Path toPath = resolvePath(params.get(NEW_PATH).asText(), filePath.getFileName().toString());
 
         log.debug("Move file: {} to: {}", filePath, toPath);
 
@@ -398,10 +399,10 @@ public class FileManagerService implements InitializingBean {
       if (singleFileName != null) {
 
         // Source path
-        Path sourcePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), items.get(0).asText());
+        Path sourcePath = resolvePath(items.get(0).asText());
 
         // Target path
-        Path targetPath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get(NEW_PATH).asText(), singleFileName.textValue());
+        Path targetPath = resolvePath(params.get(NEW_PATH).asText(), singleFileName.textValue());
 
         log.debug("copy from: {} to: {}", sourcePath, targetPath);
 
@@ -410,14 +411,14 @@ public class FileManagerService implements InitializingBean {
       } else {
 
         for (JsonNode item : items) {
-          Path sourcePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), item.asText());
+          Path sourcePath = resolvePath(item.asText());
 
           // Target path
-          Path targetPath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get(NEW_PATH).asText());
+          Path targetPath = resolvePath(params.get(NEW_PATH).asText());
 
           log.debug("copy from: {} to: {}", sourcePath, targetPath);
 
-          Files.copy(sourcePath, targetPath.resolve(sourcePath.getFileName()), options);
+          Files.copy(sourcePath, resolvePath(params.get(NEW_PATH).asText(), sourcePath.getFileName().toString()), options);
         }
       }
 
@@ -442,7 +443,7 @@ public class FileManagerService implements InitializingBean {
 
       for (JsonNode item : items) {
 
-        Path path = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), item.asText());
+        Path path = resolvePath(item.asText());
         log.debug("delete {}", path);
 
         if (path.toFile().isDirectory()) {
@@ -487,7 +488,7 @@ public class FileManagerService implements InitializingBean {
     // save content
     try {
       String content = params.get("content").asText();
-      Path path = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get("item").asText());
+      Path path = resolvePath(params.get("item").asText());
 
       if (content != null) {
         log.debug("Save file into path: {} content: isNotBlank {}, size {}", path, StringUtils.isNotBlank(content), content.length());
@@ -511,7 +512,7 @@ public class FileManagerService implements InitializingBean {
    */
   private JsonNode addFolder(ObjectNode params) {
     try {
-      Path path = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get(NEW_PATH).asText());
+      Path path = resolvePath(params.get(NEW_PATH).asText());
       return createFolder(path);
     } catch (Exception ex) {
       log.error("addFolder", ex);
@@ -561,7 +562,7 @@ public class FileManagerService implements InitializingBean {
       log.debug("change permissions path: {} perms: {} permsCode: {} recursive: {}", fileList, perms, permsCode, recursive);
 
       for (JsonNode file : fileList) {
-        File f = new File(baseConfigProperties.getFilemanager().getBasePath(), file.asText());
+        File f = resolvePath(file.asText()).toFile();
         setPermissions(f, perms, recursive);
       }
 
@@ -590,14 +591,14 @@ public class FileManagerService implements InitializingBean {
       ArrayNode items = (ArrayNode) params.get(ITEMS);
 
       // Locate File on disk for creation
-      Path pathZipFile = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), destination, zipFileName);
+      Path pathZipFile = resolvePath(destination, zipFileName);
 
       // Add files to zip
       List<String> fileNames = new ArrayList<>();
 
       for (JsonNode item : items) {
         // Path to source file
-        Path fileToZip = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), item.textValue());
+        Path fileToZip = resolvePath(item.textValue());
         fileNames.add(fileToZip.toString());
       }
 
@@ -622,9 +623,9 @@ public class FileManagerService implements InitializingBean {
     try {
 
       // Destination
-      Path destination = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get("destination").asText());
+      Path destination = resolvePath(params.get("destination").asText());
       // Item
-      Path zipFilePath = Paths.get(baseConfigProperties.getFilemanager().getBasePath(), params.get("item").asText());
+      Path zipFilePath = resolvePath(params.get("item").asText());
       // Extract
       ZipFileUtil.unzip(zipFilePath.toString(), destination.toString());
 
@@ -679,7 +680,10 @@ public class FileManagerService implements InitializingBean {
     fileAttributeView.setPermissions(PosixFilePermissions.fromString(permsCode));
     if (file.isDirectory() && recursive && file.listFiles() != null) {
       for (File f : Objects.requireNonNull(file.listFiles())) {
-        setPermissions(f, permsCode, true);
+        // The target of a link may be out of the base path
+        if (!Files.isSymbolicLink(f.toPath())) {
+          setPermissions(f, permsCode, true);
+        }
       }
     }
   }
@@ -724,42 +728,30 @@ public class FileManagerService implements InitializingBean {
   }
 
   /**
-   * Resolves an untrusted user-specified path against the API's base directory.
-   * Paths that try to escape the base directory are rejected.
+   * Resolve the path of a client under the base path of the file manager
    *
-   * @param baseDirPath
-   *            the absolute path of the base directory that all user-specified
-   *            paths should be within
-   * @param strFileManagerPath
-   *            the untrusted path provided by the API fileManager, expected to be
-   *            relative to {@code baseDirPath}
+   * @param paths Segments of the path, relative to the base path
+   * @return Absolute path, normalized
+   * @throws IOException Error resolving the path
    */
-  private Path resolvePath(final Path baseDirPath, final String strFileManagerPath) {
+  private Path resolvePath(String... paths) throws IOException {
+    return resolveWithin(basePath, paths);
+  }
 
-    // Check basedir
-    if (!baseDirPath.isAbsolute()) {
-      log.error(ERROR_PATH, baseDirPath);
-      throw new IllegalArgumentException("FileManager: base path must be absolute");
+  /**
+   * Resolve an untrusted path under a directory. A path that leaves the directory, by its {@code ..} segments or by a
+   * symbolic link, is rejected
+   *
+   * @param directory Absolute and normalized directory
+   * @param paths     Untrusted segments, relative to the directory
+   * @return Absolute path, normalized
+   * @throws IOException Error resolving the real path
+   */
+  private static Path resolveWithin(Path directory, String... paths) throws IOException {
+    Path resolved = Paths.get(directory.toString(), paths).normalize();
+    if (!resolved.startsWith(directory) || (!resolved.equals(directory) && !FileUtil.isWithin(resolved, directory))) {
+      throw new IllegalArgumentException("Illegal access: the path is out of the base path");
     }
-
-    // Check file manager path
-    Path fileManagerPath = Paths.get(FileUtil.fixUntrustedPath(strFileManagerPath));
-    if (fileManagerPath.isAbsolute()) {
-      log.error(ERROR_PATH, fileManagerPath);
-      throw new IllegalArgumentException("FileManager: path must be relative");
-    }
-
-    // Join the two paths together, then normalize so that any "../" elements
-    // in the userPath can remove parts of baseDirPath.
-    // (e.g. "/foo/bar/baz" + "../attack" -> "/foo/bar/attack")
-    final Path resolvedPath = baseDirPath.resolve(fileManagerPath).normalize();
-
-    // Make sure the resulting path is still within the required directory.
-    // (In the example above, "/foo/bar/attack" is not.)
-    if (!resolvedPath.startsWith(baseDirPath)) {
-      throw new IllegalArgumentException("Illegal access: the request was rejected because the URL was not normalized");
-    }
-
-    return resolvedPath;
+    return resolved;
   }
 }

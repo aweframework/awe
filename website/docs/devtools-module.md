@@ -94,6 +94,11 @@ select(1) INSERT INTO x (columns,...) VALUES (y,...)
 
 With the file manager you can move, copy, rename, remove, zip, unzip, download and upload files... 
 
+:::warning
+The file manager reaches every file under `awe.application.filemanager.base-path`, which is `/` by default. Set it to the
+folder the users need. See [File access](security/security-management.md#file-access).
+:::
+
 <img alt="filemanager" src={require('@docusaurus/useBaseUrl').default('img/filemanager.gif')} />
 
 To use this tool, follow these steps (after adding the dependency):

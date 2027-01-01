@@ -158,6 +158,34 @@ class MaintainJobServiceTest {
   }
 
   @Test
+  void aTaskDoesNotLaunchAServerTarget() throws Exception {
+    maintainJobService = new MaintainJobService(executionService, maintainService, queryUtil, taskDAO, eventPublisher,
+      DataListUtil.getMapper(), executionLogStore, Duration.ofSeconds(5),
+      false, null, false, null, null, restTemplate);
+    maintainJobService.setApplicationContext(context);
+
+    doReturn(aweElements).when(context).getBean(AweElements.class);
+    given(aweElements.getProperty(anyString())).willReturn("ES");
+    Trigger trigger = mock(Trigger.class);
+    when(queryUtil.getParameters(isNull(), any(), any())).thenReturn(JsonNodeFactory.instance.objectNode());
+    when(trigger.getKey()).thenReturn(new TriggerKey("DummyTrigger"));
+    doThrow(new AWException("Refused")).when(maintainService).checkClientMaintain("SndRep");
+
+    Future<ServiceData> serviceData = maintainJobService.executeJob(new Task()
+        .setTaskId(1)
+        .setAction("SndRep")
+        .setTrigger(trigger)
+        .setParameterList(Arrays.asList(
+          new TaskParameter().setSource("1").setName("1").setValue("1").setType("STRING"),
+          new TaskParameter().setSource("2").setName("2").setValue("2").setType("INTEGER")
+        )),
+      new TaskExecution().setTaskId(1).setExecutionId(1), new JobDataMap());
+
+    assertEquals(AnswerType.ERROR, serviceData.get().getType());
+    verify(maintainService, never()).launchPrivateMaintain(anyString(), any(ObjectNode.class));
+  }
+
+  @Test
   void testExecuteJobRemote() throws Exception {
     maintainJobService = new MaintainJobService(executionService, maintainService, queryUtil, taskDAO, eventPublisher,
       DataListUtil.getMapper(), executionLogStore, Duration.ofSeconds(5),

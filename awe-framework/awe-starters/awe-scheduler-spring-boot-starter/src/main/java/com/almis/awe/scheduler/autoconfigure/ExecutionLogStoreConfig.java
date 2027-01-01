@@ -8,6 +8,7 @@ import com.almis.awe.scheduler.log.ExecutionLogStore;
 import com.almis.awe.scheduler.log.ExecutionLogWriter;
 import com.almis.awe.scheduler.log.FileExecutionLogStore;
 import com.almis.awe.scheduler.log.callback.ExecutionCallbackLogFilter;
+import com.almis.awe.service.LogDirectoryProvider;
 import com.almis.awe.service.MaintainService;
 import com.almis.awe.service.QueryService;
 import org.springframework.boot.autoconfigure.condition.AllNestedConditions;
@@ -19,6 +20,8 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
+
+import java.nio.file.Path;
 
 /**
  * Wires the active {@link ExecutionLogStore} adapter, selected by
@@ -42,6 +45,18 @@ public class ExecutionLogStoreConfig {
   @ConditionalOnProperty(name = "awe.scheduler.execution-log-store", havingValue = "file", matchIfMissing = true)
   public ExecutionLogStore fileExecutionLogStore(SchedulerConfigProperties schedulerConfigProperties) {
     return new FileExecutionLogStore(schedulerConfigProperties.getExecutionLogPath());
+  }
+
+  /**
+   * Lets the log viewer read the execution logs, which may be out of the log manager path.
+   *
+   * @param schedulerConfigProperties Scheduler configuration properties
+   * @return Directory of the execution logs
+   */
+  @Bean
+  @ConditionalOnProperty(name = "awe.scheduler.execution-log-store", havingValue = "file", matchIfMissing = true)
+  public LogDirectoryProvider executionLogDirectoryProvider(SchedulerConfigProperties schedulerConfigProperties) {
+    return () -> Path.of(schedulerConfigProperties.getExecutionLogPath());
   }
 
   /**

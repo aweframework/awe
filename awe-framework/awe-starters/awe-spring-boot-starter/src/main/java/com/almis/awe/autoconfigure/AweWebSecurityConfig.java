@@ -211,8 +211,6 @@ public class AweWebSecurityConfig {
 					.requestMatchers(SECURITY_ENDPOINTS.getWebResourcesRequestMatchers()).permitAll()
 					// Public actions
 					.requestMatchers(SECURITY_ENDPOINTS.getPublicActionsRequestMatchers()).permitAll()
-					// File and upload controllers
-					.requestMatchers(SECURITY_ENDPOINTS.getFileRequestMatchers()).permitAll()
 					// Public queries and maintains
 					.requestMatchers(SECURITY_ENDPOINTS.getAuthenticatedRequestMatchers()).access(publicQueryMaintainAuthorization(elements))
 					// Any other request
@@ -283,7 +281,7 @@ public class AweWebSecurityConfig {
 				.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 				.csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
 				// Ignore logout action to allow CSRF protection in SPA applications
-				.ignoringRequestMatchers("/action/logout")
+				.ignoringRequestMatchers("/action/logout") // NOSONAR java:S4502 a logout only ends the session of the user
 		);
 
 		if (ssoEnabled) {

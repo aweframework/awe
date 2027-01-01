@@ -4,7 +4,7 @@
 
 <maintain xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://aweframework.gitlab.io/awe/docs/schemas/maintain.xsd">
 
-  <target name="selectExtract" public="true">
+  <target name="selectExtract">
     <serve service="selectExtract">
       <variable id="select" type="STRING" name="selectCriteria" />
     </serve>
@@ -19,7 +19,7 @@
   </target>
 
   <!-- Save Select Files -->
-  <target name="SaveSelectFile" public="true">
+  <target name="SaveSelectFile">
     <serve service="SaveSelectFile">
       <variable id="saveFileName" type="STRING" name="CrtSavFil" />
       <variable id="selectsText" type="STRING" name="selectCriteria" />

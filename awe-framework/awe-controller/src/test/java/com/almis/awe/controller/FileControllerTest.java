@@ -27,6 +27,10 @@ import org.springframework.http.ResponseEntity;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -150,6 +154,18 @@ class FileControllerTest {
     // File not found
     result = fileController.downloadFileMaintain(JsonNodeFactory.instance.objectNode(), "targetId");
     assertEquals(HttpStatusCode.valueOf(404), result.getStatusCode());
+  }
+
+  @Test
+  void aServerTargetIsNotLaunched() throws AWException {
+    when(applicationContext.getBean(AweRequest.class)).thenReturn(aweRequest);
+    doThrow(new AWException("title", "message")).when(maintainService).checkClientMaintain("SndRep");
+    ObjectNode parameters = JsonNodeFactory.instance.objectNode();
+
+    assertThrows(AWException.class, () -> fileController.getFileAsStreamPOST(parameters, "SndRep"));
+    assertThrows(AWException.class, () -> fileController.downloadFileMaintain(parameters, "SndRep"));
+    verify(maintainService, never()).launchMaintain(anyString());
+    verifyNoInteractions(fileService);
   }
 
   @Test

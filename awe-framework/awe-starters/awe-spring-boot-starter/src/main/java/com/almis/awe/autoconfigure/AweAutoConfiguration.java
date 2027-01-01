@@ -467,8 +467,8 @@ public class AweAutoConfiguration {
   @Bean
   @ConditionalOnMissingBean
   public ReportService reportService(MaintainService maintainService, MenuService menuService,
-                                     ReportGenerator reportGenerator) {
-    return new ReportService(maintainService, menuService, reportGenerator);
+                                     ReportGenerator reportGenerator, BaseConfigProperties baseConfigProperties) {
+    return new ReportService(maintainService, menuService, reportGenerator, baseConfigProperties);
   }
 
   /**

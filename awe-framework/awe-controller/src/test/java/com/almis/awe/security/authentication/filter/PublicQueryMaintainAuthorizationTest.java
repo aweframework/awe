@@ -91,8 +91,6 @@ class PublicQueryMaintainAuthorizationTest {
     "/action/maintain",
     "/action/maintain-silent",
     "/action/get-file-maintain",
-    "/file/stream/maintain",
-    "/file/download/maintain",
     "/api/maintain",
     "/api/public/maintain"
   })
@@ -108,8 +106,6 @@ class PublicQueryMaintainAuthorizationTest {
     "/action/maintain",
     "/action/maintain-silent",
     "/action/get-file-maintain",
-    "/file/stream/maintain",
-    "/file/download/maintain",
     "/api/maintain",
     "/api/public/maintain"
   })
@@ -125,8 +121,6 @@ class PublicQueryMaintainAuthorizationTest {
     "/action/maintain",
     "/action/maintain-silent",
     "/action/get-file-maintain",
-    "/file/stream/maintain",
-    "/file/download/maintain",
     "/api/maintain",
     "/api/public/maintain"
   })
