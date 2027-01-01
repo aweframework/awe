@@ -122,6 +122,14 @@ class FileServiceTest {
   }
 
   @Test
+  void forgedSegmentWithTheBasePathMarkIsRejected() {
+    localesAsKeys();
+    baseConfigProperties.getPaths().setBase("/");
+    assertFalse(fileService.isPathWithinUploadArea(staged("secret", "x@etc", UPLOAD_ROOT)));
+    assertFalse(fileService.isPathWithinUploadArea(staged("x@../secret", null, UPLOAD_ROOT)));
+  }
+
+  @Test
   void forgedAbsoluteRelativePathIsRejected() {
     assertFalse(fileService.isPathWithinUploadArea(staged("avatar.png", "/etc", UPLOAD_ROOT)));
   }
@@ -198,6 +206,23 @@ class FileServiceTest {
 
     assertFalse(fileService.isWithinLogDirectories(logDirectory + "/../secret.txt"));
     assertFalse(fileService.isWithinLogDirectories("../../../../../../etc/passwd"));
+  }
+
+  @Test
+  void theLogFileReadIsTheOneChecked() throws Exception {
+    localesAsKeys();
+    Path logDirectory = logDirectory();
+    Path archive = Files.createDirectories(tempDir.resolve("arch/app"));
+    Files.writeString(tempDir.resolve("arch/secret.txt"), "secret");
+    try {
+      Files.createSymbolicLink(logDirectory.resolve("archive"), archive);
+    } catch (UnsupportedOperationException | java.io.IOException exc) {
+      assumeTrue(false, "Symbolic links not supported: " + exc.getMessage());
+    }
+    String path = logDirectory + "/archive/../secret.txt";
+
+    assertThrows(AWException.class, () -> fileService.getTextFile(path, "text/plain"));
+    assertThrows(AWException.class, () -> fileService.getFileStream(path, "text/plain"));
   }
 
   @Test
@@ -327,5 +352,116 @@ class FileServiceTest {
     FileData fileData = staged("me.png", "avatar", tempDir.resolve("upload") + "/");
 
     assertEquals(3L, fileService.getFileStream(fileData).getHeaders().getContentLength());
+  }
+
+  // Uploaded files (/file/upload, /file/delete): never out of the upload area
+
+  @Test
+  void uploadStaysInTheUploadArea() throws Exception {
+    localesAsKeys();
+    component.setUploadFilePath(Files.createDirectories(tempDir.resolve("upload")) + "/");
+    MockMultipartFile file = new MockMultipartFile("file", "data.txt", "text/plain", new byte[]{1});
+
+    for (String destination : new String[]{"..", "../other", "a/../../other", "../upload-other"}) {
+      assertThrows(AWException.class, () -> fileService.uploadFile(file, destination), destination);
+    }
+    try (var files = Files.list(tempDir)) {
+      assertEquals(List.of(tempDir.resolve("upload")), files.toList());
+    }
+
+    // A destination that comes back to the area, and an absolute one, which is relative to it
+    fileService.uploadFile(file, "../upload");
+    fileService.uploadFile(file, "/tmp");
+    assertTrue(Files.exists(tempDir.resolve("upload/data.txt")));
+    assertTrue(Files.exists(tempDir.resolve("upload/tmp/data.txt")));
+  }
+
+  @Test
+  void theDestinationIsResolvedBeforeTheLinks() throws Exception {
+    localesAsKeys();
+    Path target = Files.createDirectories(tempDir.resolve("mnt/files"));
+    Path upload = tempDir.resolve("upload");
+    try {
+      Files.createSymbolicLink(upload, target);
+      Files.createSymbolicLink(target.resolve("link"), Files.createDirectories(target.resolve("a/b")));
+    } catch (UnsupportedOperationException | java.io.IOException exc) {
+      assumeTrue(false, "Symbolic links not supported: " + exc.getMessage());
+    }
+    component.setUploadFilePath(upload + "/");
+    MockMultipartFile file = new MockMultipartFile("file", "data.txt", "text/plain", new byte[]{1});
+
+    for (String destination : new String[]{"../upload", "link/.."}) {
+      FileData uploaded = fileService.uploadFile(file, destination);
+
+      assertTrue(Files.exists(target.resolve("data.txt")), destination);
+      assertFalse(Files.exists(tempDir.resolve("mnt/upload")), destination);
+      assertFalse(Files.exists(target.resolve("a/data.txt")), destination);
+      assertEquals(1, fileService.downloadFile(uploaded, 1).getBody().length);
+      fileService.deleteFile(uploaded);
+      assertFalse(Files.exists(target.resolve("data.txt")), destination);
+    }
+  }
+
+  @Test
+  void theUploadPathNeedsNoFinalSeparator() throws Exception {
+    component.setUploadFilePath(tempDir.resolve("upload").toString());
+    MockMultipartFile file = new MockMultipartFile("file", "data.txt", "text/plain", new byte[]{1});
+
+    FileData uploaded = fileService.uploadFile(file, null);
+    fileService.uploadFile(file, "docs");
+
+    assertTrue(Files.exists(tempDir.resolve("upload").resolve(uploaded.getRelativePath()).resolve("data.txt")));
+    assertTrue(Files.exists(tempDir.resolve("upload/docs/data.txt")));
+    assertEquals(1, fileService.downloadFile(uploaded, 1).getBody().length);
+    fileService.deleteFile(uploaded);
+    assertFalse(Files.exists(tempDir.resolve("upload").resolve(uploaded.getRelativePath()).resolve("data.txt")));
+  }
+
+  @Test
+  void onlyUploadedFilesAreDeleted() throws Exception {
+    localesAsKeys();
+    Path upload = Files.createDirectories(tempDir.resolve("upload"));
+    component.setUploadFilePath(upload + "/");
+    Path secret = Files.writeString(tempDir.resolve("secret.txt"), "secret");
+    Path uploaded = Files.writeString(upload.resolve("data.txt"), "data");
+
+    for (FileData forged : List.of(staged("secret.txt", null, tempDir + "/"), staged("secret.txt", "..", upload + "/"),
+      staged("../secret.txt", null, upload + "/"))) {
+      assertThrows(AWException.class, () -> fileService.deleteFile(forged));
+    }
+    assertTrue(Files.exists(secret));
+
+    fileService.deleteFile(staged("data.txt", null, upload + "/"));
+    assertFalse(Files.exists(uploaded));
+  }
+
+  @Test
+  void linkOutOfTheUploadAreaIsRejected() throws Exception {
+    localesAsKeys();
+    Path upload = Files.createDirectories(tempDir.resolve("upload"));
+    Path other = Files.createDirectories(tempDir.resolve("other"));
+    component.setUploadFilePath(upload + "/");
+    try {
+      Files.createSymbolicLink(upload.resolve("link"), other);
+    } catch (UnsupportedOperationException | java.io.IOException exc) {
+      assumeTrue(false, "Symbolic links not supported: " + exc.getMessage());
+    }
+
+    assertThrows(AWException.class, () -> fileService.uploadFile(
+      new MockMultipartFile("file", "data.txt", "text/plain", new byte[]{1}), "link"));
+    assertFalse(Files.exists(other.resolve("data.txt")));
+  }
+
+  @Test
+  void theNameOfADownloadedFileCannotLeaveItsFolder() throws Exception {
+    localesAsKeys();
+    Files.writeString(tempDir.resolve("secret.txt"), "secret");
+    Path reports = Files.createDirectories(tempDir.resolve("reports"));
+    Files.writeString(reports.resolve("report.txt"), "report");
+
+    assertThrows(AWException.class, () -> fileService.downloadFile(staged("../secret.txt", null, reports + "/"), 1));
+    assertThrows(AWException.class, () -> fileService.getFileStream(staged("../secret.txt", null, reports + "/")));
+    // The server generates files in any folder
+    assertEquals("report", new String(fileService.downloadFile(staged("report.txt", null, reports + "/"), 1).getBody()));
   }
 }

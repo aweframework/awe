@@ -1488,7 +1488,9 @@
     </serve>
   </target>
 
-  <target name="reportSchedulerTaskFinished">
+  <!-- Launched by the remote scheduler instance, with its user. It launches the maintain target the task names, so it
+       needs the permission to execute tasks -->
+  <target name="reportSchedulerTaskFinished" permission="scheduler.execute">
     <serve service="reportSchedulerTaskFinished">
       <variable id="task" type="OBJECT" name="task"/>
       <variable id="taskExecution" type="OBJECT" name="taskExecution"/>

@@ -69,7 +69,7 @@ public class UserSettingsService extends ServiceConfig {
 
   /**
    * Claim a staged avatar image for the current session user. The image must have already been
-   * staged via the public {@code /file/upload} endpoint (stage-then-claim model); this method
+   * staged via the {@code /file/upload} endpoint (stage-then-claim model); this method
    * decodes the staged {@link FileData} token, validates it (MIME allow-list, magic-byte image
    * decode, size ceiling), and on success delegates to the existing {@link #upsertUserAvatar}. On
    * validation failure the staged file is deleted (it is already on disk from the staging step,
@@ -130,7 +130,8 @@ public class UserSettingsService extends ServiceConfig {
       return Optional.empty();
     }
 
-    return Optional.of(FileUtil.stringToFileData(token.get()));
+    // The stored token is not signed again: only a file of the upload area is an avatar
+    return Optional.of(FileUtil.storedStringToFileData(token.get())).filter(fileService::isPathWithinUploadArea);
   }
 
   /**
@@ -194,7 +195,7 @@ public class UserSettingsService extends ServiceConfig {
    */
   private void deletePreviousAvatarFile(String previousToken) {
     try {
-      fileService.deleteFile(FileUtil.stringToFileData(previousToken));
+      fileService.deleteFile(FileUtil.storedStringToFileData(previousToken));
     } catch (AWException exc) {
       log.warn("Could not delete the previous avatar file, it may remain orphaned on disk", exc);
     }

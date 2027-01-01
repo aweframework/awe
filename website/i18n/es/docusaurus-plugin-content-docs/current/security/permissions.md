@@ -588,6 +588,7 @@ de las áreas que usan.
 | `scheduler` | `read`, `update`, `execute` | `awe-scheduler` | Tareas, servidores y calendarios del planificador (`read`, `update`); lanzamiento de tareas y arranque y parada del planificador (`execute`) |
 | `developer` | `read`, `update` | `awe-developer` | Gestor de literales y ruta de las herramientas de desarrollo |
 | `sql-extractor` | `read`, `update` | `awe-tools` | Extractor SQL y sus ficheros guardados |
+| `file-manager` | `read`, `update` | `awe-tools` | Ficheros del servidor bajo la ruta base del gestor de ficheros. Se exige en todos los [modos](#mode), también `warn` y `off` |
 | `subscriptions` | `crud` | `awe-notifier` | Administración de suscripciones (las notificaciones de un usuario son `self`) |
 
 Algunos selectores y sugerencias de las pantallas de administración declaran el permiso de su área: `DbsSel`, `DbsSug`,

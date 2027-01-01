@@ -1,6 +1,7 @@
 package com.almis.awe.autoconfigure;
 
 import com.almis.awe.config.*;
+import com.almis.awe.model.util.file.FileUtil;
 import com.almis.awe.security.accessbean.LoginAccessControl;
 import com.almis.awe.service.*;
 import com.almis.awe.service.totp.AweTotpOperations;
@@ -44,9 +45,12 @@ public class SecurityConfig extends ServiceConfig {
    */
   public SecurityConfig(SecurityConfigProperties securityConfigProperties) {
     this.securityConfigProperties = securityConfigProperties;
+    // The file tokens are signed with the key shared by every node of the application
+    FileUtil.setTokenSecret(securityConfigProperties.getMasterKey(), securityConfigProperties.getFileTokenExpiration());
     if (SecurityConfigProperties.LEGACY_MASTER_KEY.equals(securityConfigProperties.getMasterKey())) {
       log.warn("awe.security.master-key is set to the published AWE 4 default value. Keep it only while stored data "
-        + "encrypted with it is needed, and rotate it (see the AWE 5 migration guide)");
+        + "encrypted with it is needed, and rotate it (see the AWE 5 migration guide). Until then, any signed-in user who "
+        + "knows it can sign a file token and download the files of the server");
     }
   }
 

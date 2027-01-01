@@ -30,6 +30,7 @@ awe.application.module-list = APP, ..., awe-tools, ..., awe
 ```
 
 - Give the profiles that use the SQL extractor the `sql-extractor.read` and `sql-extractor.update` permissions (only the administrator profile has them). See [Permissions](security/permissions.md#catalog-resources).
+- Give the profiles that use the file manager `file-manager.read` (list, view and download) and `file-manager.update` (any other operation). They are required in every authorization mode. The file manager only reaches the files under `awe.application.filemanager.base-path`.
 
 ## `SQL Extractor`
 SQL Extractor is a tool to execute SQL queries directly over the application database

@@ -89,6 +89,7 @@ Cada fila indica qué notará, qué debe hacer y dónde leer más. «MR» es una
 | Acceso por pantalla (#914, nuevo) | Una petición de cliente que lanza un target de maintain o una consulta usados por una pantalla del menú (`/action/...`, los endpoints de maintain de ficheros) se rechaza salvo que el usuario de la sesión pueda abrir al menos una de las opciones cuya pantalla lo usa. La API REST (`/api/...`) no se comprueba por acceso a pantalla, solo por los permisos, y responde `403` a una petición rechazada. | Ejecute con `awe.security.authorization.mode=warn`, lea el log y los eventos `ACCESS_DENIED`, corrija pantallas y restricciones y deje después el valor por defecto `enforce`. `off` mantiene el comportamiento de AWE 4. | [Acceso por pantalla](#access-by-screen), [Acceso por pantalla](../security/screen-access.md) |
 | Perfiles adicionales (nuevo) | Flyway aplica `AWE_V1.6.0__authorization.sql` y crea la tabla `AweOpeRol` (perfiles adicionales de un usuario, única por usuario y perfil), su tabla de auditoría `HISAweOpeRol` y la clave `OpeRolKey`. El script se puede aplicar de nuevo. Los usuarios sin perfiles adicionales se comportan como antes. Un usuario con perfiles adicionales abre las ventanas que abre cualquiera de sus perfiles activos (el fichero de restricciones del usuario, cuando lo tiene, tiene la última palabra sobre todos los perfiles, y después las filas de usuario de `AweScrRes`), recibe una autoridad `ROLE_<nombre del perfil>` por perfil en la sesión web y con un token `local-jwt` de la API REST, y la sesión tiene los valores nuevos `profiles`, `restrictions` y `userRestriction`. Los perfiles adicionales inactivos no cuentan. Con el inicio de sesión único, los demás roles del proveedor que existen como perfiles pasan a ser perfiles adicionales. En el modo `oauth2-resource-server` de la API REST, un claim de perfil que contiene una lista da un `ROLE_<valor>` por valor. | Nada. Las aplicaciones que no usan las migraciones Flyway de AWE crean `AweOpeRol` y `HISAweOpeRol` por su cuenta (ver el script de su base de datos en `db/migration`). Una implementación propia de `UserDAO` sobrescribe los nuevos métodos por defecto `supportsAdditionalProfiles`, `findAdditionalProfiles` y `findProfileId` para admitir perfiles adicionales; mientras `supportsAdditionalProfiles()` devuelva `false`, el inicio de sesión SSO no toca `AweOpeRol`. | [Perfiles adicionales](#additional-profiles), [Perfiles adicionales](../security/additional-profiles.md) |
 | Permisos (nuevo) | Una consulta o un target de maintain puede declarar un atributo `permission`: un cliente solo lo lanza cuando el usuario de la sesión tiene todos los permisos que lista, después del acceso por pantalla. El catálogo es el nuevo descriptor `global/Permissions.xml`, las asignaciones a los perfiles son las filas de la nueva tabla `AweProPer` (`AWE_V1.6.0__authorization.sql`, que da `*` al perfil de administrador `ADM`) y los permisos efectivos se cargan al iniciar sesión como autoridades `PERM_<id>`. Un `<service>` también puede declarar `permission`, y los servicios que lanzan la consulta o el target del cliente están marcados con `authorization="target"`. Las pantallas de administración de AWE y de los módulos scheduler, developer, tools y notifier declaran permisos `users`, `profiles`, `system`, `access`, `audit`, `themes`, `scheduler`, `developer`, `sql-extractor` y `subscriptions`. **Impacto de la actualización: con `enforce` (el valor por defecto), un perfil distinto del administrador que hoy usa esas áreas de administración las pierde hasta que tenga filas en `AweProPer`; 23 targets de administración de los módulos developer, scheduler y tools dejan de ser públicos; los selectores de un área de administración requieren su permiso; `ActionService` requiere un `TargetLaunchAuthorizer`.** | **Antes de que la actualización llegue a los usuarios, dé a los perfiles que usan un área de administración sus permisos en `AweProPer` (por ejemplo `users.*`, `profiles.*`, `system.read` o `scheduler.*`)**; ejecute primero con `awe.security.authorization.mode=warn` y lea los eventos `ACCESS_DENIED` con la causa `PERMISSION` para encontrar los rechazos. Un `UserDAO` propio sobrescribe los nuevos métodos por defecto `findPermissions` y `findAllPermissions`: sin ellos ningún perfil tiene permisos, ni siquiera el administrador. | [Permisos](#permissions), [Permisos](../security/permissions.md) |
+| Endpoints de ficheros y gestor de ficheros (5.0.7) | Los endpoints `/file/...` responden `401` sin sesión, un uploader cuyo `destination` sale de la ruta de subidas con `..` falla, un token de fichero caduca a las 24 horas y un token sin firma se rechaza. El gestor de ficheros responde `403` sin sus permisos, en todos los modos de autorización. | Dé `file-manager.read` y `file-manager.update` a los perfiles que usan el gestor de ficheros; ponga su ruta base en una carpeta distinta de `/`; lleve los destinos con `..`, y el código que lee esos ficheros, dentro de la ruta de subidas; use la misma clave maestra en todos los nodos; cambie la clave maestra de AWE 4. | [Subidas, descargas y gestor de ficheros](#file-endpoints-security) |
 | Utilidades de fecha (#782) | El compilador avisa de que los métodos de `DateUtil` que reciben o devuelven `java.util.Date` o `Calendar` están deprecados. | Nada obligatorio: mantienen su comportamiento y no se eliminan antes de la 6.0. Pase a los métodos `java.time` de `com.almis.awe.model.util.data.date`. | [Utilidades de fecha](#date-utilities) |
 | MenuService (#782) | Solo para proyectos que extienden `MenuService`: un método que sobrescriba ya no lo llaman los demás métodos de `MenuService` (por ejemplo, sobrescribir `getOptionByName` ya no cambia `getOptionScreen`). El compilador avisa de que el constructor de siete argumentos de `MenuService` está deprecado. | Nada si solo llama a `MenuService`. Si lo extiende, lleve la personalización a su propio bean del colaborador que contiene el método. | [MenuService](#menuservice) |
 | Spring Session con Redis (#861) | Con varias instancias, los usuarios pierden la sesión al azar y las pantallas fallan tras el login (por ejemplo `Index 0 out of bounds for length 0`): la cookie de sesión es `JSESSIONID` en lugar de `SESSION`, porque las sesiones se quedan en cada servidor. | Sustituya `spring-session-data-redis` por `spring-boot-starter-session-data-redis`, renombre `spring.session.redis.*` a `spring.session.data.redis.*` y actualice las clases de Redis en `spring.autoconfigure.exclude`. | [Java 21 y Spring Boot 4.1](#java-21-and-spring-boot-41) |
@@ -661,6 +662,41 @@ El issue #975 cierra un path traversal: el visor de logs leía cualquier fichero
 
 Consulte [Ficheros que puede leer el visor de logs](../logging.md#files-the-log-viewer-can-read).
 
+### Subidas, descargas y gestor de ficheros {#file-endpoints-security}
+
+Desde AWE 5.0.7 los endpoints de ficheros y el gestor de ficheros están cerrados a las peticiones no autorizadas:
+
+- Todos los endpoints `/file/...` y las acciones `get-file`, `file-info` y `delete-file` necesitan un usuario
+  autenticado. Una pantalla pública ya no puede subir ficheros, y un maintain `public` lanzado por
+  `/file/stream/maintain` o `/file/download/maintain` también necesita sesión.
+- El token que identifica un fichero (`FileUtil.fileDataToString`) se firma con una clave derivada de
+  `awe.security.master-key`, y `FileUtil.stringToFileData` rechaza un token sin una firma válida. Los clientes no
+  necesitan cambios. Los nodos de una aplicación, y las aplicaciones que intercambian tokens, necesitan la misma clave
+  maestra. Una aplicación que guardó tokens en sus propias tablas los lee con `FileUtil.storedStringToFileData`, que
+  nunca debe recibir un token enviado por un cliente.
+- El token caduca 24 horas después de emitirse: una pantalla abierta más tiempo vuelve a subir el fichero o a generar
+  el informe. Cámbielo con `awe.security.file-token-expiration` (por ejemplo `8h` o `7d`).
+- El `destination` de un uploader es una carpeta de `awe.application.component.upload-file-path` y no puede salir de
+  ella: un destino absoluto (`/tmp`) es relativo a ella, como antes, y uno que sube por encima con `..` ahora se rechaza.
+  Lleve el código que lee esos ficheros a la ruta de subidas: `FileService.getFullPath(fileData, false)` da la carpeta.
+- Un `upload-file-path` sin separador final (`/data/upload`) guardaba los ficheros en carpetas hermanas
+  (`/data/uploaddocs`). Ahora van dentro de la ruta de subidas (`/data/upload/docs`): mueva los ya guardados.
+- El target de maintain `view-pdf-report` solo lee los ficheros de `awe.application.paths.reports` y
+  `awe.application.paths.reports-historic`. Un `pdf-viewer` que muestra otros ficheros usa su propio target de
+  maintain, que construye la ruta en el servidor.
+- El target de maintain `SndRep` es `server-only`: un cliente elegía los ficheros que adjuntaba. El código Java lo lanza
+  con `launchPrivateMaintain("SndRep", parameters)`. Una aplicación que lo redefine añade `server-only="true"`.
+- Una impresión enviada por correo solo adjunta los ficheros que genera: se ignoran los parámetros `PdfNam`, `XlsNam`,
+  `CsvNam`, `DocNam` y `TxtNam` de la petición.
+- El target de maintain `reportSchedulerTaskFinished` requiere `scheduler.execute`: délo al usuario con el que inicia
+  sesión una instancia remota del planificador. Con el modo de autorización `warn` u `off` el permiso no se exige, y el
+  target lanza cualquier target de maintain: una aplicación sin planificador remoto lo redefine como `server-only`.
+- El target de maintain `upsertUserAvatar` es `server-only`: un cliente guarda su avatar con `saveUserAvatar`.
+- El gestor de ficheros requiere `file-manager.read` y `file-manager.update`, también en los modos `warn` y `off`, y
+  nunca sale de su ruta base. El valor por defecto de `awe.application.filemanager.base-path` es ahora
+  `awe.application.paths.base` en lugar de `/`. `FileManagerController` tiene un nuevo argumento
+  `PermissionTargetAuthorizer`.
+
 ### Perfiles adicionales {#additional-profiles}
 
 Un usuario puede tener perfiles adicionales además del principal (`ope.IdePro`), guardados en la nueva tabla
@@ -812,6 +848,7 @@ Las demás áreas de administración también declaran permisos (consulte
 | Planificador (`awe-scheduler`) | `scheduler.read`, `scheduler.update`, `scheduler.execute` |
 | Gestor de literales y ruta (`awe-developer`) | `developer.read`, `developer.update` |
 | Extractor SQL (`awe-tools`) | `sql-extractor.read`, `sql-extractor.update` |
+| Gestor de ficheros (`awe-tools`) | `file-manager.read`, `file-manager.update` |
 | Suscripciones (`awe-notifier`) | `subscriptions.*` |
 
 Con `enforce`, **cualquier perfil distinto del administrador que hoy usa una de estas áreas la pierde** hasta que tenga
@@ -1083,7 +1120,22 @@ Lista de comprobación:
 
   El valor se acepta y cada arranque registra el WARN `awe.security.master-key is set to the published AWE 4 default
   value. Keep it only while stored data encrypted with it is needed, and rotate it (see the AWE 5 migration guide)`.
-- [ ] **Planifique la rotación.** El valor por defecto de AWE 4 es público. Elija una clave secreta nueva por entorno,
+- [ ] **Es MUY RECOMENDABLE cambiarla.** El valor por defecto de AWE 4 es público. Quien lo conoce puede descifrar los
+  datos almacenados y, desde AWE 5.0.7, cualquier usuario con sesión que lo conozca puede firmar un
+  [token de fichero](#file-endpoints-security) y descargar cualquier fichero que la aplicación pueda leer. Use un valor
+  propio:
+
+  - **Aleatorio, nunca una palabra o una frase**: al menos 32 bytes aleatorios; se recomiendan 48 bytes (64 caracteres en
+    Base64), porque la clave también firma los tokens JWT con HS512.
+  - **Distinto en cada entorno**, y el mismo en todos los nodos de una aplicación.
+  - **Fuera del código fuente**: indíquelo con una variable de entorno o un gestor de secretos.
+
+  ```bash
+  openssl rand -base64 48
+  ```
+
+  El valor no tiene los caracteres `%`, `$` ni `\`, que los ficheros de propiedades y las consolas pueden cambiar.
+- [ ] **Planifique la rotación.** Elija una clave secreta nueva por entorno,
   genere los valores nuevos a partir de su texto en claro en la pantalla Utilidad de cifrado con la clave nueva en el
   campo `Phrase key` (`Encrypted` para las columnas de base de datos, `Encrypted property` para `ENC(...)`) y despliegue
   los valores nuevos junto con la nueva `awe.security.master-key`.

@@ -884,7 +884,7 @@
       <variable type="STRING" id="message" value="message"/>
     </serve>
   </target>
-  <target name="SndRep">
+  <target name="SndRep" server-only="true">
     <send-email id="SndRep"/>
   </target>
 

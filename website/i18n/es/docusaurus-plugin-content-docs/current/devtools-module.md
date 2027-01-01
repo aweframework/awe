@@ -30,6 +30,7 @@ awe.application.module-list = APP, ..., awe-tools, ..., awe
 ```
 
 - Dé a los perfiles que usan el extractor SQL los permisos `sql-extractor.read` y `sql-extractor.update` (solo los tiene el perfil de administrador). Consulte [Permisos](security/permissions.md#catalog-resources).
+- Dé a los perfiles que usan el gestor de ficheros `file-manager.read` (listar, ver y descargar) y `file-manager.update` (cualquier otra operación). Se exigen en todos los modos de autorización. El gestor de ficheros solo llega a los ficheros que hay bajo `awe.application.filemanager.base-path`.
 
 ## Extractor SQL {#sql-extractor}
 El Extractor SQL es una herramienta para ejecutar consultas SQL directamente sobre la base de datos de la aplicación

@@ -33,6 +33,14 @@ public class SecurityConfigProperties {
     + "properties). Applications upgraded from AWE 4 that never configured it must set the former default value "
     + "(see the AWE 5 migration guide) to keep decrypting their stored data, then rotate it.")
   private String masterKey;
+
+  /**
+   * Time the signed token of an uploaded or generated file is valid since it is issued: later, the file cannot be
+   * downloaded, deleted or used with that token.
+   * Default value 24h
+   */
+  private Duration fileTokenExpiration = Duration.ofHours(24);
+
   /**
    * Enable json encryption in between client-server
    */

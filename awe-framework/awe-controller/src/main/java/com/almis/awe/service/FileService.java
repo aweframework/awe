@@ -97,11 +97,11 @@ public class FileService extends ServiceConfig {
    * @throws AWException Error retrieving text file
    */
   public ResponseEntity<String> getTextFile(String path, String contentType) throws AWException {
-    checkWithinLogDirectories(path);
+    Path file = checkWithinLogDirectories(path);
     String fileContent;
 
     try {
-      fileContent = new String(Files.readAllBytes(Path.of(path)));
+      fileContent = new String(Files.readAllBytes(file));
     } catch (Exception exc) {
       throw new AWException(getLocale(ERROR_TITLE_FILE_READING_ERROR), getLocale(ERROR_MESSAGE_FILE_READING_ERROR), exc);
     }
@@ -124,14 +124,14 @@ public class FileService extends ServiceConfig {
     ServiceData serviceData = new ServiceData();
     List<String> content = new ArrayList<>();
     // Get path and offset
-    String path = encodeService.decodeSymmetric(getRequest().getParameterAsString("path"));
+    String requestedPath = encodeService.decodeSymmetric(getRequest().getParameterAsString("path"));
     int offset = getRequest().getParameter("offset").asInt(0);
 
     // Only the files under the log directories can be read: the path comes from the client
-    checkWithinLogDirectories(path);
+    Path path = checkWithinLogDirectories(requestedPath);
 
-    if (Path.of(path).toFile().exists()) {
-      try (FileInputStream file = new FileInputStream(path);
+    if (Files.exists(path)) {
+      try (InputStream file = Files.newInputStream(path);
            InputStreamReader fileReader = new InputStreamReader(file, StandardCharsets.UTF_8);
            BufferedReader bufferedReader = new BufferedReader(fileReader)) {
         // Read file
@@ -160,13 +160,15 @@ public class FileService extends ServiceConfig {
    * Reject a path that is not a file under one of the log directories. The error does not show the path
    *
    * @param path File path
+   * @return Absolute path, normalized: the one to read, as it is the one checked
    * @throws AWException The path is not under a log directory
    */
-  private void checkWithinLogDirectories(String path) throws AWException {
+  private Path checkWithinLogDirectories(String path) throws AWException {
     if (!isWithinLogDirectories(path)) {
       log.warn("File request rejected: the path is not under a log directory");
       throw new AWException(getLocale(ERROR_TITLE_FILE_READING_ERROR), getLocale(ERROR_MESSAGE_FILE_READING_ERROR));
     }
+    return Path.of(path).toAbsolutePath().normalize();
   }
 
   /**
@@ -184,7 +186,7 @@ public class FileService extends ServiceConfig {
     try {
       Path file = Path.of(path).toAbsolutePath().normalize();
       for (Path directory : getLogDirectories()) {
-        if (file.startsWith(directory) && !file.equals(directory) && resolvesUnder(file, directory)) {
+        if (FileUtil.isWithin(file, directory)) {
           return true;
         }
       }
@@ -211,18 +213,50 @@ public class FileService extends ServiceConfig {
   }
 
   /**
-   * Check that an existing file stays under the directory once the symbolic links are followed
+   * Reject a file that is not under a directory, once the {@code ..} segments and the symbolic links are resolved. The
+   * error does not show the path
    *
-   * @param file      Normalized file path, lexically under the directory
-   * @param directory Normalized directory path
-   * @return File resolves under the directory (or does not exist, so there is nothing to read)
-   * @throws IOException Error resolving the real paths
+   * @param file      File path
+   * @param directory Directory path
+   * @return Absolute path of the file, normalized: the one to use, as it is the one checked
+   * @throws AWException The file is not under the directory
    */
-  private boolean resolvesUnder(Path file, Path directory) throws IOException {
-    if (!Files.exists(file)) {
-      return true;
+  private Path checkWithinDirectory(String file, String directory) throws AWException {
+    try {
+      Path filePath = Path.of(file).toAbsolutePath().normalize();
+      Path directoryPath = Path.of(directory).toAbsolutePath().normalize();
+      if (FileUtil.isWithin(filePath, directoryPath)) {
+        return filePath;
+      }
+    } catch (InvalidPathException | IOException exc) {
+      log.debug("File path could not be resolved", exc);
     }
-    return file.toRealPath().startsWith(directory.toRealPath());
+    log.warn("File request rejected: the path is not under its directory");
+    throw new AWException(getLocale(ERROR_TITLE_FILE_READING_ERROR), getLocale(ERROR_MESSAGE_FILE_READING_ERROR));
+  }
+
+  /**
+   * Reject a file out of the upload path
+   *
+   * @param fileData File data
+   * @return Absolute path of the file, normalized
+   * @throws AWException The file is not in the upload path
+   */
+  private Path checkWithinUploadPath(FileData fileData) throws AWException {
+    return checkWithinDirectory(getFullPath(fileData, false) + fileData.getFileName(),
+      getFullPath(new FileData().setBasePath(baseConfigProperties.getComponent().getUploadFilePath()), false));
+  }
+
+  /**
+   * Retrieve the path of a file to read, whose name cannot leave its folder
+   *
+   * @param fileData File data
+   * @return File path
+   * @throws AWException The file is not in its folder
+   */
+  private String getReadablePath(FileData fileData) throws AWException {
+    String folder = getFullPath(fileData, false);
+    return checkWithinDirectory(folder + fileData.getFileName(), folder).toString();
   }
 
   /**
@@ -234,8 +268,7 @@ public class FileService extends ServiceConfig {
    * @throws AWException The path is not under a log directory or the file can not be read
    */
   public ResponseEntity<FileSystemResource> getFileStream(String path, String contentType) throws AWException {
-    checkWithinLogDirectories(path);
-    return streamFile(path, contentType);
+    return streamFile(checkWithinLogDirectories(path).toString(), contentType);
   }
 
   /**
@@ -272,8 +305,7 @@ public class FileService extends ServiceConfig {
    * @throws AWException Error retrieving text file
    */
   public ResponseEntity<FileSystemResource> getFileStream(FileData fileData) throws AWException {
-    String filePath = getFullPath(fileData, false) + fileData.getFileName();
-    return streamFile(filePath, fileData.getMimeType());
+    return streamFile(getReadablePath(fileData), fileData.getMimeType());
   }
 
   /**
@@ -287,9 +319,8 @@ public class FileService extends ServiceConfig {
   public ResponseEntity<byte[]> downloadFile(FileData fileData, Integer downloadIdentifier) throws AWException {
     // convert JSON to Employee
     HttpHeaders headers = new HttpHeaders();
-    String filePath = getFullPath(fileData, false) + fileData.getFileName();
 
-    try (InputStream fileStream = fileData.getFileStream() != null ? fileData.getFileStream() : new FileInputStream(filePath);
+    try (InputStream fileStream = fileData.getFileStream() != null ? fileData.getFileStream() : new FileInputStream(getReadablePath(fileData));
          ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
       // Generate text file headers
       headers.setContentType(MediaType.parseMediaType(fileData.getMimeType()));
@@ -330,11 +361,14 @@ public class FileService extends ServiceConfig {
         fileData = new FileData(FileUtil.sanitizeFileName(file.getOriginalFilename()), file.getSize(), FileUtil.extractContentType(file), folder);
         fileData.setBasePath(baseConfigProperties.getComponent().getUploadFilePath());
 
+        // The destination comes from the client
+        checkWithinUploadPath(fileData);
+
         // Generate file path
-        String fullPath = getFullPath(fileData, true);
+        getFullPath(fileData, true);
 
         // Save file on upload path
-        Path destinationFile = Path.of(fullPath, fileData.getFileName());
+        Path destinationFile = checkWithinUploadPath(fileData);
 
         // Log saving file
         log.debug("Saving file on {}", destinationFile);
@@ -374,19 +408,16 @@ public class FileService extends ServiceConfig {
    */
   public ServiceData deleteFile(FileData fileData) throws AWException {
     ServiceData serviceData = new ServiceData();
+    Path dest = checkWithinUploadPath(fileData);
     try {
-      // Get file data
-      String fullPath = getFullPath(fileData, false);
-
       // Check if file exists
-      File dest = new File(fullPath + fileData.getFileName());
-      if (!dest.exists()) {
+      if (!Files.exists(dest)) {
         throw new AWException(getLocale("ERROR_TITLE_NONEXISTENT_FILE"),
           getLocale("ERROR_MESSAGE_NONEXISTENT_FILE", fileData.getFileName()));
       }
 
       // Remove file from path
-      Files.delete(dest.toPath());
+      Files.delete(dest);
     } catch (IOException exc) {
       throw new AWException(getLocale("ERROR_TITLE_FILE_DELETE"), getLocale("ERROR_MESSAGE_FILE_DELETE"), exc);
     }
@@ -419,11 +450,10 @@ public class FileService extends ServiceConfig {
    * {@code uploadFilePath} (see {@link #uploadFile(MultipartFile, String)}), a simple destination
    * {@code relativePath}, and a sanitized {@code fileName}. This guard therefore requires
    * {@code basePath} to equal the configured upload root exactly, and rejects any parent-directory
-   * traversal ({@code ..}) or absolute override in {@code relativePath}/{@code fileName} — the only
-   * two ways to escape a fixed base. The checks are pure string comparisons on purpose: canonical
-   * path resolution ({@code File#getCanonicalPath}, {@code File.separator}) behaves differently on
-   * Windows and Linux, which made an earlier canonical-containment implementation pass locally but
-   * fail (or, worse, mis-accept traversal) on the Linux CI runners.
+   * traversal ({@code ..}) or absolute override in {@code relativePath}/{@code fileName} — two ways
+   * to escape a fixed base. These checks are string
+   * comparisons, which behave the same on Windows and Linux. The path the file is read from has to be under
+   * the upload path too.
    *
    * @param fileData Decoded (untrusted) file data
    * @return {@code true} if the file is inside the configured upload area
@@ -433,7 +463,23 @@ public class FileService extends ServiceConfig {
     if (fileData.getBasePath() == null || !fileData.getBasePath().equals(expectedBase)) {
       return false;
     }
-    return isSafePathSegment(fileData.getRelativePath()) && isSafePathSegment(fileData.getFileName());
+    return isSafePathSegment(fileData.getRelativePath()) && isSafePathSegment(fileData.getFileName())
+      && isStoredWithinUploadPath(fileData);
+  }
+
+  /**
+   * Check the path the file is read from: an {@code @} in a segment would replace the upload path
+   *
+   * @param fileData Untrusted file data
+   * @return {@code true} if the file is read from the upload path
+   */
+  private boolean isStoredWithinUploadPath(FileData fileData) {
+    try {
+      checkWithinUploadPath(fileData);
+      return true;
+    } catch (AWException exc) {
+      return false;
+    }
   }
 
   /**
@@ -454,7 +500,8 @@ public class FileService extends ServiceConfig {
   }
 
   /**
-   * Retrieves a previously uploaded file from upload path
+   * Retrieves the folder of a previously uploaded file, without {@code ..} segments: the system would resolve them
+   * after the symbolic links, so the folder used could be other than the one checked
    * @param fileData File data
    * @param create Create path
    * @return Uploaded file path
@@ -471,8 +518,9 @@ public class FileService extends ServiceConfig {
       relativePath = "";
     }
 
-    // Calculate upload path
-    String absolutePath = StringUtil.getAbsolutePath(fileData.getBasePath() + relativePath + AweConstants.FILE_SEPARATOR, baseConfigProperties.getPaths().getBase());
+    // Calculate upload path. The relative path is a folder of the base path, whether it ends with a separator or not
+    String absolutePath = Path.of(StringUtil.getAbsolutePath(fileData.getBasePath() + AweConstants.FILE_SEPARATOR + relativePath + AweConstants.FILE_SEPARATOR, baseConfigProperties.getPaths().getBase()))
+      .toAbsolutePath().normalize() + AweConstants.FILE_SEPARATOR;
 
     // Generate folder (if not null)
     if (create) {

@@ -46,6 +46,9 @@ public class ReportGenerator extends ServiceConfig {
 
   private static final String OTHER_FORMAT = "other";
 
+  // Path of the file generated in each format, for the email of the report
+  private static final List<String> REPORT_FILE_PARAMETERS = List.of("PdfNam", "XlsNam", "CsvNam", "DocNam", "TxtNam");
+
   // Autowired services
   private final ReportDesigner designer;
   private final ADE adeAPI;
@@ -122,6 +125,9 @@ public class ReportGenerator extends ServiceConfig {
   public GeneratedScreenReportContext generateScreenReportContext(Screen screen) throws AWException {
     // Get screen parameters
     ObjectNode parameters = getMutableRequestParameters();
+
+    // Only the files generated here are attached to the email. A missing parameter would be read from the request again
+    REPORT_FILE_PARAMETERS.forEach(parameters::putNull);
 
     // Retrieve print formats
     List<String> printFormats = StringUtil.asList(parameters.get(AweConstants.PRINT_FORMATS));

@@ -1703,7 +1703,7 @@
   </target>
 
   <!-- Send reports by e-mail -->
-  <target name="SndRep">
+  <target name="SndRep" server-only="true">
     <send-email id="SndRep"/>
   </target>
 
@@ -2244,7 +2244,7 @@
     </update>
   </target>
 
-  <target name="upsertUserAvatar">
+  <target name="upsertUserAvatar" server-only="true">
     <serve service="upsertUserAvatar">
       <variable id="user" type="STRING" session="user"/>
       <variable id="avatarToken" type="STRING" name="avatarToken"/>
