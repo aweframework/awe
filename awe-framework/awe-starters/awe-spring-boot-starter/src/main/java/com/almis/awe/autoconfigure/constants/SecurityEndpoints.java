@@ -7,15 +7,6 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @Getter
 public class SecurityEndpoints {
 
-  // File manager actions requests
-  protected final RequestMatcher[] fileRequestMatchers = {
-      PathPatternRequestMatcher.withDefaults().matcher("/file/text"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/stream"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/download"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/upload"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/delete")
-  };
-
   // Authenticated requests
   protected final RequestMatcher[] authenticatedRequestMatchers = {
       PathPatternRequestMatcher.withDefaults().matcher("/action/data*/**"),
@@ -26,9 +17,7 @@ public class SecurityEndpoints {
       PathPatternRequestMatcher.withDefaults().matcher("/action/validate*/**"),
       PathPatternRequestMatcher.withDefaults().matcher("/action/subscribe*/**"),
       PathPatternRequestMatcher.withDefaults().matcher("/action/maintain*/**"),
-      PathPatternRequestMatcher.withDefaults().matcher("/action/get-file-maintain/**"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/stream/maintain/**"),
-      PathPatternRequestMatcher.withDefaults().matcher("/file/download/maintain/**")
+      PathPatternRequestMatcher.withDefaults().matcher("/action/get-file-maintain/**")
   };
 
   // Web resources
@@ -52,9 +41,6 @@ public class SecurityEndpoints {
       PathPatternRequestMatcher.withDefaults().matcher("/action/get-locals"),
       PathPatternRequestMatcher.withDefaults().matcher("/action/screen-data"),
       PathPatternRequestMatcher.withDefaults().matcher("/action/encrypt"),
-      PathPatternRequestMatcher.withDefaults().matcher("/action/get-file"),
-      PathPatternRequestMatcher.withDefaults().matcher("/action/file-info"),
-      PathPatternRequestMatcher.withDefaults().matcher("/action/delete-file"),
       PathPatternRequestMatcher.withDefaults().matcher("/screen/public/**"),
       PathPatternRequestMatcher.withDefaults().matcher("/screen-data/**")
   };

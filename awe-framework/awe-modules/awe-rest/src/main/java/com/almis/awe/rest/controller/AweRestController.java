@@ -178,6 +178,7 @@ public class AweRestController {
     @ApiResponse(responseCode = "500", description = "Internal error")})
   public ResponseEntity<AweRestResponse> launchMaintain(@PathVariable String maintainId, @RequestBody(required = false) RequestParameter parameters) throws AWException {
     setParameters(Optional.ofNullable(parameters).map(RequestParameter::getParameters).orElse(null));
+    maintainService.checkClientMaintain(maintainId);
     AweRestResponse aweRestResponse = convertServiceDataToDto(maintainService.launchMaintain(maintainId));
     // Clear context
     SecurityContextHolder.clearContext();
@@ -204,6 +205,7 @@ public class AweRestController {
     @ApiResponse(responseCode = "500", description = "Internal error")})
   public Mono<AweRestResponse> launchMaintainMono(@PathVariable String maintainId, @RequestBody(required = false) RequestParameter parameters) throws AWException {
     setParameters(Optional.ofNullable(parameters).map(RequestParameter::getParameters).orElse(null));
+    maintainService.checkClientMaintain(maintainId);
     AweRestResponse aweRestResponse = convertServiceDataToDto(maintainService.launchMaintain(maintainId));
     // Clear context
     SecurityContextHolder.clearContext();

@@ -43,6 +43,8 @@ public class SchedulerMaintainReportService implements ISchedulerReportService {
     parameters.set(TASK_JOB_EXECUTION, JsonNodeFactory.instance.pojoNode(taskExecution));
 
     try {
+      // The client names the target in reportSchedulerTaskFinished
+      maintainService.checkClientMaintain(task.getReport().getReportMaintainId());
       maintainService.launchPrivateMaintain(task.getReport().getReportMaintainId(), parameters);
     } catch (AWException exc) {
       // Log error

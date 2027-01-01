@@ -130,6 +130,8 @@ public class MaintainJobService extends JobService {
         if (isSchedulerInstance) {
           jobResult = launchRemoteMaintainRest(task.getAction(), parameters, execution);
         } else {
+          // A client named the target when it created the task
+          getMaintainService().checkClientMaintain(task.getAction());
           jobResult = getMaintainService().launchPrivateMaintain(task.getAction(), parameters);
         }
       } catch (AWException exc) {

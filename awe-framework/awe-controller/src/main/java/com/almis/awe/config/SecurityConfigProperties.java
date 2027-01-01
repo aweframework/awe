@@ -20,6 +20,14 @@ public class SecurityConfigProperties {
    * Default value B1Le3s%25abc75TeBe05
    */
   private String masterKey = "B1Le3s%25abc75TeBe05";
+
+  /**
+   * Time the signed token of an uploaded or generated file is valid since it is issued: later, the file cannot be
+   * downloaded, deleted or used with that token.
+   * Default value 24h
+   */
+  private Duration fileTokenExpiration = Duration.ofHours(24);
+
   /**
    * Enable json encryption in between client-server
    */

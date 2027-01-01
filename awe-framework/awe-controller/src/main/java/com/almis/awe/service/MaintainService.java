@@ -47,6 +47,11 @@ public class MaintainService extends ServiceConfig {
   private static final String ERROR_MESSAGE_MAINTAIN_NOT_FOUND = "ERROR_MESSAGE_MAINTAIN_NOT_FOUND";
   public static final String ERROR_MESSAGE_LAUNCHING_UNAUTHORIZED_MAINTAIN = "ERROR_MESSAGE_LAUNCHING_UNAUTHORIZED_MAINTAIN";
 
+  // Targets that only the server launches: a client would choose the files of the server that SndRep attaches, or store
+  // an avatar without the checks of saveUserAvatar
+  private static final Set<String> SERVER_TARGETS = Set.of("SndRep", "upsertUserAvatar", "insertUserAvatar",
+    "updateUserAvatar");
+
   // Autowired services
   private final MaintainLauncher maintainLauncher;
   private final QueryUtil queryUtil;
@@ -73,7 +78,21 @@ public class MaintainService extends ServiceConfig {
    * @throws AWException AWE exception
    */
   public ServiceData launchMaintainAction() throws AWException {
+    checkClientMaintain(getRequest().getTargetAction());
     return launchMaintain(getRequest().getTargetAction());
+  }
+
+  /**
+   * Refuse the maintain targets that a client cannot launch. Every entry point that launches the target named by a client
+   * calls it first
+   *
+   * @param maintainId Maintain identifier sent by the client
+   * @throws AWException The target is only launched by the server
+   */
+  public void checkClientMaintain(String maintainId) throws AWException {
+    if (maintainId != null && SERVER_TARGETS.contains(maintainId)) {
+      throw new AWException(getLocale(ERROR_TITLE_LAUNCHING_MAINTAIN), getLocale(ERROR_MESSAGE_LAUNCHING_UNAUTHORIZED_MAINTAIN, maintainId));
+    }
   }
 
   /**

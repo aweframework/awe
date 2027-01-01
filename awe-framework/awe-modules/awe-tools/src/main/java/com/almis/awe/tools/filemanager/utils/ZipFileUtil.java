@@ -3,7 +3,6 @@ package com.almis.awe.tools.filemanager.utils;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashMap;
@@ -33,16 +32,15 @@ public class ZipFileUtil {
    */
   private static FileSystem createZipFileSystem(String zipFilename, boolean create) throws IOException {
 
-    // convert the filename to a URI
+    // By its path: a URI would decode the name (%2e%2e%2f) after it was checked
     final Path path = Paths.get(zipFilename);
-    final URI uri = URI.create("jar:file:" + path.toUri().getPath());
 
     final Map<String, Object> env = new HashMap<>();
     if (create) {
       env.put("create", "true");
       env.put("useTempFile", Boolean.TRUE);
     }
-    return FileSystems.newFileSystem(uri, env);
+    return FileSystems.newFileSystem(path, env);
   }
 
   /**
@@ -77,6 +75,11 @@ public class ZipFileUtil {
           Files.walkFileTree(src, new SimpleFileVisitor<Path>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+              // The target of a link may be out of the folder
+              if (attrs.isSymbolicLink()) {
+                log.warn("Symbolic link not added to the zip: {}", file);
+                return FileVisitResult.CONTINUE;
+              }
               final Path dest = zipFileSystem.getPath(root.toString(), file.toString());
               Files.copy(file, dest, StandardCopyOption.REPLACE_EXISTING);
               return FileVisitResult.CONTINUE;
@@ -95,6 +98,19 @@ public class ZipFileUtil {
           });
         }
       }
+    }
+  }
+
+  /**
+   * Check that a folder of the destination is not a link out of it
+   *
+   * @param destDir Destination directory
+   * @param folder  Existing folder
+   * @throws IOException The folder is out of the destination
+   */
+  private static void checkWithin(Path destDir, Path folder) throws IOException {
+    if (!folder.toRealPath().startsWith(destDir.toRealPath())) {
+      throw new IOException("Illegal access: the zip has a path out of the destination");
     }
   }
 
@@ -125,6 +141,7 @@ public class ZipFileUtil {
         @Override
         public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
           final Path destFile = Paths.get(destDir.toString(), file.toString());
+          checkWithin(destDir, destFile.getParent());
           log.debug("Extracting file {} to {}\n", file, destFile);
           Files.copy(file, destFile, StandardCopyOption.REPLACE_EXISTING);
           return FileVisitResult.CONTINUE;
@@ -133,6 +150,9 @@ public class ZipFileUtil {
         @Override
         public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
           final Path dirToCreate = Paths.get(destDir.toString(), dir.toString());
+          if (dir.getParent() != null) {
+            checkWithin(destDir, dirToCreate.getParent());
+          }
           if (!dirToCreate.toFile().exists()) {
             log.debug(CREATING_DIRECTORY, dirToCreate);
             Files.createDirectory(dirToCreate);

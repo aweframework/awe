@@ -22,7 +22,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.List;
 
 /**
@@ -120,7 +119,9 @@ public class FileManagerController {
       // Clean temp zip files
       if (mode.equals(FileModeEnum.DOWNLOADMULTIPLE)) {
         try {
-          Files.deleteIfExists(Paths.get(file.toString()));
+          // The zip has its own folder
+          Files.deleteIfExists(file.toPath());
+          Files.deleteIfExists(file.toPath().getParent());
         } catch (IOException ex) {
           log.error("Error deleting temporal zip", ex);
         }

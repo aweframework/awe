@@ -1,6 +1,9 @@
 package com.almis.awe.service;
 
+import com.almis.awe.config.BaseConfigProperties;
 import com.almis.awe.exception.AWException;
+import com.almis.awe.model.component.AweElements;
+import com.almis.awe.model.dto.FileData;
 import com.almis.awe.model.dto.ServiceData;
 import com.almis.awe.model.entities.actions.ClientAction;
 import com.almis.awe.service.report.ReportGenerator;
@@ -10,16 +13,17 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationContext;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -40,6 +44,9 @@ class ReportServiceTest {
 
   @Mock
   MenuService menuService;
+
+  @Mock
+  BaseConfigProperties baseConfigProperties;
 
   @TempDir
   static File tempFolder;
@@ -79,14 +86,21 @@ class ReportServiceTest {
   }
 
   @Test
-  void viewPdfFile() throws AWException, IOException {
-    // Mock
-    final Path file = Files.createFile(Paths.get(tempFolder.getAbsolutePath(), "dummy.pdf"));
+  void onlyTheReportsAreViewed() throws AWException, IOException {
+    BaseConfigProperties properties = new BaseConfigProperties();
+    properties.getPaths().setBase(tempFolder.getAbsolutePath());
+    when(baseConfigProperties.getPaths()).thenReturn(properties.getPaths());
+    ApplicationContext context = mock(ApplicationContext.class);
+    AweElements elements = mock(AweElements.class);
+    when(context.getBean(AweElements.class)).thenReturn(elements);
+    reportService.setApplicationContext(context);
+    Path secret = Files.writeString(tempFolder.toPath().resolve("secret.pdf"), "secret");
 
-    // Test
-    ServiceData serviceData = reportService.viewPdfFile(file.toString());
-
-    // Verify
-    assertNotNull(serviceData.getData());
+    for (String folder : List.of("reports", "historicReports")) {
+      Path report = Files.createFile(Files.createDirectories(tempFolder.toPath().resolve(folder)).resolve("dummy.pdf"));
+      assertEquals("dummy.pdf", ((FileData) reportService.viewPdfFile(report.toString()).getData()).getFileName());
+      assertThrows(AWException.class, () -> reportService.viewPdfFile(report.getParent() + "/../secret.pdf"));
+    }
+    assertThrows(AWException.class, () -> reportService.viewPdfFile(secret.toString()));
   }
 }

@@ -7,6 +7,7 @@ import com.almis.awe.scheduler.log.ExecutionLogStore;
 import com.almis.awe.scheduler.log.ExecutionLogWriter;
 import com.almis.awe.scheduler.log.FileExecutionLogStore;
 import com.almis.awe.scheduler.log.callback.ExecutionCallbackLogFilter;
+import com.almis.awe.service.LogDirectoryProvider;
 import com.almis.awe.service.MaintainService;
 import com.almis.awe.service.QueryService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,8 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+
+import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -58,6 +61,16 @@ class ExecutionLogStoreConfigTest {
         assertThat(context).doesNotHaveBean(ExecutionLogWriter.class);
         assertThat(context).doesNotHaveBean(ExecutionLogAppenderInstaller.class);
       });
+  }
+
+  @Test
+  void theLogViewerReadsTheDirectoryOfTheFileStoreOnly() {
+    contextRunner
+      .withPropertyValues("awe.scheduler.execution-log-path=/logs/executions")
+      .run(context -> assertThat(context.getBean(LogDirectoryProvider.class).getLogDirectory()).isEqualTo(Path.of("/logs/executions")));
+    contextRunner
+      .withPropertyValues("awe.scheduler.execution-log-store=database")
+      .run(context -> assertThat(context).doesNotHaveBean(LogDirectoryProvider.class));
   }
 
   @Test

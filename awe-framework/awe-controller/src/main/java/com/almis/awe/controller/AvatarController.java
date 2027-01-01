@@ -19,7 +19,7 @@ import java.util.Optional;
  * Serve the avatar image for the currently authenticated user. Resolution is strictly bound to
  * the session user: no client-supplied token or path parameter is ever accepted, so a caller can
  * only ever read their own avatar. Avatar upload does not go through this controller: it follows
- * AWE's stage-then-claim model (stage via the public {@code /file/upload}, claim via the
+ * AWE's stage-then-claim model (stage via the {@code /file/upload}, claim via the
  * authenticated {@code saveUserAvatar} maintain / {@code UserSettingsService#saveUserAvatar}).
  *
  * <p>{@code /avatar} is intentionally NOT added to {@code SecurityEndpoints.authenticatedRequestMatchers}:
