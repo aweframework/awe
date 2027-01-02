@@ -688,9 +688,13 @@ Desde AWE 5.0.7 los endpoints de ficheros y el gestor de ficheros están cerrado
   con `launchPrivateMaintain("SndRep", parameters)`. Una aplicación que lo redefine añade `server-only="true"`.
 - Una impresión enviada por correo solo adjunta los ficheros que genera: se ignoran los parámetros `PdfNam`, `XlsNam`,
   `CsvNam`, `DocNam` y `TxtNam` de la petición.
-- El target de maintain `reportSchedulerTaskFinished` requiere `scheduler.execute`: délo al usuario con el que inicia
-  sesión una instancia remota del planificador. Con el modo de autorización `warn` u `off` el permiso no se exige, y el
-  target lanza cualquier target de maintain: una aplicación sin planificador remoto lo redefine como `server-only`.
+- El target de maintain `reportSchedulerTaskFinished` requiere `scheduler.execute`: délo al usuario de la aplicación
+  principal con el que inicia sesión una instancia remota del planificador (`awe.scheduler.remote-callback-user`).
+  Lanza el target de maintain que indica la tarea, así que el permiso se exige en todos los modos de autorización,
+  también en `warn` y `off`.
+- El target de maintain `SchTskEmaRep` es `server-only`: un cliente elegía los destinatarios y el texto del correo.
+- Los targets de maintain `launchRemoteSchedulerTask` y `generateReport`, y el servicio `launchRemoteSchedulerTask`, se
+  eliminan: el código al que llamaban no existía.
 - El target de maintain `upsertUserAvatar` es `server-only`: un cliente guarda su avatar con `saveUserAvatar`.
 - El gestor de ficheros requiere `file-manager.read` y `file-manager.update`, también en los modos `warn` y `off`, y
   nunca sale de su ruta base. El valor por defecto de `awe.application.filemanager.base-path` es ahora

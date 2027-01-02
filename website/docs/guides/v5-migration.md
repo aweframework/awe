@@ -669,9 +669,12 @@ Since AWE 5.0.7 the file endpoints and the file manager are closed to unauthoriz
   `launchPrivateMaintain("SndRep", parameters)`. An application that redefines it adds `server-only="true"`.
 - A print sent by email only attaches the files it generates: the `PdfNam`, `XlsNam`, `CsvNam`, `DocNam` and `TxtNam`
   parameters of the request are ignored.
-- The maintain target `reportSchedulerTaskFinished` requires `scheduler.execute`: give it to the user a remote scheduler
-  instance signs in with. With the authorization mode `warn` or `off` the permission is not enforced, and the target
-  launches any maintain target: an application without a remote scheduler redefines it as `server-only`.
+- The maintain target `reportSchedulerTaskFinished` requires `scheduler.execute`: give it to the user of the main
+  application a remote scheduler instance signs in with (`awe.scheduler.remote-callback-user`). It launches the
+  maintain target the task names, so the permission is required in every authorization mode, also `warn` and `off`.
+- The maintain target `SchTskEmaRep` is `server-only`: a client chose the recipients and the text of the email.
+- The maintain targets `launchRemoteSchedulerTask` and `generateReport`, and the service `launchRemoteSchedulerTask`, are
+  removed: the code they called did not exist.
 - The maintain target `upsertUserAvatar` is `server-only`: a client stores its avatar with `saveUserAvatar`.
 - The file manager requires `file-manager.read` and `file-manager.update`, also in `warn` and `off` modes, and never
   leaves its base path. The default of `awe.application.filemanager.base-path` is now `awe.application.paths.base`

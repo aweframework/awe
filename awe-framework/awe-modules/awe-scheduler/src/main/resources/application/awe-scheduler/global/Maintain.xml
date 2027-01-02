@@ -1340,10 +1340,6 @@
     <serve service="clearAndStop"/>
   </target>
 
-  <target name="generateReport">
-    <serve service="generateReport"/>
-  </target>
-
   <target name="loadExecutionScreen" permission="scheduler.read">
     <serve service="loadExecutionScreen">
       <variable id="executionLogLocator" type="STRING" name="buttonValue"/>
@@ -1476,20 +1472,13 @@
     </serve>
   </target>
 
-  <target name="SchTskEmaRep">
+  <!-- Launched by the scheduler. A client would choose the recipients and the text -->
+  <target name="SchTskEmaRep" server-only="true">
     <send-email id="SchTskEmaRep"/>
   </target>
 
-  <target name="launchRemoteSchedulerTask">
-    <serve service="launchRemoteSchedulerTask">
-      <variable id="maintainId" type="STRING" name="maintainId"/>
-      <variable id="parameters" type="OBJECT" name="parameters"/>
-      <variable id="callback" type="STRING" name="callback"/>
-    </serve>
-  </target>
-
   <!-- Launched by the remote scheduler instance, with its user. It launches the maintain target the task names, so it
-       needs the permission to execute tasks -->
+       needs the permission to execute tasks in every authorization mode -->
   <target name="reportSchedulerTaskFinished" permission="scheduler.execute">
     <serve service="reportSchedulerTaskFinished">
       <variable id="task" type="OBJECT" name="task"/>
