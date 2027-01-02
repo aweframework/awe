@@ -26,7 +26,6 @@ import static com.almis.awe.test.integration.util.TestUtil.assertResultJson;
 import static com.almis.awe.test.integration.util.TestUtil.readFileAsText;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -1089,33 +1088,6 @@ public class MaintainTest extends AbstractSpringAppIntegrationTest {
       assertEquals(expectedActValues[i], baseRows.get(i).get("Act").asInt());
       assertEquals(expectedActValues[i], auditRows.get(i).get("Act").asInt());
     }
-  }
-
-  // *****************************************************************************************************************//
-  // EMAIL TESTS
-  // **************************************************************************************************************** //
-
-  /**
-   * Sends an email created with the AWE XML format
-   */
-  @Test
-  void testXMLEmail() {
-    String maintainName = "SchTskEmaRep";
-    String variables = "";
-    Exception ex = null;
-
-    try {
-      mockMvc.perform(post("/action/maintain/" + maintainName)
-          .header("Authorization", "16617f0d-97ee-4f6b-ad54-905d6ce3c328")
-          .contentType(MediaType.APPLICATION_JSON)
-          .content("{" + variables + "\"max\":30}")
-          .accept(MediaType.APPLICATION_JSON))
-        .andReturn();
-    } catch (Exception e) {
-      ex = e;
-    }
-
-    assertNull(ex);
   }
 
   /**

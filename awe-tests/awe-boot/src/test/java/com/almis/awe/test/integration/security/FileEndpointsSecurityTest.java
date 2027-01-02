@@ -2,6 +2,8 @@ package com.almis.awe.test.integration.security;
 
 import com.almis.awe.config.BaseConfigProperties;
 import com.almis.awe.config.SecurityConfigProperties;
+import com.almis.awe.exception.AWEUnauthorizedException;
+import com.almis.awe.model.component.AweElements;
 import com.almis.awe.model.dto.FileData;
 import com.almis.awe.model.util.data.StringUtil;
 import com.almis.awe.model.util.file.FileUtil;
@@ -41,6 +43,9 @@ class FileEndpointsSecurityTest extends ScreenAccessSupport {
 
   @Autowired
   private BaseConfigProperties baseConfigProperties;
+
+  @Autowired
+  private AweElements elements;
 
   private static RequestPostProcessor userWith(String... authorities) {
     return user("test").authorities(AuthorityUtils.createAuthorityList(authorities));
@@ -119,5 +124,21 @@ class FileEndpointsSecurityTest extends ScreenAccessSupport {
       .contentType(MediaType.APPLICATION_JSON).content(list)).andExpect(status().isForbidden());
     mockMvc.perform(post("/fm/list").with(userWith("ROLE_general", "PERM_file-manager.read")).with(csrf())
       .contentType(MediaType.APPLICATION_JSON).content(list)).andExpect(status().isOk());
+  }
+
+  @Test
+  void onlyTheRemoteSchedulerReportsAFinishedTask() throws Exception {
+    String refusal = elements.getLocaleWithLanguage(AWEUnauthorizedException.MESSAGE_KEY, elements.getLanguage());
+    String report = "{\"task\":{\"taskId\":1,\"reportType\":0},\"taskExecution\":{\"taskId\":1}}";
+
+    assertThat(launch("reportSchedulerTaskFinished", report, "PERM_scheduler.read")).contains(refusal);
+    assertThat(launch("reportSchedulerTaskFinished", report, "PERM_scheduler.execute"))
+      .contains("\"ok\"").doesNotContain("\"error\"");
+    assertThat(launch("SchTskEmaRep", "{}", "PERM_scheduler.execute")).contains(refusal);
+  }
+
+  private String launch(String target, String content, String permission) throws Exception {
+    return mockMvc.perform(post("/action/maintain/" + target).with(userWith(permission)).with(csrf())
+      .contentType(MediaType.APPLICATION_JSON).content(content)).andReturn().getResponse().getContentAsString();
   }
 }

@@ -507,16 +507,8 @@
     <java classname="com.almis.awe.scheduler.service.SchedulerService" method="purgeExecutionsAtStart"/>
   </service>
 
-  <service id="launchRemoteSchedulerTask">
-    <java classname="com.almis.awe.scheduler.service.SchedulerService" method="launchRemoteSchedulerTask">
-      <service-parameter name="maintainId" type="STRING"/>
-      <service-parameter name="parameters" type="OBJECT"/>
-      <service-parameter name="callback" type="STRING"/>
-    </java>
-  </service>
-
   <service id="reportSchedulerTaskFinished">
-    <java classname="com.almis.awe.scheduler.service.report.SchedulerReportService" method="execute">
+    <java classname="com.almis.awe.scheduler.service.report.SchedulerReportService" method="reportTaskFinished">
       <service-parameter name="task" type="JSON" bean-class="com.almis.awe.scheduler.bean.task.Task"/>
       <service-parameter name="taskExecution" type="JSON" bean-class="com.almis.awe.scheduler.bean.task.TaskExecution"/>
     </java>
